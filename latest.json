@@ -1,0 +1,19 @@
+{
+  "apk": {
+    "code": 474657,
+    "name": "mover 1.12.0",
+    "sha256": "4cdca5f84d4dddc70a09349b5af45475263799bbe6687800a1fb3fa668ab4ab9",
+    "srcHash": "2a1ef0b12a0080a69ca611e8771c869c29205381a14cf6224abcd0e6ac1c9d44"
+  },
+  "scripts": {
+    "seq": 474657,
+    "minApk": 474657,
+    "files": {
+      "shim.js": "e44e2e13273d335f012b5dbde9c6455cb899d0bbb181b8eb4192ee404e7cc1e0",
+      "bundles.json": "a4ec4f6882ddeedec4c66e933acba9c30532dead5ff20abe57e8da44a2d6c2fd",
+      "mover.js": "1bb17b99313bddfc67ce7b67e328e2ab0a94a20dcfc8c9948a34f1d208df7975",
+      "mover.main.js": "172f005c91f58acc61f6ce1da7bfd55f7dab76fe7f22e4b321a3b20413956386"
+    },
+    "name": "mover 1.12.0"
+  }
+}
