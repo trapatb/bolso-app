@@ -1,7 +1,7 @@
 (function () {
   if (window.__bolsoApp_mover) return;
   window.__bolsoApp_mover = true;
-  var chrome = window.BolsoShim.make("mover", "1.12.0");
+  var chrome = window.BolsoShim.make("mover", "1.13.0");
   var style = document.createElement("style");
   style.textContent = "/* \"⇄ ย้าย\" button on product list rows + its quantity box */\n.bm-rowbtn { position: absolute; top: calc(100% + 6px); box-sizing: border-box; height: 28px; padding: 0 8px; border: 1px solid #2563eb; border-radius: 4px; background: #fff; color: #2563eb; font: 600 12px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n.bm-rowbtn:hover { background: #eff6ff; }\n#bolso-mover-pop { position: fixed; z-index: 2147483001; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; max-height: 70vh; display: flex; flex-direction: column; }\n#bolso-mover-pop button { font: inherit; cursor: pointer; }\n#bolso-mover-pop button:disabled { cursor: default; opacity: 0.4; }\n#bolso-mover-pop .bp-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 12px; font-size: 13px; }\n#bolso-mover-pop .bp-head b { flex: 1; }\n#bolso-mover-pop .bp-x { border: none; background: #f3f4f6; border-radius: 6px; width: 26px; height: 26px; }\n#bolso-mover-pop .bp-pad { padding: 8px 12px; }\n#bolso-mover-pop .bp-list { overflow-y: auto; padding: 0 10px; }\n#bolso-mover-pop .bp-var { padding: 8px; margin-bottom: 6px; border: 1px solid #e5e7eb; border-left: 4px solid #2563eb; border-radius: 8px; }\n#bolso-mover-pop .bp-bad { border-left-color: #9ca3af; background: #f9fafb; }\n#bolso-mover-pop .bp-done { border-left-color: #16a34a; background: #f0fdf4; }\n#bolso-mover-pop .bp-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }\n#bolso-mover-pop .bp-step { display: flex; align-items: center; gap: 8px; }\n#bolso-mover-pop .bp-step b { min-width: 22px; text-align: center; font-size: 16px; }\n#bolso-mover-pop .bp-step button { width: 30px; height: 30px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 18px; line-height: 1; }\n#bolso-mover-pop .bp-muted { color: #6b7280; font-weight: 400; font-size: 12px; }\n#bolso-mover-pop .bp-err { color: #b91c1c; font-size: 12px; }\n#bolso-mover-pop .bp-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-mover-pop .bp-foot { padding: 6px 10px 10px; }\n#bolso-mover-pop .bp-go { width: 100%; border: none; border-radius: 8px; padding: 9px; background: #16a34a; color: #fff; font-weight: 700; }\n#bolso-mover-pop .bp-form { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 8px; font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-form label { display: flex; flex-direction: column; gap: 3px; }\n#bolso-mover-pop .bp-in { font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; }\n#bolso-mover-pop .bp-preview { padding: 6px 12px; border-top: 1px solid #f3f4f6; }\n#bolso-mover-pop .bp-prow { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 13px; }\n#bolso-mover-pop .bp-hint { padding-top: 4px; }\n#bolso-mover-pop .bp-link { display: block; width: 100%; margin-top: 6px; border: none; background: none; color: #2563eb; font-size: 12px; }\n.bm-rowbtn.bm-create { border-color: #16a34a; color: #16a34a; }\n.bm-rowbtn.bm-create:hover { background: #f0fdf4; }\n#bolso-mover-pop .bp-prow { align-items: center; }\n#bolso-mover-pop .bp-pin { width: 80px; padding: 3px 6px; text-align: right; font-weight: 700; color: #15803d; }\n#bolso-mover-pop .bp-pin.bp-manual { border-color: #d97706; color: #b45309; background: #fffbeb; }\n#bolso-mover-pop .bp-check { flex-direction: row !important; align-items: center; gap: 6px !important; font-size: 13px; color: #1f2937; cursor: pointer; }\n/* \"＋ เติมทั้งคู่\" (restock BL + BFF split by %) */\n.bm-rowbtn.bm-fill2 { border-color: #7c3aed; color: #7c3aed; }\n.bm-rowbtn.bm-fill2:hover { background: #f5f3ff; }\n#bolso-mover-pop .bp-share { display: flex; justify-content: space-between; font-size: 13px; color: #1f2937; }\n#bolso-mover-pop .bp-range { width: 100%; accent-color: #7c3aed; }\n#bolso-mover-pop .bp-presets { display: flex; gap: 4px; flex-wrap: wrap; }\n#bolso-mover-pop .bp-presets button { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 2px 8px; font-size: 12px; }\n#bolso-mover-pop .bp-split { font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-split b { color: #7c3aed; }\n/* note inside Shipnity's own \"เพิ่มสต็อก\" dialog for BFF products */\n.bm-stocknote { margin: 0 16px 8px; padding: 6px 10px; border-radius: 6px; background: #f0fdf4; color: #15803d; font: 13px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-stocknote-go { margin-left: 6px; padding: 2px 8px; border: 1px solid #7c3aed; border-radius: 4px; background: #fff; color: #7c3aed; font: 600 12px inherit; cursor: pointer; }\n/* move box: \"ทั้งหมด\" per variant, move qty in the create box */\n#bolso-mover-pop .bp-max { width: auto !important; padding: 0 8px; font-size: 12px !important; }\n#bolso-mover-pop .bp-movein { padding-top: 0; }\n#bolso-mover-pop .bp-mq { color: #2563eb; }\n/* bar while several rows are ticked */\n#bolso-mover-bar { position: fixed; right: 24px; bottom: 24px; z-index: 2147482000; padding: 10px 16px; border: none; border-radius: 999px; background: #2563eb; color: #fff; font: 700 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35); cursor: pointer; }\n/* \"🩺 เช็กข้อมูล\" next to Shipnity's Excel button on the product list */\n#bm-healthbtn { height: 36px; margin-right: 12px; padding: 0 14px; border: 1px solid #d97706; border-radius: 6px; background: #fff; color: #b45309; font: 600 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n#bm-healthbtn:hover { background: #fffbeb; }\n/* 🩺 data check (#bolso-health) */\n#bolso-health { position: fixed; inset: 0; z-index: 2147483000; background: rgba(17, 24, 39, 0.45); display: flex; justify-content: center; padding: 24px 16px; font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; }\n#bolso-health .bh-box { width: 100%; max-width: 900px; background: #fff; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }\n#bolso-health .bh-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 16px; }\n#bolso-health .bh-body { overflow-y: auto; padding: 8px 16px 16px; }\n#bolso-health .bh-pad { padding: 16px 0; }\n#bolso-health .bh-grow { flex: 1; }\n#bolso-health .bh-muted { color: #6b7280; font-size: 12px; }\n#bolso-health .bh-err { color: #b91c1c; font-size: 12px; }\n#bolso-health .bh-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-health .bh-x { border: none; background: #f3f4f6; border-radius: 6px; width: 30px; height: 30px; font-size: 18px; cursor: pointer; }\n#bolso-health .bh-btn { border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; padding: 4px 10px; font: 600 12px inherit; cursor: pointer; white-space: nowrap; }\n#bolso-health .bh-btn:disabled { opacity: 0.4; cursor: default; }\n#bolso-health .bh-all { margin-left: 8px; background: #2563eb; color: #fff; }\n#bolso-health .bh-sec { border: 1px solid #e5e7eb; border-radius: 8px; margin-top: 8px; }\n#bolso-health .bh-sec summary { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; cursor: pointer; font-weight: 600; }\n#bolso-health .bh-count { background: #fee2e2; color: #b91c1c; border-radius: 999px; padding: 1px 10px; font-size: 13px; }\n#bolso-health .bh-zero { color: #15803d; }\n#bolso-health .bh-hint { padding: 0 12px 6px; color: #6b7280; font-size: 12px; }\n#bolso-health .bh-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid #f3f4f6; font-size: 13px; flex-wrap: wrap; }\n#bolso-health .bh-row a { color: #2563eb; text-decoration: none; }\n#bolso-health .bh-quick { margin-right: 8px; border-color: #d97706; background: #f59e0b; color: #fff; }\n#bolso-health .bh-quick:disabled { background: #fff; color: #9ca3af; border-color: #d1d5db; opacity: 1; }\n#bolso-health .bh-ghost { border-color: #d1d5db; color: #374151; }\n#bolso-health .bh-pct { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: #1f2937; }\n#bolso-health .bh-pct input { width: 56px; padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bolso-health .bh-halt { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-weight: 700; }\n#bolso-health .bh-more { display: block; width: 100%; border: none; background: #f9fafb; color: #2563eb; padding: 8px; cursor: pointer; font: 12px inherit; }\n/* 📜 history + sales (1.10) */\n#bolso-health .bh-warn { color: #b45309; font-weight: 600; font-size: 12px; }\n#bolso-health .bh-op { border-top: 1px solid #f3f4f6; }\n#bolso-health .bh-op .bh-row { border-top: none; }\n#bolso-health .bh-opmore { padding: 0 12px 8px 34px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }\n#bolso-health .bh-msg { word-break: break-word; }\n#bolso-health .bh-pct select { padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bm-healthbtn.bm-warn { border-color: #b45309; background: #fffbeb; }\n#bolso-mover-pop .bp-sales { margin-top: 2px; }\n\n/* ลดสต็อก box (Android app's product screen) */\n#bolso-mover-pop .bp-rhead { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n#bolso-mover-pop .bp-rhead b { font-size: 16px; }\n#bolso-mover-pop .bp-rlabel { font-size: 13px; font-weight: 600; color: #374151; }\n#bolso-mover-pop .bp-seg { display: flex; gap: 4px; padding: 4px; background: #f3f4f6; border-radius: 12px; }\n#bolso-mover-pop .bp-segbtn { flex: 1; min-height: 40px; border: none; border-radius: 9px; background: transparent; color: #6b7280; font-size: 14px; }\n#bolso-mover-pop .bp-segbtn.is-on { background: #fff; color: #111827; font-weight: 600; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.1); }\n#bolso-mover-pop .bp-opts { display: flex; flex-direction: column; gap: 6px; }\n#bolso-mover-pop .bp-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; text-align: left; font-size: 14px; color: #111827; }\n#bolso-mover-pop .bp-opt.is-on { border: 1.5px solid #dc2626; background: #fef2f2; font-weight: 600; }\n#bolso-mover-pop .bp-optname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #d1d5db; flex-shrink: 0; box-sizing: border-box; }\n#bolso-mover-pop .bp-opt.is-on .bp-radio { border: 5px solid #dc2626; }\n#bolso-mover-pop .bp-rqty { margin-top: 2px; }\n#bolso-mover-pop .bp-rstep { background: #f3f4f6; border-radius: 12px; padding: 3px; gap: 0; }\n#bolso-mover-pop .bp-rstep button { width: 44px; height: 44px; border: none; border-radius: 9px; font-size: 20px; }\n#bolso-mover-pop .bp-rstep b { min-width: 44px; font-size: 20px; }\n#bolso-mover-pop .bp-go.bp-danger { background: #dc2626; min-height: 46px; font-size: 16px; border-radius: 12px; }\n\n/* Android app only (added to the Stock Mover bundle by bundle.js): on a phone, Shipnity's product table is\n   ~1100px wide, so price / stock / the \"เติมสต็อก\" + \"⇄ ย้าย\" buttons sit off screen. Each row becomes a card. */\n/* No 🩺 data check in the app (owner 2026-11-26): hide its button next to the Excel button. */\n#bm-healthbtn { display: none !important; }\n\n@media (max-width: 760px) {\n  /* Nothing may push the page wider than the phone: the header row (\"จัดการสินค้าด้วย Excel\" + 🩺 + search +\n     \"เพิ่มสินค้า\") doesn't wrap in Shipnity and was 632px wide on a 392px phone, so the whole page slid sideways. */\n  html, body { overflow-x: hidden !important; }\n  main .d-flex:has(> #bm-healthbtn) { flex-wrap: wrap !important; gap: 8px !important; }\n  main .d-flex.flex-wrap > * { max-width: 100%; min-width: 0; }\n  #bm-healthbtn { margin: 0 !important; }\n  .v-data-table--products colgroup { display: none !important; }\n  .v-data-table--products .v-data-table__wrapper { overflow-x: hidden !important; }\n  .v-data-table--products table { width: 100% !important; min-width: 0 !important; table-layout: auto !important; }\n  .v-data-table--products thead { display: none !important; }\n  .v-data-table--products tbody > tr {\n    display: grid !important;\n    grid-template-columns: 34px 64px minmax(0, 1fr);\n    grid-template-areas: \"chk img info\" \"act act act\";\n    align-items: start;\n    padding: 10px 6px 12px;\n    border-bottom: 1px solid #e5e7eb;\n    height: auto !important;\n  }\n  .v-data-table--products tbody > tr > td {\n    display: block !important;\n    width: auto !important;\n    min-width: 0 !important;\n    height: auto !important;\n    padding: 0 4px !important;\n    border: 0 !important;\n  }\n  .v-data-table--products tbody > tr > td:nth-child(1) { grid-area: chk; }\n  .v-data-table--products tbody > tr > td:nth-child(2) { grid-area: img; }\n  .v-data-table--products tbody > tr > td:nth-child(2) * { max-width: 60px !important; max-height: 60px !important; }\n  .v-data-table--products tbody > tr > td:nth-child(3) { grid-area: info; }\n  .v-data-table--products tbody > tr > td:nth-child(4) { grid-area: act; padding-top: 8px !important; }\n\n  /* code / name / price / stock / reserved / left: code and name on their own lines, then the numbers labelled */\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child { flex-wrap: wrap; gap: 2px 12px !important; margin-bottom: 4px !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(-n+2) { flex: 1 1 100%; width: auto !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(n+3) { width: auto !important; text-align: left !important; font-size: 13px; color: #4b5563; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(3)::before { content: \"ราคา \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(4)::before { content: \"สต็อก \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(5)::before { content: \"จอง \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(6)::before { content: \"เหลือ \"; }\n  .v-data-table--products td:nth-child(3) .pa-6 { padding: 4px !important; }\n\n  /* action row: Shipnity's buttons, then Stock Mover's in one wrapping line (not stacked under เติมสต็อก) */\n  .v-data-table--products td:nth-child(4) > div { justify-content: flex-start !important; padding: 0 !important; margin: 0 !important; height: auto !important; }\n  .v-data-table--products td:nth-child(4) > div > div { flex-wrap: wrap; gap: 6px !important; }\n  .v-data-table--products .bm-rowbtn { position: static !important; width: auto !important; height: 34px; padding: 0 12px; font-size: 13px; }\n\n  #bolso-mover-bar { right: 12px; bottom: 12px; }\n  #bolso-health { padding: 8px 4px; }\n}\n";
   (document.head || document.documentElement).appendChild(style);
@@ -357,19 +357,30 @@
   // errors, or HTTP 4xx) means nothing was written. A caller that changed stock must not "undo" on an unknown outcome.
   const unknown = (msg) => Object.assign(new Error(msg), { unknownOutcome: true });
 
+  // A request that never answers (stalled phone connection) is given up after this long, as an UNKNOWN outcome:
+  // otherwise a move/reduce box stayed on "กำลัง…" for ever and nothing reached the 📜 journal.
+  const timeoutMs = () => Number(window.BolsoGqlTimeoutMs) || 60000;
+
   async function gql(query, variables, retried) {
     const token = await getCsrf();
-    let res;
+    let res, timer;
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const stop = () => { if (timer) clearTimeout(timer); };
     try {
+      if (ctl) timer = setTimeout(() => ctl.abort(), timeoutMs());
       res = await fetch('/api/graphql', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
         body: JSON.stringify({ query, variables }),
+        signal: ctl ? ctl.signal : undefined,
       });
     } catch (e) {
+      stop();
+      if (ctl && ctl.signal.aborted) throw unknown('Shipnity ไม่ตอบภายใน ' + Math.round(timeoutMs() / 1000) + ' วินาที');
       throw unknown('ติดต่อ Shipnity ไม่สำเร็จระหว่างส่งคำสั่ง (' + String((e && e.message) || e) + ')');
     }
+    if (!res.ok) stop(); // the body is read (still under the timer) only for a 2xx answer
     if ((res.status === 401 || res.status === 403 || res.status === 422) && !retried) {
       await getCsrf(true);
       return gql(query, variables, true);
@@ -385,6 +396,8 @@
       json = await res.json();
     } catch (e) {
       throw unknown('อ่านคำตอบของ Shipnity ไม่ได้');
+    } finally {
+      stop();
     }
     if (json.errors && json.errors.length) throw new Error('Shipnity: ' + json.errors[0].message);
     return json.data;
@@ -913,22 +926,35 @@
     return { op: checked, verdict: Mover.opVerdict(checked) };
   }
 
+  const FINISH_TTL = 2 * 60e3;
+  const finishingLocal = new Map();
+
   // action: 'complete' (ADD the destination that never got it), 'revert' (put the source back), 'retry' (fill again).
   // Re-checks first, so a second click or another tab can't do it twice. The new write is its own op (ref = op.id).
   async function finishOp(op, action, others) {
-    const { op: checked, verdict } = await checkOp(op, others);
-    if (!verdict.actions.includes(action)) throw new Error('สถานะเปลี่ยนแล้ว: ' + verdict.text);
-    let target;
-    let note;
-    if (action === 'complete') { target = checked.steps[1]; note = (target.note || '') + ' (ทำต่อจากที่ค้าง)'; }
-    else if (action === 'revert') { target = { ...checked.steps[0], action: 'ADD' }; note = 'คืนสต็อก: ยกเลิกการย้ายที่ค้าง (' + op.title + ')'; }
-    else { target = checked.steps[0]; note = (target.note || '') + ' (เติมใหม่)'; }
-    const sub = { id: target.subId, productId: target.productId, code: target.code };
-    await beforeWrite(() => linkStock(sub.productId, target.stockId));
-    const parts = target.parts.map((p) => ({ qty: p.qty, supplierId: p.supplierId }));
-    const fop = newOp('finish', ({ complete: 'ทำต่อ: ', revert: 'ยกเลิก: ', retry: 'เติมใหม่: ' })[action] + op.title, { ref: op.id, qty: target.qty });
-    await runOp(fop, () => changeStock(sub, target.stockId, parts, 'ADD', target.cost, note, fop));
-    return fop;
+    const now = Date.now();
+    const prev = (op && op.finishing && Number(op.finishing.at)) || finishingLocal.get(op && op.id) || 0;
+    if (op && op.resolved) throw new Error('สถานะเปลี่ยนแล้ว: รายการนี้จัดการไปแล้ว');
+    if (prev && now - prev < FINISH_TTL) throw new Error('สถานะเปลี่ยนแล้ว: รายการนี้กำลังทำต่ออยู่ในอีกแท็บ (หรือเพิ่งทำไป)');
+    if (op && op.id) finishingLocal.set(op.id, now);
+    try {
+      const { op: checked, verdict } = await checkOp(op, others);
+      if (!verdict.actions.includes(action)) throw new Error('สถานะเปลี่ยนแล้ว: ' + verdict.text);
+      let target;
+      let note;
+      if (action === 'complete') { target = checked.steps[1]; note = (target.note || '') + ' (ทำต่อจากที่ค้าง)'; }
+      else if (action === 'revert') { target = { ...checked.steps[0], action: 'ADD' }; note = 'คืนสต็อก: ยกเลิกการย้ายที่ค้าง (' + op.title + ')'; }
+      else { target = checked.steps[0]; note = (target.note || '') + ' (เติมใหม่)'; }
+      const sub = { id: target.subId, productId: target.productId, code: target.code };
+      await beforeWrite(() => linkStock(sub.productId, target.stockId));
+      const parts = target.parts.map((p) => ({ qty: p.qty, supplierId: p.supplierId }));
+      const fop = newOp('finish', ({ complete: 'ทำต่อ: ', revert: 'ยกเลิก: ', retry: 'เติมใหม่: ' })[action] + op.title, { ref: op.id, qty: target.qty });
+      await runOp(fop, () => changeStock(sub, target.stockId, parts, 'ADD', target.cost, note, fop));
+      return fop;
+    } catch (e) {
+      if (op && op.id && !(e && e.unknownOutcome)) finishingLocal.delete(op.id);
+      throw e;
+    }
   }
 
   // Pieces sold per side+number (Mover.salesKey) in the last `days` days, cancelled ones left out.
@@ -1130,12 +1156,43 @@
     return next;
   }
 
+  const FINISH_TTL = 2 * 60e3;
+  const TAB_ID = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  function withFinishLock(id, fn) {
+    const nav = (typeof navigator !== 'undefined' && navigator) || (typeof window !== 'undefined' && window && window.navigator);
+    if (nav && nav.locks && typeof nav.locks.request === 'function') {
+      return nav.locks.request('bolso-finish-' + id, fn);
+    }
+    return Promise.resolve().then(fn);
+  }
+
   // Do what the check offers (complete / revert / retry), then mark the original as resolved.
+  // Cross-tab lock + `finishing` storage marker prevents two 🩺 tabs from both finishing the same op.
   async function finish(id, action) {
-    const op = await get(id);
-    if (!op) throw new Error('ไม่พบรายการ');
-    const fop = await ShipnityApi.finishOp(op, action, await list());
-    await update(id, { resolved: { at: Date.now(), text: ({ complete: 'ทำต่อจนครบแล้ว', revert: 'คืนต้นทางแล้ว', retry: 'เติมใหม่แล้ว' })[action], by: fop.id } });
+    const claim = { at: Date.now(), by: TAB_ID };
+    const op = await withFinishLock(id, async () => {
+      const cur = await get(id);
+      if (!cur) throw new Error('ไม่พบรายการ');
+      if (cur.resolved) throw new Error('สถานะเปลี่ยนแล้ว: รายการนี้จัดการไปแล้ว (' + (cur.resolved.text || 'เสร็จแล้ว') + ')');
+      if (cur.finishing && Date.now() - Number(cur.finishing.at) < FINISH_TTL) {
+        throw new Error('สถานะเปลี่ยนแล้ว: รายการนี้กำลังทำต่ออยู่ในอีกแท็บ (หรือเพิ่งทำไป) — รอสักครู่แล้วกดเช็กอีกครั้ง');
+      }
+      await update(id, { finishing: claim }, true);
+      return cur;
+    });
+    let fop;
+    try {
+      const { finishing, ...cleanOp } = op;
+      fop = await ShipnityApi.finishOp(cleanOp, action, await list());
+    } catch (e) {
+      if (!(e && e.unknownOutcome)) await update(id, { finishing: null }, true).catch(() => {});
+      throw e;
+    }
+    await update(id, {
+      finishing: { at: Date.now(), by: TAB_ID },
+      resolved: { at: Date.now(), text: ({ complete: 'ทำต่อจนครบแล้ว', revert: 'คืนต้นทางแล้ว', retry: 'เติมใหม่แล้ว' })[action], by: fop.id },
+    });
     return fop;
   }
 
@@ -1390,6 +1447,7 @@
   // the way its code says: BL -> BFF, BFF -> BL.
   async function open(anchor, codes) {
     codes = [].concat(codes);
+    if (writing()) return;
     close();
     const multi = codes.length > 1;
     const from = codes[0].startsWith('BFF') ? 'official' : 'bolso';
@@ -1493,17 +1551,59 @@
   window.addEventListener('bolso-journal:checked', (ev) => {
     if (!ev.detail) return;
     const vd = ev.detail.verdict;
-    // 2026-11-21: if the journal confirms a pending BFF fill actually landed, clear its saved half-done lock.
-    if (vd && vd.state === 'done' && ev.detail.id) {
-      loadPartials().then((map) => {
+    // 2026-11-21: if the journal confirms a pending fill outcome, update or clear its saved lock.
+    // For a blUnknown entry confirmed 'done', convert it into a normal half-done BFF partial; confirmed 'nothing' clears it.
+    if (vd && (vd.state === 'done' || vd.state === 'nothing') && ev.detail.id) {
+      partialQueue = partialQueue.then(async () => {
+        const g = await chrome.storage.local.get(PARTIAL_KEY);
+        const map = { ...((g && g[PARTIAL_KEY]) || {}) };
+        let changed = false;
         for (const [base, sp] of Object.entries(map)) {
-          if (sp && sp.opId === ev.detail.id) savePartial(base, null);
+          if (!sp || sp.opId !== ev.detail.id) continue;
+          if (sp.blUnknown) {
+            if (vd.state === 'done' && Number(sp.bff) > 0) {
+              const next = { bl: Number(sp.bl) || 0, bff: Number(sp.bff), cost: sp.cost, supplierId: sp.supplierId, at: Date.now() };
+              map[base] = next;
+              partialMem[base] = next;
+            } else {
+              delete map[base];
+              delete partialMem[base];
+            }
+            changed = true;
+          } else if (vd.state === 'done') {
+            delete map[base];
+            delete partialMem[base];
+            changed = true;
+          }
         }
-      }).catch(() => {});
+        if (changed) await chrome.storage.local.set({ [PARTIAL_KEY]: map });
+      }).catch(() => { partialSyncOk = false; });
     }
     if (!pop) return;
     const v = (pop.variants || pop.vars || []).find((x) => x.opId && x.opId === ev.detail.id);
     if (!v) return;
+    if (pop.mode === 'fill' && v.blUnknown && vd) {
+      if (vd.state === 'done') {
+        v.blUnknown = false;
+        v.unknown = false;
+        v.opId = null;
+        if (v.partial && Number(v.partial.bff) > 0) {
+          v.status = 'ค้างจากครั้งก่อน: เติม BL +' + v.partial.bl + ' แล้ว เหลือ BFF +' + v.partial.bff + ' (กดอีกครั้งจะเติมเฉพาะ BFF)';
+        } else {
+          v.done = v.partial || { bl: 0, bff: 0 };
+          v.partial = null;
+          v.status = 'done';
+        }
+        renderFill();
+        return;
+      }
+      if (vd.state === 'nothing') {
+        v.partial = null;
+        v.blUnknown = false;
+        v.unknown = false;
+        v.opId = null;
+      }
+    }
     v.status = String(v.status || '').replace(/ — ระบบกำลังเช็กผลให้…$/, '') + ' — เช็กแล้ว: ' + vd.text
       + (vd.state === 'half' ? ' → กด 🩺 เช็กข้อมูล › 📜 ประวัติ เพื่อทำต่อหรือคืนต้นทาง' : '');
     if (pop.mode === 'fill') renderFill(); else if (!pop.mode) render();
@@ -1562,6 +1662,7 @@
   }
 
   async function openFill(anchor, code, share) {
+    if (writing()) return;
     close();
     const el = document.createElement('div');
     el.id = 'bolso-mover-pop';
@@ -1583,19 +1684,23 @@
         // BFF-only (from Shipnity's dialog) works without a BL pair.
         .map((v) => ({ ...v, missing: !v.bff ? 'ไม่พบ BFF' : !v.bl && share !== 0 ? 'ไม่พบ BL' : null }))
         .map((v) => {
-          const sp = !v.missing && partials[v.base] && Number(partials[v.base].bff) > 0 ? partials[v.base] : null;
+          const raw = !v.missing && partials[v.base] ? partials[v.base] : null;
+          const sp = raw && (Number(raw.bff) > 0 || (raw.blUnknown && Number(raw.bl) > 0)) ? raw : null;
           if (!sp) return v;
           const bl = Number(sp.bl) || 0;
-          const bff = Number(sp.bff);
+          const bff = Number(sp.bff) || 0;
           return {
             ...v,
             total: String(bl + bff),
             partial: { bl, bff, cost: sp.cost, supplierId: sp.supplierId },
             unknown: !!sp.unknown,
+            blUnknown: !!sp.blUnknown,
             opId: sp.opId || null,
-            status: sp.unknown
-              ? 'เติม BL +' + bl + ' แล้ว · ไม่ทราบว่าเติม BFF +' + bff + ' สำเร็จหรือไม่ — เช็คสต็อกใน Shipnity หรือ 🩺 › 📜 ประวัติ ก่อน'
-              : 'ค้างจากครั้งก่อน: เติม BL +' + bl + ' แล้ว เหลือ BFF +' + bff + ' (กดอีกครั้งจะเติมเฉพาะ BFF)',
+            status: sp.blUnknown
+              ? 'ไม่ทราบว่าเติม BL +' + bl + ' สำเร็จหรือไม่' + (bff ? ' (ยังไม่ได้เติม BFF +' + bff + ')' : '') + ' — เช็คสต็อกใน Shipnity หรือ 🩺 › 📜 ประวัติ ก่อน'
+              : sp.unknown
+                ? 'เติม BL +' + bl + ' แล้ว · ไม่ทราบว่าเติม BFF +' + bff + ' สำเร็จหรือไม่ — เช็คสต็อกใน Shipnity หรือ 🩺 › 📜 ประวัติ ก่อน'
+                : 'ค้างจากครั้งก่อน: เติม BL +' + bl + ' แล้ว เหลือ BFF +' + bff + ' (กดอีกครั้งจะเติมเฉพาะ BFF)',
           };
         });
       const first = p.vars.find((v) => !v.missing);
@@ -1755,11 +1860,19 @@
         if (e.unknownOutcome) {
           // The add may already be in Shipnity (answer lost / 5xx): pressing again could add it twice.
           // Lock this variant and stop the rest; the owner checks the stock in Shipnity first.
+          const wasBl = !v.partial && s.bl > 0;
           const side = v.partial ? 'BFF +' + v.partial.bff : s.bl ? 'BL +' + s.bl : 'BFF +' + s.bff;
+          const prefix = v.partial ? 'เติม BL +' + v.partial.bl + ' แล้ว · ' : '';
           v.unknown = true;
           v.opId = e.op && e.op.id;
-          if (v.partial) await savePartial(v.base, { ...v.partial, unknown: true, opId: v.opId || null, at: Date.now() });
-          v.status = (v.partial ? 'เติม BL +' + v.partial.bl + ' แล้ว · ' : '') + 'ไม่ทราบว่าเติม ' + side + ' สำเร็จหรือไม่ (' + String(e.message || e)
+          if (wasBl) {
+            v.blUnknown = true;
+            v.partial = { bl: s.bl, bff: s.bff, cost, supplierId: p.supplierId };
+            await savePartial(v.base, { ...v.partial, unknown: true, blUnknown: true, opId: v.opId || null, at: Date.now() });
+          } else if (v.partial) {
+            await savePartial(v.base, { ...v.partial, unknown: true, opId: v.opId || null, at: Date.now() });
+          }
+          v.status = prefix + 'ไม่ทราบว่าเติม ' + side + ' สำเร็จหรือไม่ (' + String(e.message || e)
             + ') — ไม่ได้ลองใหม่' + (v.opId ? ' — ระบบกำลังเช็กผลให้…' : ' เช็คสต็อกใน Shipnity ก่อน แล้วค่อยเติมส่วนที่ขาดเอง');
           halted = true;
         } else {
@@ -1791,6 +1904,7 @@
 
   // ---- create BFF from a BL row ----
   async function openCreate(anchor, code) {
+    if (writing()) return;
     close();
     const el = document.createElement('div');
     el.id = 'bolso-mover-pop';
@@ -2000,6 +2114,7 @@
     return (s.productStocks || []).filter((x) => String(x.stockId) === String(stockId)).reduce((n, x) => n + (Number(x.available) || 0), 0);
   }
   async function openReduce(anchor, code) {
+    if (writing()) return;
     close();
     code = String(code || '').toUpperCase();
     const el = document.createElement('div');
@@ -2107,6 +2222,16 @@
   function close() {
     if (pop) pop.el.remove();
     pop = null;
+  }
+
+  // A box whose write (move / fill / create / reduce) is in flight is never replaced by another box: its
+  // outcome — above all "ไม่ทราบผล" — would be shown in a detached box and staff would do it again.
+  function writing() { return !!(pop && pop.writing); }
+  async function guardWrite(fn) {
+    const p = pop;
+    if (!p || p.writing) return;
+    p.writing = true;
+    try { await fn(); } finally { p.writing = false; }
   }
 
   function place() {
@@ -2237,15 +2362,16 @@
         else if (a === 'rvar' && !pop.busy) { pop.pick[pop.side] = Number(act.dataset.i) || 0; pop.qty = 1; renderReduce(); }
         else if (a === 'rinc') { pop.qty += 1; renderReduce(); }
         else if (a === 'rdec') { pop.qty -= 1; renderReduce(); }
-        else if (a === 'reducego') reduceGo();
+        else if (a === 'reducego') guardWrite(reduceGo);
       }
-      else if (a === 'create') create();
-      else if (a === 'fillgo') fillGo();
+      else if (a === 'create') guardWrite(create);
+      else if (a === 'fillgo') guardWrite(fillGo);
       else if (a === 'clearpartial' && pop.mode === 'fill') {
         const fv = pop.vars && pop.vars[act.dataset.i];
         if (fv && fv.partial && !pop.busy && confirm('ล้างรายการค้างของ ' + (fv.bff ? fv.bff.code : fv.base) + ' ใช่ไหม?\n(ทำเมื่อเช็กหรือเติมฝั่ง BFF เองแล้วเท่านั้น)')) {
           fv.partial = null;
           fv.unknown = false;
+          fv.blUnknown = false;
           fv.opId = null;
           fv.total = '';
           fv.status = null;
@@ -2268,7 +2394,7 @@
         pop.variants.forEach((x) => { if (x.status !== 'done' && !x.unknown && x.row && x.row.ok !== false && x.row.fromBefore > 0) x.qty = a === 'allmax' ? x.row.fromBefore : 0; });
         render();
       }
-      else if (a === 'go') go();
+      else if (a === 'go') guardWrite(go);
       return;
     }
     if (!ev.target.closest('#bolso-mover-pop') && !ev.target.closest('.bm-rowbtn') && !pop.busy) close();
@@ -2911,14 +3037,25 @@
     if (kind === 'missing') return arr.filter(c => isMissingBff(c, twinState));
     return arr.slice();
   }
-  const helpers = { buildCards, mergeTwin, pickTwin, sideAvail, esc, stockLevel, filterCards };
+  // The other side of a card, searched like the desktop mover's findSub: plain code, 7-digit padded, bare number.
+  // Shipnity's search does not find BFF0004478 for "BFF4478", so one search alone said "ยังไม่มี BFF" for a real twin.
+  const TWIN_FIELDS = 'id code name price pictureUrl subproducts{id code name productStocks{stockId inventory available}}';
+  const TWIN_QUERY = 'query($c:String){productList(search:$c,perPage:20){nodes{' + TWIN_FIELDS + '}}}';
+  async function findTwin(gql, prefix, base) {
+    for (const c of [...new Set([prefix + base, prefix + base.padStart(7, '0'), base])]) {
+      const data = await gql(TWIN_QUERY, { c });
+      const found = pickTwin(data && data.productList && data.productList.nodes, prefix, base);
+      if (found) return found;
+    }
+    return null;
+  }
+  const helpers = { buildCards, mergeTwin, pickTwin, sideAvail, esc, stockLevel, filterCards, findTwin };
   root.BolsoMobile = helpers;
   if (typeof module !== 'undefined') module.exports = helpers;
   if (typeof document === 'undefined') return;
 
   const fields = 'id code name price pictureUrl subproducts{id code name productStocks{stockId inventory available}}';
   const listQuery = 'query($s:String,$p:Int){productList(search:$s,perPage:20,page:$p,sort:code_DESC){nodes{' + fields + '}}}';
-  const twinQuery = 'query($c:String){productList(search:$c,perPage:20){nodes{' + fields + '}}}';
   const cache = new Map(), queue = [], expanded = new Set();
   const chipDefs = [
     { mode: 'all', label: 'ทั้งหมด' },
@@ -2933,8 +3070,8 @@
   function pump() {
     while (active < 4 && queue.length) {
       const job = queue.shift(); active++;
-      Promise.resolve().then(() => root.ShipnityApi.gql(twinQuery, { c: job.prefix + job.base })).then(data => {
-        job.product = pickTwin(data.productList.nodes, job.prefix, job.base); job.status = 'done';
+      Promise.resolve().then(() => findTwin(root.ShipnityApi.gql, job.prefix, job.base)).then(product => {
+        job.product = product; job.status = 'done';
       }).catch(e => { job.status = 'error'; job.error = e.message || String(e); }).finally(() => { active--; render(); pump(); });
     }
   }

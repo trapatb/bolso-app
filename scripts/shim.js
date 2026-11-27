@@ -5,12 +5,16 @@
 (function () {
   if (window.BolsoShim) return;
   var host = window.BolsoAndroid || null;
+  // The app gives the store key to the top page only (MainActivity.inject); an iframe from another site that sees
+  // window.BolsoAndroid has no key and is refused. Kept in this closure, removed from window.
+  var key = window.__bolsoStoreKey || '';
+  try { delete window.__bolsoStoreKey; } catch (e) { window.__bolsoStoreKey = undefined; }
   var caches = {};
   var timers = {};
 
   function rawLoad(ns) {
     try {
-      if (host) return host.load(ns) || '{}';
+      if (host) return host.load(ns, key) || '{}';
       if (window.localStorage) return window.localStorage.getItem('bolsoext:' + ns) || '{}';
     } catch (e) {}
     return '{}';
@@ -28,7 +32,7 @@
     timers[ns] = null;
     var s = JSON.stringify(caches[ns] || {});
     try {
-      if (host) host.save(ns, s);
+      if (host) host.save(ns, s, key);
       else if (window.localStorage) window.localStorage.setItem('bolsoext:' + ns, s);
     } catch (e) {}
   }
