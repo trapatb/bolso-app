@@ -1,5 +1,5 @@
 // The small part of the Chrome extension API (chrome.storage.local, storage.onChanged, runtime) that the
-// Stock Mover and Restock Board content scripts use, for the Android app. Each extension gets its own store,
+// Stock Mover and Order Autofill content scripts use, for the Android app. Each extension gets its own store,
 // saved by the app (window.BolsoAndroid, see MainActivity) to a file, so it survives app restarts and isn't
 // limited like localStorage. Outside the app (tests) it falls back to localStorage or memory.
 (function () {
@@ -11,6 +11,18 @@
   try { delete window.__bolsoStoreKey; } catch (e) { window.__bolsoStoreKey = undefined; }
   var caches = {};
   var timers = {};
+  var pending = {};
+  var seq = 0;
+
+  function reply(id, json) {
+    var fn = pending[id];
+    if (!fn) return;
+    delete pending[id];
+    var data;
+    try { data = typeof json === 'string' ? JSON.parse(json) : json; }
+    catch (e) { data = { ok: false, error: 'อ่านข้อมูลจาก Shipnity ไม่ได้' }; }
+    fn(data);
+  }
 
   function rawLoad(ns) {
     try {
@@ -65,7 +77,11 @@
         var cb = typeof args[args.length - 1] === 'function' ? args.pop() : null;
         var result;
         try { result = fn.apply(null, args); } catch (e) { if (cb) throw e; return Promise.reject(e); }
-        if (cb) { setTimeout(function () { cb(result); }, 0); return undefined; }
+        if (cb) {
+          if (result && typeof result.then === 'function') result.then(cb);
+          else setTimeout(function () { cb(result); }, 0);
+          return undefined;
+        }
         return Promise.resolve(result);
       };
     }
@@ -111,6 +127,22 @@
       }),
     };
     function noop() {}
+    // Cross-origin Shipnity order fetch for Shippop / iShip pages via the Java bridge (or test hook outside the app).
+    function sendMessage(msg) {
+      if (!msg || msg.type !== 'shipnityOrders') return undefined;
+      var days = Number(msg.days) || 2;
+      if (host && typeof host.shipnityOrders === 'function') {
+        return new Promise(function (resolve) {
+          var id = 'cb' + (++seq);
+          pending[id] = resolve;
+          host.shipnityOrders(days, key, id);
+        });
+      }
+      if (typeof window.__bolsoTestOrders === 'function') {
+        return Promise.resolve(window.__bolsoTestOrders(days));
+      }
+      return undefined;
+    }
     return {
       storage: {
         local: local,
@@ -123,12 +155,11 @@
         id: 'bolso-app-' + ns,
         getManifest: function () { return { version: version, name: ns }; },
         getURL: function (p) { return p; },
-        // No background page in the app: badge / desktop notification messages have nowhere to go.
-        sendMessage: api(noop),
+        sendMessage: api(sendMessage),
         onMessage: { addListener: noop, removeListener: noop },
       },
     };
   }
 
-  window.BolsoShim = { make: make, flushAll: flushAll };
+  window.BolsoShim = { make: make, flushAll: flushAll, reply: reply };
 })();
