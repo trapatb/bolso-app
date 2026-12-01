@@ -1,7 +1,7 @@
 (function () {
   if (window.__bolsoApp_mover) return;
   window.__bolsoApp_mover = true;
-  var chrome = window.BolsoShim.make("mover", "1.13.0");
+  var chrome = window.BolsoShim.make("mover", "1.14.0");
   var style = document.createElement("style");
   style.textContent = "/* \"⇄ ย้าย\" button on product list rows + its quantity box */\n.bm-rowbtn { position: absolute; top: calc(100% + 6px); box-sizing: border-box; height: 28px; padding: 0 8px; border: 1px solid #2563eb; border-radius: 4px; background: #fff; color: #2563eb; font: 600 12px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n.bm-rowbtn:hover { background: #eff6ff; }\n#bolso-mover-pop { position: fixed; z-index: 2147483001; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; max-height: 70vh; display: flex; flex-direction: column; }\n#bolso-mover-pop button { font: inherit; cursor: pointer; }\n#bolso-mover-pop button:disabled { cursor: default; opacity: 0.4; }\n#bolso-mover-pop .bp-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 12px; font-size: 13px; }\n#bolso-mover-pop .bp-head b { flex: 1; }\n#bolso-mover-pop .bp-x { border: none; background: #f3f4f6; border-radius: 6px; width: 26px; height: 26px; }\n#bolso-mover-pop .bp-pad { padding: 8px 12px; }\n#bolso-mover-pop .bp-list { overflow-y: auto; padding: 0 10px; }\n#bolso-mover-pop .bp-var { padding: 8px; margin-bottom: 6px; border: 1px solid #e5e7eb; border-left: 4px solid #2563eb; border-radius: 8px; }\n#bolso-mover-pop .bp-bad { border-left-color: #9ca3af; background: #f9fafb; }\n#bolso-mover-pop .bp-done { border-left-color: #16a34a; background: #f0fdf4; }\n#bolso-mover-pop .bp-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }\n#bolso-mover-pop .bp-step { display: flex; align-items: center; gap: 8px; }\n#bolso-mover-pop .bp-step b { min-width: 22px; text-align: center; font-size: 16px; }\n#bolso-mover-pop .bp-step button { width: 30px; height: 30px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 18px; line-height: 1; }\n#bolso-mover-pop .bp-muted { color: #6b7280; font-weight: 400; font-size: 12px; }\n#bolso-mover-pop .bp-err { color: #b91c1c; font-size: 12px; }\n#bolso-mover-pop .bp-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-mover-pop .bp-foot { padding: 6px 10px 10px; }\n#bolso-mover-pop .bp-go { width: 100%; border: none; border-radius: 8px; padding: 9px; background: #16a34a; color: #fff; font-weight: 700; }\n#bolso-mover-pop .bp-form { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 8px; font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-form label { display: flex; flex-direction: column; gap: 3px; }\n#bolso-mover-pop .bp-in { font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; }\n#bolso-mover-pop .bp-preview { padding: 6px 12px; border-top: 1px solid #f3f4f6; }\n#bolso-mover-pop .bp-prow { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 13px; }\n#bolso-mover-pop .bp-hint { padding-top: 4px; }\n#bolso-mover-pop .bp-link { display: block; width: 100%; margin-top: 6px; border: none; background: none; color: #2563eb; font-size: 12px; }\n.bm-rowbtn.bm-create { border-color: #16a34a; color: #16a34a; }\n.bm-rowbtn.bm-create:hover { background: #f0fdf4; }\n#bolso-mover-pop .bp-prow { align-items: center; }\n#bolso-mover-pop .bp-pin { width: 80px; padding: 3px 6px; text-align: right; font-weight: 700; color: #15803d; }\n#bolso-mover-pop .bp-pin.bp-manual { border-color: #d97706; color: #b45309; background: #fffbeb; }\n#bolso-mover-pop .bp-check { flex-direction: row !important; align-items: center; gap: 6px !important; font-size: 13px; color: #1f2937; cursor: pointer; }\n/* \"＋ เติมทั้งคู่\" (restock BL + BFF split by %) */\n.bm-rowbtn.bm-fill2 { border-color: #7c3aed; color: #7c3aed; }\n.bm-rowbtn.bm-fill2:hover { background: #f5f3ff; }\n#bolso-mover-pop .bp-share { display: flex; justify-content: space-between; font-size: 13px; color: #1f2937; }\n#bolso-mover-pop .bp-range { width: 100%; accent-color: #7c3aed; }\n#bolso-mover-pop .bp-presets { display: flex; gap: 4px; flex-wrap: wrap; }\n#bolso-mover-pop .bp-presets button { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 2px 8px; font-size: 12px; }\n#bolso-mover-pop .bp-split { font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-split b { color: #7c3aed; }\n/* note inside Shipnity's own \"เพิ่มสต็อก\" dialog for BFF products */\n.bm-stocknote { margin: 0 16px 8px; padding: 6px 10px; border-radius: 6px; background: #f0fdf4; color: #15803d; font: 13px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-stocknote-go { margin-left: 6px; padding: 2px 8px; border: 1px solid #7c3aed; border-radius: 4px; background: #fff; color: #7c3aed; font: 600 12px inherit; cursor: pointer; }\n/* move box: \"ทั้งหมด\" per variant, move qty in the create box */\n#bolso-mover-pop .bp-max { width: auto !important; padding: 0 8px; font-size: 12px !important; }\n#bolso-mover-pop .bp-movein { padding-top: 0; }\n#bolso-mover-pop .bp-mq { color: #2563eb; }\n/* bar while several rows are ticked */\n#bolso-mover-bar { position: fixed; right: 24px; bottom: 24px; z-index: 2147482000; padding: 10px 16px; border: none; border-radius: 999px; background: #2563eb; color: #fff; font: 700 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35); cursor: pointer; }\n/* \"🩺 เช็กข้อมูล\" next to Shipnity's Excel button on the product list */\n#bm-healthbtn { height: 36px; margin-right: 12px; padding: 0 14px; border: 1px solid #d97706; border-radius: 6px; background: #fff; color: #b45309; font: 600 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n#bm-healthbtn:hover { background: #fffbeb; }\n/* 🩺 data check (#bolso-health) */\n#bolso-health { position: fixed; inset: 0; z-index: 2147483000; background: rgba(17, 24, 39, 0.45); display: flex; justify-content: center; padding: 24px 16px; font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; }\n#bolso-health .bh-box { width: 100%; max-width: 900px; background: #fff; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }\n#bolso-health .bh-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 16px; }\n#bolso-health .bh-body { overflow-y: auto; padding: 8px 16px 16px; }\n#bolso-health .bh-pad { padding: 16px 0; }\n#bolso-health .bh-grow { flex: 1; }\n#bolso-health .bh-muted { color: #6b7280; font-size: 12px; }\n#bolso-health .bh-err { color: #b91c1c; font-size: 12px; }\n#bolso-health .bh-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-health .bh-x { border: none; background: #f3f4f6; border-radius: 6px; width: 30px; height: 30px; font-size: 18px; cursor: pointer; }\n#bolso-health .bh-btn { border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; padding: 4px 10px; font: 600 12px inherit; cursor: pointer; white-space: nowrap; }\n#bolso-health .bh-btn:disabled { opacity: 0.4; cursor: default; }\n#bolso-health .bh-all { margin-left: 8px; background: #2563eb; color: #fff; }\n#bolso-health .bh-sec { border: 1px solid #e5e7eb; border-radius: 8px; margin-top: 8px; }\n#bolso-health .bh-sec summary { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; cursor: pointer; font-weight: 600; }\n#bolso-health .bh-count { background: #fee2e2; color: #b91c1c; border-radius: 999px; padding: 1px 10px; font-size: 13px; }\n#bolso-health .bh-zero { color: #15803d; }\n#bolso-health .bh-hint { padding: 0 12px 6px; color: #6b7280; font-size: 12px; }\n#bolso-health .bh-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid #f3f4f6; font-size: 13px; flex-wrap: wrap; }\n#bolso-health .bh-row a { color: #2563eb; text-decoration: none; }\n#bolso-health .bh-quick { margin-right: 8px; border-color: #d97706; background: #f59e0b; color: #fff; }\n#bolso-health .bh-quick:disabled { background: #fff; color: #9ca3af; border-color: #d1d5db; opacity: 1; }\n#bolso-health .bh-ghost { border-color: #d1d5db; color: #374151; }\n#bolso-health .bh-pct { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: #1f2937; }\n#bolso-health .bh-pct input { width: 56px; padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bolso-health .bh-halt { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-weight: 700; }\n#bolso-health .bh-more { display: block; width: 100%; border: none; background: #f9fafb; color: #2563eb; padding: 8px; cursor: pointer; font: 12px inherit; }\n/* 📜 history + sales (1.10) */\n#bolso-health .bh-warn { color: #b45309; font-weight: 600; font-size: 12px; }\n#bolso-health .bh-op { border-top: 1px solid #f3f4f6; }\n#bolso-health .bh-op .bh-row { border-top: none; }\n#bolso-health .bh-opmore { padding: 0 12px 8px 34px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }\n#bolso-health .bh-msg { word-break: break-word; }\n#bolso-health .bh-pct select { padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bm-healthbtn.bm-warn { border-color: #b45309; background: #fffbeb; }\n#bolso-mover-pop .bp-sales { margin-top: 2px; }\n\n/* ลดสต็อก box (Android app's product screen) */\n#bolso-mover-pop .bp-rhead { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n#bolso-mover-pop .bp-rhead b { font-size: 16px; }\n#bolso-mover-pop .bp-rlabel { font-size: 13px; font-weight: 600; color: #374151; }\n#bolso-mover-pop .bp-seg { display: flex; gap: 4px; padding: 4px; background: #f3f4f6; border-radius: 12px; }\n#bolso-mover-pop .bp-segbtn { flex: 1; min-height: 40px; border: none; border-radius: 9px; background: transparent; color: #6b7280; font-size: 14px; }\n#bolso-mover-pop .bp-segbtn.is-on { background: #fff; color: #111827; font-weight: 600; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.1); }\n#bolso-mover-pop .bp-opts { display: flex; flex-direction: column; gap: 6px; }\n#bolso-mover-pop .bp-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; text-align: left; font-size: 14px; color: #111827; }\n#bolso-mover-pop .bp-opt.is-on { border: 1.5px solid #dc2626; background: #fef2f2; font-weight: 600; }\n#bolso-mover-pop .bp-optname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #d1d5db; flex-shrink: 0; box-sizing: border-box; }\n#bolso-mover-pop .bp-opt.is-on .bp-radio { border: 5px solid #dc2626; }\n#bolso-mover-pop .bp-rqty { margin-top: 2px; }\n#bolso-mover-pop .bp-rstep { background: #f3f4f6; border-radius: 12px; padding: 3px; gap: 0; }\n#bolso-mover-pop .bp-rstep button { width: 44px; height: 44px; border: none; border-radius: 9px; font-size: 20px; }\n#bolso-mover-pop .bp-rstep b { min-width: 44px; font-size: 20px; }\n#bolso-mover-pop .bp-go.bp-danger { background: #dc2626; min-height: 46px; font-size: 16px; border-radius: 12px; }\n\n/* Android app only (added to the Stock Mover bundle by bundle.js): on a phone, Shipnity's product table is\n   ~1100px wide, so price / stock / the \"เติมสต็อก\" + \"⇄ ย้าย\" buttons sit off screen. Each row becomes a card. */\n/* No 🩺 data check in the app (owner 2026-11-26): hide its button next to the Excel button. */\n#bm-healthbtn { display: none !important; }\n\n@media (max-width: 760px) {\n  /* Nothing may push the page wider than the phone: the header row (\"จัดการสินค้าด้วย Excel\" + 🩺 + search +\n     \"เพิ่มสินค้า\") doesn't wrap in Shipnity and was 632px wide on a 392px phone, so the whole page slid sideways. */\n  html, body { overflow-x: hidden !important; }\n  main .d-flex:has(> #bm-healthbtn) { flex-wrap: wrap !important; gap: 8px !important; }\n  main .d-flex.flex-wrap > * { max-width: 100%; min-width: 0; }\n  #bm-healthbtn { margin: 0 !important; }\n  .v-data-table--products colgroup { display: none !important; }\n  .v-data-table--products .v-data-table__wrapper { overflow-x: hidden !important; }\n  .v-data-table--products table { width: 100% !important; min-width: 0 !important; table-layout: auto !important; }\n  .v-data-table--products thead { display: none !important; }\n  .v-data-table--products tbody > tr {\n    display: grid !important;\n    grid-template-columns: 34px 64px minmax(0, 1fr);\n    grid-template-areas: \"chk img info\" \"act act act\";\n    align-items: start;\n    padding: 10px 6px 12px;\n    border-bottom: 1px solid #e5e7eb;\n    height: auto !important;\n  }\n  .v-data-table--products tbody > tr > td {\n    display: block !important;\n    width: auto !important;\n    min-width: 0 !important;\n    height: auto !important;\n    padding: 0 4px !important;\n    border: 0 !important;\n  }\n  .v-data-table--products tbody > tr > td:nth-child(1) { grid-area: chk; }\n  .v-data-table--products tbody > tr > td:nth-child(2) { grid-area: img; }\n  .v-data-table--products tbody > tr > td:nth-child(2) * { max-width: 60px !important; max-height: 60px !important; }\n  .v-data-table--products tbody > tr > td:nth-child(3) { grid-area: info; }\n  .v-data-table--products tbody > tr > td:nth-child(4) { grid-area: act; padding-top: 8px !important; }\n\n  /* code / name / price / stock / reserved / left: code and name on their own lines, then the numbers labelled */\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child { flex-wrap: wrap; gap: 2px 12px !important; margin-bottom: 4px !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(-n+2) { flex: 1 1 100%; width: auto !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(n+3) { width: auto !important; text-align: left !important; font-size: 13px; color: #4b5563; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(3)::before { content: \"ราคา \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(4)::before { content: \"สต็อก \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(5)::before { content: \"จอง \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(6)::before { content: \"เหลือ \"; }\n  .v-data-table--products td:nth-child(3) .pa-6 { padding: 4px !important; }\n\n  /* action row: Shipnity's buttons, then Stock Mover's in one wrapping line (not stacked under เติมสต็อก) */\n  .v-data-table--products td:nth-child(4) > div { justify-content: flex-start !important; padding: 0 !important; margin: 0 !important; height: auto !important; }\n  .v-data-table--products td:nth-child(4) > div > div { flex-wrap: wrap; gap: 6px !important; }\n  .v-data-table--products .bm-rowbtn { position: static !important; width: auto !important; height: 34px; padding: 0 12px; font-size: 13px; }\n\n  #bolso-mover-bar { right: 12px; bottom: 12px; }\n  #bolso-health { padding: 8px 4px; }\n}\n";
   (document.head || document.documentElement).appendChild(style);
@@ -16,19 +16,31 @@
     official: { prefix: 'BFF', stockName: 'BOLSO OFFICIAL', label: 'Bolso Official (BFF)' },
   };
 
+  const PAIR_ALIASES = Object.freeze({ BFF27291: '2729', BFF27292: '2730' });
+  function isAliasCode(code) {
+    const c = String(code || '').toUpperCase().replace(/^(BFF|BL)0*(\d+)$/, '$1$2');
+    return Object.hasOwn(PAIR_ALIASES, c) ||
+      Object.values(PAIR_ALIASES).some((base) => c === 'BL' + base) || c === 'BFF2729';
+  }
+  function pairCode(prefix, base) {
+    base = baseCode(base);
+    return (prefix === 'BFF' && Object.keys(PAIR_ALIASES).find((c) => PAIR_ALIASES[c] === base)) || prefix + base;
+  }
+
   // "BL4359", "bff4359", "4359", "BL0001508" -> "4359"/"1508". Leading zeros are dropped because
   // the pairs aren't padded the same way (BFF1508 <-> BL0001508). Returns null if it isn't one of ours.
   function baseCode(raw) {
     const c = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
     const m = c.match(/^(?:BFF|BL)?(\d+)$/);
     if (!m) return null;
-    return m[1].replace(/^0+(?=\d)/, '');
+    const n = m[1].replace(/^0+(?=\d)/, '');
+    return PAIR_ALIASES[c.replace(/^(BFF|BL)0*(\d+)$/, '$1$2')] || n;
   }
 
   // Does a Shipnity code belong to this side + number? ("BL", "1508", "BL0001508") -> true
   function codeMatches(prefix, base, code) {
     const m = String(code || '').toUpperCase().match(/^(BFF|BL)0*(\d+)$/);
-    return !!m && m[1] === prefix && m[2] === base;
+    return !!m && m[1] === prefix && m[1] + m[2] === pairCode(prefix, base);
   }
 
   // Is this product code on the given side? ("BL", "BL4290") -> true, ("BL", "BFF4290") -> false.
@@ -73,7 +85,7 @@
 
   function codesFor(base, from) {
     const to = from === 'bolso' ? 'official' : 'bolso';
-    return { from, to, fromCode: SIDES[from].prefix + base, toCode: SIDES[to].prefix + base };
+    return { from, to, fromCode: pairCode(SIDES[from].prefix, base), toCode: pairCode(SIDES[to].prefix, base) };
   }
 
   // sub: { id, code, name, productId, productName, stocks: [{stockId, name, inventory, available}] } or null
@@ -144,12 +156,18 @@
   // A variant (side + number) inside products already fetched, with the same rules as the search
   // (only products of that side, variant code ignoring leading zeros). -> { p, s } or null.
   function subInProducts(products, prefix, base) {
+    const strict = isAliasCode(pairCode(prefix, base));
+    let hit = null;
     for (const p of products || []) {
       if (!sameSide(prefix, p.code)) continue;
-      const s = (p.subproducts || []).find((x) => codeMatches(prefix, base, x.code));
-      if (s) return { p, s };
+      for (const s of p.subproducts || []) {
+        if (!codeMatches(prefix, base, s.code)) continue;
+        if (!strict) return { p, s };
+        if (hit && (hit.s.id !== s.id || hit.p.id !== p.id)) throw new Error('พบรหัสแบบสินค้าซ้ำ: ' + pairCode(prefix, base));
+        hit = { p, s };
+      }
     }
-    return null;
+    return hit;
   }
 
   // Cost of the newest stock row that has one, by createdAt (Shipnity lists rows newest first, but the
@@ -298,10 +316,10 @@
   // Sales are keyed by side + number (BFF + 41891), so padded codes meet unpadded ones.
   function salesKey(code) {
     const m = String(code || '').toUpperCase().match(/^(BFF|BL)0*(\d+)$/);
-    return m ? m[1] + ':' + m[2] : null;
+    return m ? m[1] + ':' + baseCode(code) : null;
   }
 
-  const api = { SIDES, baseCode, codeMatches, sameSide, withSuppliers, latestCost, subInProducts, matchHistory, opVerdict, recommendQty, salesKey, parseLines, codesFor, planRow, stockOf, fifoParts, moveCost, bffPrice, blVariants, bffFromBl, splitQty, note };
+  const api = { PAIR_ALIASES, isAliasCode, pairCode, SIDES, baseCode, codeMatches, sameSide, withSuppliers, latestCost, subInProducts, matchHistory, opVerdict, recommendQty, salesKey, parseLines, codesFor, planRow, stockOf, fifoParts, moveCost, bffPrice, blVariants, bffFromBl, splitQty, note };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Mover = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -423,20 +441,24 @@
     return stockIds;
   }
 
+  // pairOnly resolves a specific twin for planning/writes; default browsing preserves whole product rows.
   // Lookup by side + number, ignoring leading zeros (BL0001508 == BL1508). Matches a variant code first,
   // then a single-variant product. A product with several variants returns { variants } so the UI can ask for one.
   // Searches the plain code, then the 7-digit padded one, then the bare number (short numbers like
   // "96" match too many products for the last one alone).
-  async function findSub(prefix, base, light) {
-    const tries = [...new Set([prefix + base, prefix + base.padStart(7, '0'), base])];
+  async function findSub(prefix, base, light, pairOnly = false) {
+    base = Mover.baseCode(base);
+    const target = Mover.pairCode(prefix, base);
+    const digits = target.slice(prefix.length);
+    const tries = [...new Set([target, prefix + digits.padStart(7, '0'), digits, prefix + base, prefix + base.padStart(7, '0'), base])];
     for (const c of tries) {
-      const found = await findIn(prefix, base, c, light);
+      const found = await findIn(prefix, base, c, light, pairOnly);
       if (found) return found;
     }
     return null;
   }
 
-  async function findIn(prefix, base, search, light) {
+  async function findIn(prefix, base, search, light, pairOnly) {
     const data = await gql(`query($c:String){productList(search:$c,perPage:50){nodes{id code name subproducts{${light ? LIGHT_FIELDS : SUB_FIELDS}}}}}`, { c: search });
     // Only products of this side: BFF4290 has variants mis-coded BL42901/BL42902, which must not
     // be taken for BL4290's variants.
@@ -444,11 +466,17 @@
     // The whole product comes back too (not enumerable), so plan() can find its other variants
     // without searching again. Light lookups don't carry stock rows, so they're never reused.
     const withRaw = (o, p) => (light ? o : Object.defineProperty(o, 'rawProduct', { value: p }));
-    for (const p of nodes) {
-      const sub = p.subproducts.find((s) => Mover.codeMatches(prefix, base, s.code));
-      if (sub) return withRaw(toSub(p, sub), p);
+    const exact = nodes.filter((p) => String(p.code).toUpperCase().replace(/^(BFF|BL)0*(\d+)$/, '$1$2') === prefix + base);
+    if (Mover.isAliasCode(prefix + base) && exact.length > 1) throw new Error('พบรหัสสินค้าซ้ำ: ' + prefix + base);
+    const p = exact[0];
+    // Product-row browsing is deliberately separate from variant/pair resolution.
+    if (!pairOnly && p && p.subproducts.length > 1 && Mover.pairCode(prefix, base) !== prefix + base) {
+      return withRaw({ code: p.code, productName: p.name, variants: p.subproducts.map((s) => s.code + ' ' + s.name) }, p);
     }
-    const p = nodes.find((x) => Mover.codeMatches(prefix, base, x.code));
+    const hit = Mover.subInProducts(nodes, prefix, base);
+    if (hit) return withRaw(toSub(hit.p, hit.s), hit.p);
+    // An alias must never fall back to another variant or a synthetic same-number product.
+    if (Mover.pairCode(prefix, base) !== prefix + base) return null;
     if (!p) return null;
     if (p.subproducts.length === 1) return withRaw(toSub(p, p.subproducts[0]), p);
     return withRaw({ code: p.code, productName: p.name, variants: p.subproducts.map((s) => s.code + ' ' + s.name) }, p);
@@ -489,13 +517,14 @@
   // Variants of a product already in hand are taken from it instead of searching again
   // (a 5-variant product took 13 searches, 2026-11-05). If the same variant code exists in two
   // products of one side, the one already in hand wins (before: whichever the search listed first).
+  // Aliased pairs reject ambiguous matches on either side.
   async function plan(items, from, seed) {
     const ids = await getStockIds();
     const pool = (seed || []).filter(Boolean);
     const look = async (prefix, base) => {
       const hit = Mover.subInProducts(pool, prefix, base);
       if (hit) return toSub(hit.p, hit.s);
-      const r = await findSub(prefix, base);
+      const r = await findSub(prefix, base, false, true);
       if (r && r.rawProduct && !pool.includes(r.rawProduct)) pool.push(r.rawProduct);
       return r;
     };
@@ -657,7 +686,7 @@
   async function moveRow(row) {
     const { ids, parts } = await beforeWrite(async () => {
       const ids = await getStockIds();
-      const fresh = await findSub(Mover.SIDES[row.from].prefix, Mover.baseCode(row.fromCode));
+      const fresh = await findSub(Mover.SIDES[row.from].prefix, Mover.baseCode(row.fromCode), false, true);
       if (!fresh || fresh.variants) throw new Error('ไม่พบ ' + row.fromCode + ' แล้ว');
       const avail = Mover.stockOf(fresh, ids[row.from]).available;
       if (avail < row.qty) throw new Error('ของไม่พอแล้ว: เหลือ ' + avail);
@@ -818,7 +847,7 @@
   async function moveWarehouse(prefix, variantCode, fromSide, toSide, qty) {
     const { ids, sub, parts } = await beforeWrite(async () => {
       const ids = await getStockIds();
-      const sub = await findSub(prefix, Mover.baseCode(variantCode));
+      const sub = await findSub(prefix, Mover.baseCode(variantCode), false, true);
       if (!sub || sub.variants) throw new Error('ไม่พบ ' + variantCode);
       const avail = Mover.stockOf(sub, ids[fromSide]).available;
       if (avail < qty) throw new Error('ของไม่พอแล้ว: เหลือ ' + avail);
@@ -850,7 +879,7 @@
     if (!Mover.SIDES[side]) throw new Error('ไม่รู้จักฝั่ง ' + side);
     const { ids, sub, parts } = await beforeWrite(async () => {
       const ids = await getStockIds();
-      const sub = await findSub(Mover.SIDES[side].prefix, String(base));
+      const sub = await findSub(Mover.SIDES[side].prefix, String(base), false, true);
       if (!sub) throw new Error('ไม่พบ ' + Mover.SIDES[side].prefix + base);
       if (sub.variants) throw new Error(sub.code + ' มีหลายแบบ เลือกแบบก่อน');
       const avail = Mover.stockOf(sub, ids[side]).available;
@@ -1240,8 +1269,9 @@
 // products: productList nodes { id code name price barcode subproducts[{ id code name price barcode currentCost productStocks[{stockId inventory available}] }] }
 // ids: { bolso, official } warehouse ids.
 (function () {
+  const M = typeof module !== 'undefined' && module.exports ? require('./mover.js') : window.Mover;
   const sideOf = (code) => { const m = String(code || '').toUpperCase().match(/^(BFF|BL)\d/); return m ? m[1] : null; };
-  const baseOf = (code) => { const m = String(code || '').toUpperCase().match(/^(?:BFF|BL)0*(\d+)$/); return m ? m[1] : null; };
+  const baseOf = (code) => sideOf(code) ? M.baseCode(code) : null;
   const inStock = (s, id) => (s.productStocks || []).find((x) => String(x.stockId) === String(id)) || { inventory: 0, available: 0 };
 
   // links (optional): { bolso: Set(product id), official: Set(product id) } = products added to each warehouse.
@@ -1289,6 +1319,17 @@
     for (const [code, ps] of codes) if (code && ps.length > 1) r.dupes.push({ code, products: ps });
 
     for (const [base, bff] of bySide.BFF) {
+      const aliases = (bff.subproducts || []).filter((s) => M.PAIR_ALIASES[String(s.code).toUpperCase().replace(/^(BFF|BL)0*(\d+)$/, '$1$2')]);
+      if (aliases.length) {
+        for (const sub of bff.subproducts || []) {
+          const twin = varBy.BL.get(baseOf(sub.code));
+          if (!twin) { r.noPair.push({ id: bff.id, product: bff.code, code: sub.code, name: bff.name }); continue; }
+          const blPrice = Number(twin.s.price == null ? twin.p.price : twin.s.price) || 0;
+          const bffPrice = Number(sub.price == null ? bff.price : sub.price) || 0;
+          if (blPrice > 0 && bffPrice > 0 && bffPrice <= blPrice) r.price.push({ id: bff.id, blId: twin.p.id, product: twin.p.code, bff: sub.code, variantCode: sub.code, name: twin.p.name, blPrice, bffPrice });
+        }
+        continue;
+      }
       const bl = bySide.BL.get(base);
       if (!bl) { r.noPair.push({ id: bff.id, product: bff.code, code: bff.code, name: bff.name }); continue; }
       // Only variant codes of the product's own side (a mis-coded BL42901 under BFF4290 doesn't count).
@@ -1326,7 +1367,9 @@
     // Quick-fix data. Wrong-side code: same digits with the product's prefix, unless that number
     // already exists on the right side (e.g. BFF1999 already has a BFF1999 variant) -> fix by hand.
     for (const x of r.wrongSide) {
-      x.newCode = String(x.code).replace(/^(BFF|BL)/i, x.should);
+      const pairedCode = M.pairCode(x.should, baseOf(x.code));
+      x.newCode = pairedCode !== x.should + baseOf(x.code) || M.PAIR_ALIASES[String(x.code).toUpperCase().replace(/^(BFF|BL)0*(\d+)$/, '$1$2')]
+        ? pairedCode : String(x.code).replace(/^(BFF|BL)/i, x.should);
       if (varBy[x.should].has(baseOf(x.code))) x.blocked = x.should + baseOf(x.code) + ' มีอยู่แล้ว';
     }
     // Cost 0: take the twin's cost on the other side (same cost both sides, owner's rule).
@@ -1384,7 +1427,7 @@
   function checkPair(code) {
     if (paired.has(code)) return;
     const other = code.startsWith('BFF') ? 'BL' : 'BFF';
-    const p = ShipnityApi.findSub(other, M.baseCode(code), true) // light: existence only
+    const p = ShipnityApi.findSub(other, M.baseCode(code), true, true) // light: existence only
       .then((sub) => { paired.set(code, !!sub); remember(code, !!sub); })
       .catch(() => setTimeout(() => { paired.delete(code); addButtons(); }, 5000)) // retry later, not in a tight loop
       .then(addButtons);
@@ -1465,7 +1508,7 @@
         // Both sides' products at once (the pair has the same number), handed to plan() so it
         // doesn't search each variant again.
         const otherPrefix = side === 'official' ? M.SIDES.bolso.prefix : M.SIDES.official.prefix;
-        const [sub, twin] = await Promise.all([ShipnityApi.findSub(M.SIDES[side].prefix, base), ShipnityApi.findSub(otherPrefix, base).catch(() => null)]);
+        const [sub, twin] = await Promise.all([ShipnityApi.findSub(M.SIDES[side].prefix, base, false, code.replace(/^(BL|BFF)0*(\d+)$/, '$2') !== base), ShipnityApi.findSub(otherPrefix, base, false, true).catch(() => null)]);
         if (pop !== p) return [];
         const list = sub && sub.variants
           ? sub.variants.map((v) => ({ base: M.baseCode(v.split(' ')[0]), label: v.split(' ').slice(1).join(' ') })).filter((v) => v.base)
@@ -1615,7 +1658,7 @@
     const side = code.startsWith('BFF') ? 'official' : 'bolso';
     const base = M.baseCode(code);
     const otherPrefix = side === 'official' ? M.SIDES.bolso.prefix : M.SIDES.official.prefix;
-    const [sub, twin] = await Promise.all([ShipnityApi.findSub(M.SIDES[side].prefix, base), ShipnityApi.findSub(otherPrefix, base).catch(() => null)]);
+    const [sub, twin] = await Promise.all([ShipnityApi.findSub(M.SIDES[side].prefix, base, false, code.replace(/^(BL|BFF)0*(\d+)$/, '$2') !== base), ShipnityApi.findSub(otherPrefix, base, false, true).catch(() => null)]);
     if (!sub) throw new Error('ไม่พบรหัส ' + code);
     const list = sub.variants
       ? sub.variants.map((v) => ({ base: M.baseCode(v.split(' ')[0]), label: v.split(' ').slice(1).join(' ') })).filter((v) => v.base)
@@ -2125,7 +2168,7 @@
     renderReduce();
     try {
       if (!p.base) throw new Error('ไม่รู้จักรหัส ' + code);
-      const [ids, bl, bff] = await Promise.all([ShipnityApi.getStockIds(), ShipnityApi.findSub('BL', p.base), ShipnityApi.findSub('BFF', p.base)]);
+      const [ids, bl, bff] = await Promise.all([ShipnityApi.getStockIds(), ShipnityApi.findSub('BL', p.base, false, p.side !== 'bolso'), ShipnityApi.findSub('BFF', p.base, false, p.side !== 'official' || code.replace(/^(BL|BFF)0*(\d+)$/, '$2') !== p.base)]);
       if (pop !== p) return;
       const listOf = (sub, side) => {
         if (!sub) return null;
@@ -2138,6 +2181,14 @@
       };
       p.name = (bl && bl.productName) || (bff && bff.productName) || '';
       p.sides = { bolso: listOf(bl, 'bolso'), official: listOf(bff, 'official') };
+      // This BFF product's variants have twins in separate BL products.
+      if (bff && bff.variants && bff.rawProduct && bff.rawProduct.subproducts.some((s) =>
+        M.PAIR_ALIASES[String(s.code).toUpperCase().replace(/^(BL|BFF)0*(\d+)$/, '$1$2')])) {
+        const twins = await Promise.all(p.sides.official.map((v) => ShipnityApi.findSub('BL', v.base, false, true)));
+        if (pop !== p) return;
+        const options = twins.flatMap((sub) => listOf(sub, 'bolso') || []);
+        p.sides.bolso = options.length ? options : null;
+      }
       if (!p.sides.bolso && !p.sides.official) throw new Error('ไม่พบสินค้า ' + code);
       if (!p.sides[p.side]) p.side = p.sides.bolso ? 'bolso' : 'official';
       for (const s of ['bolso', 'official']) {
@@ -2609,11 +2660,12 @@
         const [bff, bl] = await Promise.all([ShipnityApi.productById(x.id), ShipnityApi.productById(x.blId)]);
         const changes = {};
         for (const s of bff.subproducts) {
+          if (x.variantCode && s.code !== x.variantCode) continue;
           const twin = bl.subproducts.find((b) => M.baseCode(b.code) === M.baseCode(s.code));
           changes[s.id] = { price: bffPriceOf(twin ? twin.price : bl.price) };
         }
         const price = bffPriceOf(bl.price);
-        await ShipnityApi.updateVariants(x.id, changes, price);
+        await ShipnityApi.updateVariants(x.id, changes, x.variantCode ? undefined : price);
         return 'ราคา ' + price + ' แล้ว';
       },
     },
@@ -2987,9 +3039,18 @@
     }
     return Object.assign({}, card, { variants: Array.from(variants.values()), blAvail: sideAvail(card.bl, ids.bolso), bffAvail: sideAvail(card.bff, ids.official) });
   }
+  // Split only explicitly aliased variants into their own paired cards; keep the real product id.
+  function pairProducts(nodes) {
+    return (nodes || []).flatMap(p => {
+      const aliases = mover().PAIR_ALIASES || {};
+      const subs = (p.subproducts || []).filter(s => aliases[String(s.code).toUpperCase().replace(/^(BL|BFF)0*(\d+)$/, '$1$2')]);
+      return subs.length === (p.subproducts || []).length && subs.length
+        ? subs.map(s => ({ ...p, code: s.code, subproducts: [s] })) : [p];
+    });
+  }
   function buildCards(nodes, ids) {
     const cards = new Map();
-    (nodes || []).forEach((p, i) => {
+    pairProducts(nodes).forEach((p, i) => {
       const s = side(p.code), base = s ? mover().baseCode(p.code) : null;
       const key = s ? 'pair:' + base : 'other:' + (p.id == null ? i : p.id);
       if (!cards.has(key)) cards.set(key, { base, bl: null, bff: null, other: null });
@@ -2997,7 +3058,7 @@
     });
     return Array.from(cards.values(), c => complete(c, ids));
   }
-  function pickTwin(nodes, prefix, base) { return (nodes || []).find(p => mover().codeMatches(prefix, base, p.code)) || null; }
+  function pickTwin(nodes, prefix, base) { return pairProducts(nodes).find(p => mover().codeMatches(prefix, base, p.code)) || null; }
   function mergeTwin(card, nodes, ids) {
     const next = Object.assign({}, card);
     if (!next.bl) next.bl = pickTwin(nodes, 'BL', card.base);
@@ -3042,7 +3103,9 @@
   const TWIN_FIELDS = 'id code name price pictureUrl subproducts{id code name productStocks{stockId inventory available}}';
   const TWIN_QUERY = 'query($c:String){productList(search:$c,perPage:20){nodes{' + TWIN_FIELDS + '}}}';
   async function findTwin(gql, prefix, base) {
-    for (const c of [...new Set([prefix + base, prefix + base.padStart(7, '0'), base])]) {
+    const target = mover().pairCode ? mover().pairCode(prefix, base) : prefix + base;
+    const digits = target.slice(prefix.length);
+    for (const c of [...new Set([target, prefix + digits.padStart(7, '0'), digits, prefix + base, prefix + base.padStart(7, '0'), base])]) {
       const data = await gql(TWIN_QUERY, { c });
       const found = pickTwin(data && data.productList && data.productList.nodes, prefix, base);
       if (found) return found;
