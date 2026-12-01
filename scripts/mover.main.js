@@ -229,4 +229,25 @@
 })();
 
 ;
+// ---- codefill-main.js
+// Sets หมวดหมู่ via Vuetify's v-autocomplete Vue instance (MAIN world for __vue__), without touching focus.
+(function () {
+  if (window.top !== window) return;
+  document.addEventListener('bolso-codefill-category', (ev) => {
+    try {
+      if (!/^\/product\/p\/create\/?$/.test(location.pathname)) return;
+      const name = ev && typeof ev.detail === 'string' ? ev.detail : '';
+      if (!name) return;
+      const label = [...document.querySelectorAll('main label')].find((l) => (l.textContent || '').trim() === 'หมวดหมู่');
+      const box = label && label.parentElement && label.parentElement.parentElement;
+      const auto = box && box.querySelector('.v-autocomplete');
+      const vm = auto && auto.__vue__;
+      if (!vm || !Array.isArray(vm.items) || typeof vm.selectItem !== 'function') return;
+      const item = vm.items.find((i) => i && i.name === name);
+      if (item) vm.selectItem(item);
+    } catch (e) {}
+  });
+})();
+
+;
 })();

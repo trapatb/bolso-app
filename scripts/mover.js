@@ -1,7 +1,7 @@
 (function () {
   if (window.__bolsoApp_mover) return;
   window.__bolsoApp_mover = true;
-  var chrome = window.BolsoShim.make("mover", "1.15.0");
+  var chrome = window.BolsoShim.make("mover", "1.16.0");
   var style = document.createElement("style");
   style.textContent = "/* \"⇄ ย้าย\" button on product list rows + its quantity box */\n.bm-rowbtn { position: absolute; top: calc(100% + 6px); box-sizing: border-box; height: 28px; padding: 0 8px; border: 1px solid #2563eb; border-radius: 4px; background: #fff; color: #2563eb; font: 600 12px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n.bm-rowbtn:hover { background: #eff6ff; }\n#bolso-mover-pop { position: fixed; z-index: 2147483001; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; max-height: 70vh; display: flex; flex-direction: column; }\n#bolso-mover-pop button { font: inherit; cursor: pointer; }\n#bolso-mover-pop button:disabled { cursor: default; opacity: 0.4; }\n#bolso-mover-pop .bp-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 12px; font-size: 13px; }\n#bolso-mover-pop .bp-head b { flex: 1; }\n#bolso-mover-pop .bp-x { border: none; background: #f3f4f6; border-radius: 6px; width: 26px; height: 26px; }\n#bolso-mover-pop .bp-pad { padding: 8px 12px; }\n#bolso-mover-pop .bp-list { overflow-y: auto; padding: 0 10px; }\n#bolso-mover-pop .bp-var { padding: 8px; margin-bottom: 6px; border: 1px solid #e5e7eb; border-left: 4px solid #2563eb; border-radius: 8px; }\n#bolso-mover-pop .bp-bad { border-left-color: #9ca3af; background: #f9fafb; }\n#bolso-mover-pop .bp-done { border-left-color: #16a34a; background: #f0fdf4; }\n#bolso-mover-pop .bp-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }\n#bolso-mover-pop .bp-step { display: flex; align-items: center; gap: 8px; }\n#bolso-mover-pop .bp-step b { min-width: 22px; text-align: center; font-size: 16px; }\n#bolso-mover-pop .bp-step button { width: 30px; height: 30px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 18px; line-height: 1; }\n#bolso-mover-pop .bp-muted { color: #6b7280; font-weight: 400; font-size: 12px; }\n#bolso-mover-pop .bp-err { color: #b91c1c; font-size: 12px; }\n#bolso-mover-pop .bp-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-mover-pop .bp-foot { padding: 6px 10px 10px; }\n#bolso-mover-pop .bp-go { width: 100%; border: none; border-radius: 8px; padding: 9px; background: #16a34a; color: #fff; font-weight: 700; }\n#bolso-mover-pop .bp-form { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 8px; font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-form label { display: flex; flex-direction: column; gap: 3px; }\n#bolso-mover-pop .bp-in { font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; }\n#bolso-mover-pop .bp-preview { padding: 6px 12px; border-top: 1px solid #f3f4f6; }\n#bolso-mover-pop .bp-prow { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 13px; }\n#bolso-mover-pop .bp-hint { padding-top: 4px; }\n#bolso-mover-pop .bp-link { display: block; width: 100%; margin-top: 6px; border: none; background: none; color: #2563eb; font-size: 12px; }\n.bm-rowbtn.bm-create { border-color: #16a34a; color: #16a34a; }\n.bm-rowbtn.bm-create:hover { background: #f0fdf4; }\n#bolso-mover-pop .bp-prow { align-items: center; }\n#bolso-mover-pop .bp-pin { width: 80px; padding: 3px 6px; text-align: right; font-weight: 700; color: #15803d; }\n#bolso-mover-pop .bp-pin.bp-manual { border-color: #d97706; color: #b45309; background: #fffbeb; }\n#bolso-mover-pop .bp-check { flex-direction: row !important; align-items: center; gap: 6px !important; font-size: 13px; color: #1f2937; cursor: pointer; }\n/* \"＋ เติมทั้งคู่\" (restock BL + BFF split by %) */\n.bm-rowbtn.bm-fill2 { border-color: #7c3aed; color: #7c3aed; }\n.bm-rowbtn.bm-fill2:hover { background: #f5f3ff; }\n.bm-rowbtn.bm-reduce { border-color: #dc2626; color: #dc2626; }\n.bm-rowbtn.bm-reduce:hover { background: #fef2f2; }\n#bolso-mover-pop .bp-share { display: flex; justify-content: space-between; font-size: 13px; color: #1f2937; }\n#bolso-mover-pop .bp-range { width: 100%; accent-color: #7c3aed; }\n#bolso-mover-pop .bp-presets { display: flex; gap: 4px; flex-wrap: wrap; }\n#bolso-mover-pop .bp-presets button { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 2px 8px; font-size: 12px; }\n#bolso-mover-pop .bp-split { font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-split b { color: #7c3aed; }\n/* note inside Shipnity's own \"เพิ่มสต็อก\" dialog for BFF products */\n.bm-stocknote { margin: 0 16px 8px; padding: 6px 10px; border-radius: 6px; background: #f0fdf4; color: #15803d; font: 13px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-stocknote-go { margin-left: 6px; padding: 2px 8px; border: 1px solid #7c3aed; border-radius: 4px; background: #fff; color: #7c3aed; font: 600 12px inherit; cursor: pointer; }\n/* move box: \"ทั้งหมด\" per variant, move qty in the create box */\n#bolso-mover-pop .bp-max { width: auto !important; padding: 0 8px; font-size: 12px !important; }\n#bolso-mover-pop .bp-movein { padding-top: 0; }\n#bolso-mover-pop .bp-mq { color: #2563eb; }\n/* bar while several rows are ticked */\n#bolso-mover-bar { position: fixed; right: 24px; bottom: 24px; z-index: 2147482000; padding: 10px 16px; border: none; border-radius: 999px; background: #2563eb; color: #fff; font: 700 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35); cursor: pointer; }\n/* \"🩺 เช็กข้อมูล\" next to Shipnity's Excel button on the product list */\n#bm-healthbtn { height: 36px; margin-right: 12px; padding: 0 14px; border: 1px solid #d97706; border-radius: 6px; background: #fff; color: #b45309; font: 600 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n#bm-healthbtn:hover { background: #fffbeb; }\n/* 🩺 data check (#bolso-health) */\n#bolso-health { position: fixed; inset: 0; z-index: 2147483000; background: rgba(17, 24, 39, 0.45); display: flex; justify-content: center; padding: 24px 16px; font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; }\n#bolso-health .bh-box { width: 100%; max-width: 900px; background: #fff; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }\n#bolso-health .bh-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 16px; }\n#bolso-health .bh-body { overflow-y: auto; padding: 8px 16px 16px; }\n#bolso-health .bh-pad { padding: 16px 0; }\n#bolso-health .bh-grow { flex: 1; }\n#bolso-health .bh-muted { color: #6b7280; font-size: 12px; }\n#bolso-health .bh-err { color: #b91c1c; font-size: 12px; }\n#bolso-health .bh-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-health .bh-x { border: none; background: #f3f4f6; border-radius: 6px; width: 30px; height: 30px; font-size: 18px; cursor: pointer; }\n#bolso-health .bh-btn { border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; padding: 4px 10px; font: 600 12px inherit; cursor: pointer; white-space: nowrap; }\n#bolso-health .bh-btn:disabled { opacity: 0.4; cursor: default; }\n#bolso-health .bh-all { margin-left: 8px; background: #2563eb; color: #fff; }\n#bolso-health .bh-sec { border: 1px solid #e5e7eb; border-radius: 8px; margin-top: 8px; }\n#bolso-health .bh-sec summary { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; cursor: pointer; font-weight: 600; }\n#bolso-health .bh-count { background: #fee2e2; color: #b91c1c; border-radius: 999px; padding: 1px 10px; font-size: 13px; }\n#bolso-health .bh-zero { color: #15803d; }\n#bolso-health .bh-hint { padding: 0 12px 6px; color: #6b7280; font-size: 12px; }\n#bolso-health .bh-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid #f3f4f6; font-size: 13px; flex-wrap: wrap; }\n#bolso-health .bh-row a { color: #2563eb; text-decoration: none; }\n#bolso-health .bh-quick { margin-right: 8px; border-color: #d97706; background: #f59e0b; color: #fff; }\n#bolso-health .bh-quick:disabled { background: #fff; color: #9ca3af; border-color: #d1d5db; opacity: 1; }\n#bolso-health .bh-ghost { border-color: #d1d5db; color: #374151; }\n#bolso-health .bh-pct { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: #1f2937; }\n#bolso-health .bh-pct input { width: 56px; padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bolso-health .bh-halt { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-weight: 700; }\n#bolso-health .bh-more { display: block; width: 100%; border: none; background: #f9fafb; color: #2563eb; padding: 8px; cursor: pointer; font: 12px inherit; }\n/* 📜 history + sales (1.10) */\n#bolso-health .bh-warn { color: #b45309; font-weight: 600; font-size: 12px; }\n#bolso-health .bh-op { border-top: 1px solid #f3f4f6; }\n#bolso-health .bh-op .bh-row { border-top: none; }\n#bolso-health .bh-opmore { padding: 0 12px 8px 34px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }\n#bolso-health .bh-msg { word-break: break-word; }\n#bolso-health .bh-pct select { padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bm-healthbtn.bm-warn { border-color: #b45309; background: #fffbeb; }\n#bolso-mover-pop .bp-sales { margin-top: 2px; }\n\n/* ลดสต็อก box (\"－ ลดสต็อก\" row button + Android app's product screen) */\n#bolso-mover-pop .bp-rhead { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n#bolso-mover-pop .bp-rhead b { font-size: 16px; }\n#bolso-mover-pop .bp-rlabel { font-size: 13px; font-weight: 600; color: #374151; }\n#bolso-mover-pop .bp-seg { display: flex; gap: 4px; padding: 4px; background: #f3f4f6; border-radius: 12px; }\n#bolso-mover-pop .bp-segbtn { flex: 1; min-height: 40px; border: none; border-radius: 9px; background: transparent; color: #6b7280; font-size: 14px; }\n#bolso-mover-pop .bp-segbtn.is-on { background: #fff; color: #111827; font-weight: 600; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.1); }\n#bolso-mover-pop .bp-opts { display: flex; flex-direction: column; gap: 6px; }\n#bolso-mover-pop .bp-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; text-align: left; font-size: 14px; color: #111827; }\n#bolso-mover-pop .bp-opt.is-on { border: 1.5px solid #dc2626; background: #fef2f2; font-weight: 600; }\n#bolso-mover-pop .bp-optname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #d1d5db; flex-shrink: 0; box-sizing: border-box; }\n#bolso-mover-pop .bp-opt.is-on .bp-radio { border: 5px solid #dc2626; }\n#bolso-mover-pop .bp-rqty { margin-top: 2px; }\n#bolso-mover-pop .bp-rstep { background: #f3f4f6; border-radius: 12px; padding: 3px; gap: 0; }\n#bolso-mover-pop .bp-rstep button { width: 44px; height: 44px; border: none; border-radius: 9px; font-size: 20px; }\n#bolso-mover-pop .bp-rstep b { min-width: 44px; font-size: 20px; }\n#bolso-mover-pop .bp-go.bp-danger { background: #dc2626; min-height: 46px; font-size: 16px; border-radius: 12px; }\n\n/* Android app only (added to the Stock Mover bundle by bundle.js): on a phone, Shipnity's product table is\n   ~1100px wide, so price / stock / the \"เติมสต็อก\" + \"⇄ ย้าย\" buttons sit off screen. Each row becomes a card. */\n/* No 🩺 data check in the app (owner 2026-11-26): hide its button next to the Excel button. */\n#bm-healthbtn { display: none !important; }\n\n@media (max-width: 760px) {\n  /* Nothing may push the page wider than the phone: the header row (\"จัดการสินค้าด้วย Excel\" + 🩺 + search +\n     \"เพิ่มสินค้า\") doesn't wrap in Shipnity and was 632px wide on a 392px phone, so the whole page slid sideways. */\n  html, body { overflow-x: hidden !important; }\n  main .d-flex:has(> #bm-healthbtn) { flex-wrap: wrap !important; gap: 8px !important; }\n  main .d-flex.flex-wrap > * { max-width: 100%; min-width: 0; }\n  #bm-healthbtn { margin: 0 !important; }\n  .v-data-table--products colgroup { display: none !important; }\n  .v-data-table--products .v-data-table__wrapper { overflow-x: hidden !important; }\n  .v-data-table--products table { width: 100% !important; min-width: 0 !important; table-layout: auto !important; }\n  .v-data-table--products thead { display: none !important; }\n  .v-data-table--products tbody > tr {\n    display: grid !important;\n    grid-template-columns: 34px 64px minmax(0, 1fr);\n    grid-template-areas: \"chk img info\" \"act act act\";\n    align-items: start;\n    padding: 10px 6px 12px;\n    border-bottom: 1px solid #e5e7eb;\n    height: auto !important;\n  }\n  .v-data-table--products tbody > tr > td {\n    display: block !important;\n    width: auto !important;\n    min-width: 0 !important;\n    height: auto !important;\n    padding: 0 4px !important;\n    border: 0 !important;\n  }\n  .v-data-table--products tbody > tr > td:nth-child(1) { grid-area: chk; }\n  .v-data-table--products tbody > tr > td:nth-child(2) { grid-area: img; }\n  .v-data-table--products tbody > tr > td:nth-child(2) * { max-width: 60px !important; max-height: 60px !important; }\n  .v-data-table--products tbody > tr > td:nth-child(3) { grid-area: info; }\n  .v-data-table--products tbody > tr > td:nth-child(4) { grid-area: act; padding-top: 8px !important; }\n\n  /* code / name / price / stock / reserved / left: code and name on their own lines, then the numbers labelled */\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child { flex-wrap: wrap; gap: 2px 12px !important; margin-bottom: 4px !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(-n+2) { flex: 1 1 100%; width: auto !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(n+3) { width: auto !important; text-align: left !important; font-size: 13px; color: #4b5563; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(3)::before { content: \"ราคา \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(4)::before { content: \"สต็อก \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(5)::before { content: \"จอง \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(6)::before { content: \"เหลือ \"; }\n  .v-data-table--products td:nth-child(3) .pa-6 { padding: 4px !important; }\n\n  /* action row: Shipnity's buttons, then Stock Mover's in one wrapping line (not stacked under เติมสต็อก) */\n  .v-data-table--products td:nth-child(4) > div { justify-content: flex-start !important; padding: 0 !important; margin: 0 !important; height: auto !important; }\n  .v-data-table--products td:nth-child(4) > div > div { flex-wrap: wrap; gap: 6px !important; }\n  .v-data-table--products .bm-rowbtn { position: static !important; width: auto !important; height: 34px; padding: 0 12px; font-size: 13px; }\n\n  #bolso-mover-bar { right: 12px; bottom: 12px; }\n  #bolso-health { padding: 8px 4px; }\n}\n";
   (document.head || document.documentElement).appendChild(style);
@@ -2463,17 +2463,90 @@
 // Shipnity's "เพิ่มสินค้า" form (shipnity.com/product/p/create) starts with an empty product code.
 // Fill it with the next BL number (latest 4-digit BL/BFF code + 1, deleted products included), and give
 // each สินค้าย่อย row <code><row no.> (BL4459 -> BL44591, BL44592, ...) like the existing products.
-// Barcodes get the same value, as on the existing BL products. Only empty boxes are filled, and a box
-// the user typed in is never touched again.
+// Barcodes get the same value, as on the existing BL products. Also auto-fill แต้มสะสม = Math.floor(price / 20)
+// and หมวดหมู่ from words in the product name (fallback "อื่นๆ"). Only empty or auto-filled fields are touched;
+// a value the user typed or picked is never overwritten.
 (function () {
   if (window.top !== window) return;
   const isCreate = () => /^\/product\/p\/create\/?$/.test(location.pathname);
 
-  // Promise<string> of the next code, fetched once per form. Shipnity is a single-page app, so after
-  // saving and opening "เพิ่มสินค้า" again the page never reloads: a new form (a new code box) or
-  // leaving the page fetches the number again, so two products in a row don't get the same code.
+  const CATEGORY_ALIASES = [
+    ['สร้อย', 'สร้อยคอ'],
+    ['บีนนี่', 'หมวกไหมพรม'],
+    ['แว่น', 'แว่นตา'],
+    ['longsleeve', 'เสื้อแขนยาว'],
+    ['sweater', 'เสื้อแขนยาว'],
+    ['oversize', 'เสื้อ Oversize'],
+    ['earcuff', 'ต่างหู'],
+  ];
+
+  function pointsFor(price) {
+    if (price === '' || price == null) return null;
+    const s = String(price).replace(/,/g, '').trim();
+    if (!s) return null;
+    const n = Number(s);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return Math.floor(n / 20);
+  }
+
+  function pickCategory(name, categories) {
+    const lower = String(name == null ? '' : name).trim().toLowerCase();
+    if (!lower) return null;
+    const names = (categories || []).map((c) => (typeof c === 'string' ? c : c && c.name)).filter(Boolean);
+    const byLower = new Map();
+    for (const cat of names) {
+      const k = cat.trim().toLowerCase();
+      if (k && !byLower.has(k)) byLower.set(k, cat);
+    }
+    let best = null;
+    const consider = (len, direct, cat) => {
+      if (!best || len > best.len || (len === best.len && direct && !best.direct)) {
+        best = { len, direct, cat };
+      }
+    };
+    for (const [k, cat] of byLower) {
+      if (k === 'อื่นๆ') continue;
+      if (lower.includes(k)) consider(k.length, true, cat);
+    }
+    for (const [alias, target] of CATEGORY_ALIASES) {
+      const cat = byLower.get(target.toLowerCase());
+      if (cat && lower.includes(alias)) consider(alias.length, false, cat);
+    }
+    return best ? best.cat : (byLower.get('อื่นๆ') || null);
+  }
+
+  window.BolsoCodeFill = { pickCategory, pointsFor };
+
+  // Per-form state, reset on leaving /product/p/create or when a new form mounts (SPA navigation).
+  const MAX_CAT_ATTEMPTS = 3;
   let next = null;
+  let cats = null;
   let formBox = null;
+  let expanded = false;
+  let catPicked = null;
+  let catOwned = true;
+  let catPicking = false;
+  let catTimer = null;
+  let catLastName = '';
+  let catDoneName = null;
+  let catAttemptsName = '';
+  let catAttempts = 0;
+
+  function resetForm() {
+    next = null;
+    cats = null;
+    formBox = null;
+    expanded = false;
+    catPicked = null;
+    catOwned = true;
+    catLastName = '';
+    catDoneName = null;
+    catAttemptsName = '';
+    catAttempts = 0;
+    clearTimeout(catTimer);
+    catTimer = null;
+  }
+
   // Codes sorted A→Z descending as text, so the top 100 of each list hold the highest 4-digit ones
   // (BL4458 sorts above BL42071). 4-digit codes are the running sequence; 5/7-digit ones are old or
   // variant-like codes and are skipped.
@@ -2491,8 +2564,18 @@
     return 'BL' + (max + 1);
   }
 
+  function getCategories() {
+    if (!cats) {
+      cats = ShipnityApi.gql('{productCategoryList(perPage:200){nodes{id name}}}')
+        .then((d) => (d && d.productCategoryList && d.productCategoryList.nodes || []).map((n) => n.name).filter(Boolean))
+        .catch(() => { cats = null; return null; });
+    }
+    return cats;
+  }
+
   // Vue (Vuetify) listens to "input"; set through the native setter so v-model sees it.
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   function put(input, value) {
     setter.call(input, value);
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -2507,7 +2590,7 @@
     }
   }
 
-  // The สินค้าย่อย rows are a table (one <tr> per variant); the main code/barcode boxes are not in one.
+  // The สินค้าย่อย rows are a table (one <tr> per variant); the main boxes are not in one.
   function isSubInput(input) {
     return !!input.closest('tr');
   }
@@ -2519,17 +2602,132 @@
     }));
   }
 
+  function mainInput(placeholder) {
+    return [...document.querySelectorAll('main input[placeholder="' + placeholder + '"]')].find((i) => !isSubInput(i));
+  }
+
   function mainBoxes() {
-    const code = [...document.querySelectorAll('main input[placeholder="รหัสสินค้า"]')].find((i) => !isSubInput(i));
-    const barcode = [...document.querySelectorAll('main input[placeholder="บาร์โค้ด"]')].find((i) => !isSubInput(i));
-    return { code, barcode };
+    return {
+      code: mainInput('รหัสสินค้า'),
+      barcode: mainInput('บาร์โค้ด'),
+      price: mainInput('ราคาขาย'),
+      name: mainInput('ชื่อสินค้า'),
+    };
+  }
+
+  function findLabel(text) {
+    return [...document.querySelectorAll('main label')].find((l) => (l.textContent || '').trim() === text) || null;
+  }
+
+  function fieldBox(labelText) {
+    const label = findLabel(labelText);
+    return label && label.parentElement && label.parentElement.parentElement || null;
+  }
+
+  function pointsInput() {
+    const box = fieldBox('แต้มสะสม');
+    return box && box.querySelector('input.snt-number-field__input') || null;
+  }
+
+  function categoryBox() {
+    const box = fieldBox('หมวดหมู่');
+    return box && (box.querySelector('.snt-autocomplete') || box) || null;
+  }
+
+  function currentCategory(box) {
+    const sel = box && box.querySelector('.v-select__selections');
+    return sel ? (sel.textContent || '').trim() : '';
+  }
+
+  function currentName() {
+    const el = mainInput('ชื่อสินค้า');
+    return el ? el.value.trim() : '';
+  }
+
+  // Both แต้มสะสม and หมวดหมู่ live inside the collapsed "รายละเอียดเพิ่มเติม" section; open once per form.
+  function expandMore() {
+    if (expanded) return;
+    if (findLabel('แต้มสะสม')) { expanded = true; return; }
+    const hits = [...document.querySelectorAll('main *')].filter((el) => (el.textContent || '').trim() === 'รายละเอียดเพิ่มเติม');
+    const el = hits[hits.length - 1];
+    if (!el) return;
+    expanded = true;
+    const btn = (el.closest && el.closest('button, .v-expansion-panel-header, [role="button"]')) || el;
+    btn.click();
+  }
+
+  function fillPoints(priceEl) {
+    if (!priceEl) return;
+    const pts = pointsFor(priceEl.value);
+    if (pts === null) return;
+    fillBox(pointsInput(), String(pts));
+  }
+
+  function scheduleCategory(nameEl) {
+    if (!isCreate() || !catOwned) return;
+    const name = nameEl ? nameEl.value.trim() : currentName();
+    if (name !== catLastName) {
+      catLastName = name;
+      catAttemptsName = name;
+      catAttempts = 0;
+      clearTimeout(catTimer);
+      catTimer = null;
+      if (name) catTimer = setTimeout(pickCategoryNow, 800);
+    } else if (name && name !== catDoneName && !(name === catAttemptsName && catAttempts >= MAX_CAT_ATTEMPTS) && !catTimer && !catPicking) {
+      catTimer = setTimeout(pickCategoryNow, 800);
+    }
+  }
+
+  async function pickCategoryNow() {
+    catTimer = null;
+    if (catPicking || !catOwned || !isCreate()) return;
+    const form = formBox;
+    if (!form) return;
+    catPicking = true;
+    let attempted = currentName();
+    try {
+      const list = await getCategories();
+      if (!list || formBox !== form || !isCreate() || !catOwned) return;
+      const box = categoryBox();
+      if (!box) return;
+      attempted = currentName();
+      const want = pickCategory(attempted, list);
+      if (!want) { catDoneName = attempted; return; }
+      const shown = currentCategory(box);
+      if (shown && shown !== catPicked) { catOwned = false; return; }
+      if (shown === want) { catDoneName = attempted; return; }
+      if (attempted !== catAttemptsName) { catAttemptsName = attempted; catAttempts = 0; }
+      if (catAttempts >= MAX_CAT_ATTEMPTS) return;
+      catAttempts++;
+
+      document.dispatchEvent(new CustomEvent('bolso-codefill-category', { detail: want }));
+      await sleep(300);
+      if (formBox !== form || !isCreate() || !catOwned) return;
+      const nowShown = currentCategory(categoryBox() || box);
+      if (nowShown === want) {
+        catPicked = want;
+        catDoneName = attempted;
+      } else if (nowShown && nowShown !== catPicked) {
+        catOwned = false;
+      }
+    } finally {
+      catPicking = false;
+      const latest = currentName();
+      if (isCreate() && catOwned && latest && latest !== catDoneName && !(latest === catAttemptsName && catAttempts >= MAX_CAT_ATTEMPTS) && (formBox !== form || latest !== attempted) && !catTimer) {
+        catTimer = setTimeout(pickCategoryNow, 800);
+      }
+    }
   }
 
   async function fill() {
-    if (!isCreate()) { next = null; formBox = null; return; }
+    if (!isCreate()) { resetForm(); return; }
     const main = mainBoxes();
     if (!main.code) return;
-    if (main.code !== formBox) { formBox = main.code; next = null; }
+    if (main.code !== formBox) { resetForm(); formBox = main.code; }
+    expandMore();
+    fillPoints(main.price);
+    getCategories();
+    scheduleCategory(main.name);
     if (!next) next = nextCode().catch((e) => { next = null; throw e; });
     let code;
     try {
@@ -2537,6 +2735,7 @@
     } catch (e) {
       return; // Shipnity didn't answer; try again on the next DOM change
     }
+    if (main.code !== formBox || !isCreate()) return;
     fillBox(main.code, code);
     const base = main.code.value.trim() || code;
     fillBox(main.barcode, base);
@@ -2549,11 +2748,28 @@
   let timer = null;
   const later = () => { clearTimeout(timer); timer = setTimeout(fill, 300); };
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
-  // Typing a different main code renumbers the variant codes that were filled automatically.
+  // Typing a different main code renumbers the variant codes that were filled automatically;
+  // staff edits to code/barcode/points release bmAuto; price/name inputs drive points/category.
   document.addEventListener('input', (ev) => {
-    if (ev.isTrusted && ev.target.matches && ev.target.matches('main input[placeholder="รหัสสินค้า"], main input[placeholder="บาร์โค้ด"]')) {
-      delete ev.target.dataset.bmAuto;
+    if (!isCreate()) return;
+    const t = ev.target;
+    if (!t) return;
+    if (ev.isTrusted) {
+      if (t.matches && t.matches('main input[placeholder="รหัสสินค้า"], main input[placeholder="บาร์โค้ด"]')) {
+        delete t.dataset.bmAuto;
+        later();
+        return;
+      }
+      if (t === pointsInput()) {
+        delete t.dataset.bmAuto;
+        return;
+      }
+    }
+    if (t.matches && t.matches('main input[placeholder="ราคาขาย"]') && !isSubInput(t)) {
       later();
+    } else if (t.matches && t.matches('main input[placeholder="ชื่อสินค้า"]') && !isSubInput(t)) {
+      if (!formBox) later();
+      scheduleCategory(t);
     }
   }, true);
   fill();
