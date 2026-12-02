@@ -1,13 +1,13 @@
 {
   "apk": {
-    "code": 482509,
+    "code": 483105,
     "name": "mover 1.16.0 · autofill 1.29.0",
-    "sha256": "0f9419550d0936ddffdb4cf475dcb38f86f9e6c6bdff576be0c1e76674c6a5b0",
-    "srcHash": "a76492cd7e305486fc1d8cfc7dfdc9f0707bee2b606cf0125611adff53b64b88"
+    "sha256": "4a8ae3b26e7737062ddb17758021075436ee9f5d5158a04a5c578ff90b7f4f59",
+    "srcHash": "a91c9ec0115d5ba8f5f643a28769541dbed96be522b31f4ecee719f270e2b5c0"
   },
   "scripts": {
-    "seq": 482509,
-    "minApk": 482509,
+    "seq": 483105,
+    "minApk": 483105,
     "files": {
       "shim.js": "7c497d396aba1661f40fe9e7fd72200e9c8a66a6cbd9449bd74354de5b939fd2",
       "bundles.json": "779a96749685212f366f4cc7fc76c086c65face3c05cc2310d8dec85a3e55c80",
