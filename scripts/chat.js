@@ -413,6 +413,13 @@
     });
     return merged;
   }
+  function isSavedOrderText(text) {
+    return /\(\s*[\d,]+(\.\d+)?\s*฿\s*\)/.test(String(text == null ? '' : text));
+  }
+  function stockNeedsBolso(stockText) {
+    const s = String(stockText == null ? '' : stockText).trim().toLowerCase();
+    return Boolean(s) && s !== 'bolso';
+  }
 
   const helpers = {
     BASE, CSRF_URL, PAGE_ID, IG_SHOP_ID, FB_SHOP_ID, AVATAR_COLORS, THAI_MONTHS,
@@ -421,7 +428,8 @@
     formatShortDate, avatarColor, avatarLetter, listUrl, shipnityInfoUrl,
     conversationUrl, ordersUrl, readUrl, sendUrl, buildSendBody,
     isLoginPath, shouldStayHidden, pickChatRow, pickPlatformItem, extractImages, extractVideos, linkifyParts, formatOrderStatus,
-    formatOrderPrice, formatOrderSummary, formatOrdersPill, shouldApplyOrders, mergeMessages
+    formatOrderPrice, formatOrderSummary, formatOrdersPill, shouldApplyOrders, mergeMessages,
+    isSavedOrderText, stockNeedsBolso
   };
   root.BolsoChat = helpers;
   if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
@@ -689,6 +697,9 @@
   let autoOpenAttempted = false;
   let toastEl = null;
   let toastTimer = null;
+  let stockWatchTimer = null;
+  let stockMenuTimer = null;
+  let handledStockKey = null;
 
   function clearToast() {
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
@@ -737,6 +748,7 @@
     loggedOut = true;
     stopPolls();
     stopAutoOpen();
+    stopStockWatch();
     clearToast();
     closeViewer();
     if (overlay) overlay.hidden = true;
@@ -1449,6 +1461,92 @@
       startSearch();
     }
   }
+  function elText(el) {
+    if (!el) return '';
+    return el.innerText != null ? String(el.innerText) : String(el.textContent || '');
+  }
+  function findStockSelect() {
+    if (!document || typeof document.querySelectorAll !== 'function') return null;
+    let labels;
+    try { labels = document.querySelectorAll('label'); } catch (_) { return null; }
+    for (let i = 0; i < labels.length; i++) {
+      const lbl = labels[i];
+      if (!lbl || isOwnElement(lbl) || isElementHidden(lbl)) continue;
+      if (!elText(lbl).includes('สต็อกสินค้า')) continue;
+      const parent = lbl.parentElement || lbl.parentNode;
+      if (!parent || typeof parent.querySelector !== 'function') continue;
+      const sel = parent.querySelector('.v-select');
+      if (sel && !isOwnElement(sel) && !isElementHidden(sel)) return sel;
+    }
+    return null;
+  }
+  function findOrderSelect() {
+    if (!document || typeof document.querySelectorAll !== 'function') return null;
+    let selects;
+    try { selects = document.querySelectorAll('.v-select'); } catch (_) { return null; }
+    for (let i = 0; i < selects.length; i++) {
+      const sel = selects[i];
+      if (!sel || isOwnElement(sel) || isElementHidden(sel)) continue;
+      const lbl = typeof sel.querySelector === 'function' ? sel.querySelector('label') : null;
+      if (lbl && elText(lbl).trim() === 'ออเดอร์') return sel;
+    }
+    return null;
+  }
+  function isNativeMode() {
+    return Boolean(!loggedOut && !isOverlayOpen() && pill && !pill.hidden && root.location && root.location.hostname === 'chat.whalebox.co');
+  }
+  function stopStockWatch() {
+    if (stockWatchTimer) { clearInterval(stockWatchTimer); stockWatchTimer = null; }
+    if (stockMenuTimer) { clearTimeout(stockMenuTimer); stockMenuTimer = null; }
+    handledStockKey = null;
+  }
+  function ensureBolsoStock() {
+    if (!isNativeMode()) return;
+    const stockSelect = findStockSelect();
+    const orderSelect = findOrderSelect();
+    if (!stockSelect || !orderSelect) {
+      handledStockKey = null;
+      return;
+    }
+    const orderText = elText(orderSelect);
+    if (isSavedOrderText(orderText)) {
+      handledStockKey = null;
+      return;
+    }
+    const key = orderText.trim().replace(/\s+/g, ' ');
+    if (key === handledStockKey) return;
+    const stockText = elText(stockSelect);
+    if (!stockNeedsBolso(stockText)) return;
+    const slot = typeof stockSelect.querySelector === 'function' ? stockSelect.querySelector('.v-input__slot') : null;
+    if (!slot || typeof slot.click !== 'function') return;
+    handledStockKey = key;
+    if (stockMenuTimer) { clearTimeout(stockMenuTimer); stockMenuTimer = null; }
+    try { slot.click(); } catch (_) { return; }
+    stockMenuTimer = setTimeout(() => {
+      stockMenuTimer = null;
+      if (!isNativeMode()) return;
+      if (!document || typeof document.querySelectorAll !== 'function') return;
+      let items;
+      try { items = document.querySelectorAll('.v-menu__content.menuable__content__active .v-list-item'); } catch (_) { return; }
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (!item || item.hidden || isOwnElement(item)) continue;
+        if (elText(item).trim().toLowerCase() === 'bolso') {
+          try { if (typeof item.click === 'function') item.click(); } catch (_) {}
+          return;
+        }
+      }
+    }, 400);
+  }
+  function startStockWatch() {
+    if (stockWatchTimer) return;
+    if (!isNativeMode()) return;
+    ensureBolsoStock();
+    stockWatchTimer = setInterval(() => {
+      if (!isNativeMode()) { stopStockWatch(); return; }
+      ensureBolsoStock();
+    }, 1500);
+  }
   function goNativeOrder() {
     if (!activeChat) return;
     ssSet(STORAGE_OPEN, JSON.stringify(activeChat));
@@ -1459,6 +1557,7 @@
     restoreViewport();
     ensurePill();
     pill.hidden = false;
+    startStockWatch();
     if ((root.location.pathname || '') !== '/') {
       root.location.href = 'https://chat.whalebox.co/';
     } else if (activeChat.name || activeChat.username) {
@@ -1581,6 +1680,7 @@
       hidden: true,
       onClick: () => {
         stopAutoOpen();
+        stopStockWatch();
         autoOpenAttempted = false;
         ssDel(STORAGE_MODE);
         ssDel(STORAGE_MODE_AT);
@@ -1753,6 +1853,7 @@
   function showOverlay() {
     if (!document.body) return;
     stopAutoOpen();
+    stopStockWatch();
     clearToast();
     autoOpenAttempted = false;
     ssDel(STORAGE_MODE);
@@ -1782,6 +1883,7 @@
     if (isLoginPath(path)) {
       stopPolls();
       stopAutoOpen();
+      stopStockWatch();
       if (overlay) overlay.hidden = true;
       if (pill) pill.hidden = true;
       return;
@@ -1796,6 +1898,7 @@
       restoreViewport();
       ensurePill();
       pill.hidden = false;
+      startStockWatch();
       if (path === '/' && !autoOpenAttempted) {
         let saved = null;
         try { saved = JSON.parse(ssGet(STORAGE_OPEN) || 'null'); } catch (_) {}
@@ -1807,6 +1910,7 @@
       return;
     }
     stopAutoOpen();
+    stopStockWatch();
     autoOpenAttempted = false;
     ssDel(STORAGE_MODE);
     ssDel(STORAGE_MODE_AT);
