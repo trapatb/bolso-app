@@ -66,6 +66,16 @@
     if (hit && (hit.name || hit.username)) return String(hit.name || hit.username).trim();
     return 'ลูกค้า';
   }
+  function extractUsername(chat, platform) {
+    if (!chat) return '';
+    if (typeof chat.username === 'string' && chat.username.trim()) return chat.username.trim();
+    const cid = extractCustomerId(chat, platform);
+    const list = []
+      .concat((chat.participants && Array.isArray(chat.participants.data)) ? chat.participants.data : [])
+      .concat((chat.senders && Array.isArray(chat.senders.data)) ? chat.senders.data : []);
+    const hit = list.find((x) => x && !isShopId(x.id) && (cid ? String(x.id) === cid : true) && x.username != null && String(x.username).trim());
+    return hit ? String(hit.username).trim() : '';
+  }
   function latestMessage(chat) {
     const list = (chat && chat.messages && Array.isArray(chat.messages.data)) ? chat.messages.data : [];
     return list[0] || null;
@@ -406,7 +416,7 @@
 
   const helpers = {
     BASE, CSRF_URL, PAGE_ID, IG_SHOP_ID, FB_SHOP_ID, AVATAR_COLORS, THAI_MONTHS,
-    normalizePlatform, platformLabel, isMine, isLastFromCustomer, extractCustomerId, extractCustomerName,
+    normalizePlatform, platformLabel, isMine, isLastFromCustomer, extractCustomerId, extractCustomerName, extractUsername,
     extractSnippet, isUnread, formatTimeLabel, formatDateSeparator, formatClock,
     formatShortDate, avatarColor, avatarLetter, listUrl, shipnityInfoUrl,
     conversationUrl, ordersUrl, readUrl, sendUrl, buildSendBody,
@@ -785,12 +795,13 @@
     for (const chat of visible) {
       const cid = extractCustomerId(chat, platform);
       const name = extractCustomerName(chat, platform);
+      const username = extractUsername(chat);
       const snippet = extractSnippet(chat);
       const unread = isRowUnread(chat);
       const row = h('button', {
         type: 'button',
         className: 'bc-row' + (unread ? ' is-unread' : ''),
-        onClick: () => openChat({ id: String(chat.id), customerId: cid, name, platform }, true)
+        onClick: () => openChat({ id: String(chat.id), customerId: cid, name, username, platform }, true)
       },
         makeAvatar(cid || chat.id, name),
         h('div', { className: 'bc-row-mid' },
@@ -1115,6 +1126,7 @@
       id: String(chat.id),
       customerId: String(chat.customerId || ''),
       name: chat.name || 'ลูกค้า',
+      username: chat.username || '',
       platform: normalizePlatform(chat.platform || platform)
     };
     ssSet(STORAGE_OPEN, JSON.stringify(activeChat));
@@ -1307,14 +1319,19 @@
       }
     } catch (_) {}
   }
-  function autoOpenWhaleboxChat(name, wantPlatform) {
+  function autoOpenWhaleboxChat(name, wantPlatform, username) {
     stopAutoOpen();
     clearToast();
     const seq = autoOpenSeq;
-    const target = String(name == null ? '' : name).trim();
-    if (!target) return;
-    const targetLower = target.toLowerCase();
+    const displayName = String(name == null ? '' : name).trim();
+    const uname = String(username == null ? '' : username).trim();
     const wantPlat = String(wantPlatform == null ? '' : wantPlatform).trim().toLowerCase();
+    const useUsername = wantPlat === 'instagram' && Boolean(uname);
+    const searchTerm = useUsername ? uname : displayName;
+    if (!searchTerm) return;
+    const searchLower = searchTerm.toLowerCase();
+    const fallbackName = useUsername && displayName && displayName.toLowerCase() !== searchLower ? displayName : '';
+    const fallbackLower = fallbackName ? fallbackName.toLowerCase() : '';
     const validPlat = wantPlat === 'instagram' || wantPlat === 'facebook' || wantPlat === 'messenger';
     let pollStartedAt = 0;
     let pageSwitchTried = false;
@@ -1349,7 +1366,7 @@
       const input = findWhaleboxSearchInput();
       if (!input) return false;
       searchTried = true;
-      setWhaleboxSearchValue(input, target);
+      setWhaleboxSearchValue(input, searchTerm);
       autoOpenDelay = setTimeout(() => {
         autoOpenDelay = null;
         if (isDone()) { stopAutoOpen(); return; }
@@ -1386,7 +1403,8 @@
         const tag = el.tagName;
         if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'INPUT' || tag === 'TEXTAREA') continue;
         const tc = el.textContent || '';
-        if (!tc || !tc.toLowerCase().includes(targetLower)) continue;
+        const tcLower = tc.toLowerCase();
+        if (!tc || (!tcLower.includes(searchLower) && !(fallbackLower && tcLower.includes(fallbackLower)))) continue;
         const text = el.innerText != null ? String(el.innerText) : String(tc);
         const desc = typeof el.querySelectorAll === 'function'
           ? el.querySelectorAll('*').length
@@ -1394,7 +1412,8 @@
         nodes.push(el);
         candidates.push({ text, size: desc * 100000 + text.length });
       }
-      const idx = pickChatRow(candidates, target);
+      let idx = pickChatRow(candidates, searchTerm);
+      if (idx < 0 && fallbackName) idx = pickChatRow(candidates, fallbackName);
       if (idx < 0) return;
       const el = nodes[idx];
       if (typeof el.click === 'function') el.click();
@@ -1442,9 +1461,9 @@
     pill.hidden = false;
     if ((root.location.pathname || '') !== '/') {
       root.location.href = 'https://chat.whalebox.co/';
-    } else if (activeChat.name) {
+    } else if (activeChat.name || activeChat.username) {
       autoOpenAttempted = true;
-      autoOpenWhaleboxChat(activeChat.name, normalizePlatform(activeChat.platform));
+      autoOpenWhaleboxChat(activeChat.name, normalizePlatform(activeChat.platform), activeChat.username);
     }
   }
 
@@ -1780,9 +1799,9 @@
       if (path === '/' && !autoOpenAttempted) {
         let saved = null;
         try { saved = JSON.parse(ssGet(STORAGE_OPEN) || 'null'); } catch (_) {}
-        if (saved && saved.name) {
+        if (saved && (saved.name || saved.username)) {
           autoOpenAttempted = true;
-          autoOpenWhaleboxChat(saved.name, saved.platform ? normalizePlatform(saved.platform) : '');
+          autoOpenWhaleboxChat(saved.name, saved.platform ? normalizePlatform(saved.platform) : '', saved.username);
         }
       }
       return;

@@ -6,7 +6,7 @@
     "srcHash": "66a0a73c5b3733f47bb22804b88431c028223a577486893807f0d9a885f9627a"
   },
   "scripts": {
-    "seq": 483349,
+    "seq": 483364,
     "minApk": 483149,
     "files": {
       "shim.js": "7c497d396aba1661f40fe9e7fd72200e9c8a66a6cbd9449bd74354de5b939fd2",
@@ -15,7 +15,7 @@
       "mover.main.js": "b7d15a9c8afef195621a54e6196c9e2f36d1acb352c0f8097add2366d2c2b49e",
       "autofill.js": "0cfb417d3ff386f2863523956e4adcc36e13b58bd54e50254b9cbe219f00ddd0",
       "autofill.main.js": "fbd25632a0942902a6d53d0d0fde1eaa3c097b9ce7dd0002df1541810fd149bd",
-      "chat.js": "2e006651a522998ea76ff276d47b1b1c3ff11e8257d1b31cc516762a3962d543"
+      "chat.js": "b05799c69ea4c9b80d2ce1290edd298bd69ebefd0b07a3b80d5419bf06924290"
     },
     "name": "mover 1.16.0 · autofill 1.29.0"
   }
