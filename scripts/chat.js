@@ -693,6 +693,7 @@
   let convTimer = null;
   let autoOpenTimer = null;
   let autoOpenDelay = null;
+  let autoOpenCartTimer = null;
   let autoOpenSeq = 0;
   let autoOpenAttempted = false;
   let toastEl = null;
@@ -721,6 +722,7 @@
     autoOpenSeq++;
     if (autoOpenDelay) { clearTimeout(autoOpenDelay); autoOpenDelay = null; }
     if (autoOpenTimer) { clearInterval(autoOpenTimer); autoOpenTimer = null; }
+    if (autoOpenCartTimer) { clearInterval(autoOpenCartTimer); autoOpenCartTimer = null; }
   }
 
   function isOverlayOpen() {
@@ -1331,6 +1333,51 @@
       }
     } catch (_) {}
   }
+  function findCartButton() {
+    if (!document || typeof document.querySelectorAll !== 'function') return null;
+    let icons;
+    try { icons = document.querySelectorAll('.chat-navigation i.mdi-cart'); } catch (_) { return null; }
+    if (!icons) return null;
+    for (let i = 0; i < icons.length; i++) {
+      const icon = icons[i];
+      if (!icon || typeof icon.closest !== 'function') continue;
+      const btn = icon.closest('button');
+      if (!btn || isOwnElement(btn) || isElementHidden(btn)) continue;
+      if (typeof btn.getBoundingClientRect === 'function') {
+        try {
+          const r = btn.getBoundingClientRect();
+          if (r && (r.width <= 0 || r.height <= 0)) continue;
+        } catch (_) {}
+      }
+      return btn;
+    }
+    return null;
+  }
+  function startAutoOpenCart() {
+    stopAutoOpen();
+    const seq = autoOpenSeq;
+    const startedAt = Date.now();
+    const tryCart = () => {
+      if (seq !== autoOpenSeq || isOverlayOpen() || !String(root.location.pathname || '').startsWith('/messages/')) {
+        if (autoOpenCartTimer) { clearInterval(autoOpenCartTimer); autoOpenCartTimer = null; }
+        return true;
+      }
+      if (Date.now() - startedAt >= 8000) {
+        if (autoOpenCartTimer) { clearInterval(autoOpenCartTimer); autoOpenCartTimer = null; }
+        return true;
+      }
+      const btn = findCartButton();
+      if (btn) {
+        if (autoOpenCartTimer) { clearInterval(autoOpenCartTimer); autoOpenCartTimer = null; }
+        try { if (typeof btn.click === 'function') btn.click(); } catch (_) {}
+        return true;
+      }
+      return false;
+    };
+    if (!tryCart()) {
+      autoOpenCartTimer = setInterval(tryCart, 300);
+    }
+  }
   function autoOpenWhaleboxChat(name, wantPlatform, username) {
     stopAutoOpen();
     clearToast();
@@ -1348,8 +1395,15 @@
     let pollStartedAt = 0;
     let pageSwitchTried = false;
     let searchTried = false;
+    let clickedRow = false;
 
-    const isDone = () => seq !== autoOpenSeq || isOverlayOpen() || String(root.location.pathname || '').startsWith('/messages/');
+    const onMessages = () => String(root.location.pathname || '').startsWith('/messages/');
+    const isDone = () => seq !== autoOpenSeq || isOverlayOpen() || onMessages();
+    const finishDone = () => {
+      if (seq !== autoOpenSeq) return;
+      if (!isOverlayOpen() && clickedRow && onMessages()) startAutoOpenCart();
+      else stopAutoOpen();
+    };
 
     const maybeSwitchPage = (onReady) => {
       if (!validPlat || pageSwitchTried) return false;
@@ -1360,13 +1414,13 @@
       try { if (typeof slot.click === 'function') slot.click(); } catch (_) {}
       autoOpenDelay = setTimeout(() => {
         autoOpenDelay = null;
-        if (isDone()) { stopAutoOpen(); return; }
+        if (isDone()) { finishDone(); return; }
         const item = pickPageMenuItem(wantPlat);
         if (!item) { onReady(); return; }
         try { if (typeof item.click === 'function') item.click(); } catch (_) {}
         autoOpenDelay = setTimeout(() => {
           autoOpenDelay = null;
-          if (isDone()) { stopAutoOpen(); return; }
+          if (isDone()) { finishDone(); return; }
           onReady();
         }, 1500);
       }, 700);
@@ -1381,7 +1435,7 @@
       setWhaleboxSearchValue(input, searchTerm);
       autoOpenDelay = setTimeout(() => {
         autoOpenDelay = null;
-        if (isDone()) { stopAutoOpen(); return; }
+        if (isDone()) { finishDone(); return; }
         onReady();
       }, 1500);
       return true;
@@ -1389,7 +1443,7 @@
 
     const tryClick = () => {
       if (isDone()) {
-        stopAutoOpen();
+        finishDone();
         return;
       }
       if (Date.now() - pollStartedAt >= 12000) {
@@ -1428,20 +1482,24 @@
       if (idx < 0 && fallbackName) idx = pickChatRow(candidates, fallbackName);
       if (idx < 0) return;
       const el = nodes[idx];
-      if (typeof el.click === 'function') el.click();
-      if (!String(root.location.pathname || '').startsWith('/messages/') && typeof el.closest === 'function') {
+      if (typeof el.click === 'function') {
+        clickedRow = true;
+        el.click();
+      }
+      if (!onMessages() && typeof el.closest === 'function') {
         const anc = el.closest('a, li, [role=button], div[onclick]');
         if (anc && anc !== el && !isOwnElement(anc) && typeof anc.click === 'function') {
+          clickedRow = true;
           anc.click();
         }
       }
-      if (String(root.location.pathname || '').startsWith('/messages/')) {
-        stopAutoOpen();
+      if (onMessages()) {
+        finishDone();
       }
     };
 
     const startPolling = () => {
-      if (isDone()) { stopAutoOpen(); return; }
+      if (isDone()) { finishDone(); return; }
       pollStartedAt = Date.now();
       tryClick();
       if (!isDone() && !autoOpenTimer && !autoOpenDelay) {
@@ -1450,7 +1508,7 @@
     };
 
     const startSearch = () => {
-      if (isDone()) { stopAutoOpen(); return; }
+      if (isDone()) { finishDone(); return; }
       searchTried = false;
       if (!maybeSearch(startPolling)) {
         startPolling();
