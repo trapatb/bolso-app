@@ -588,9 +588,9 @@
       '#bolso-chat .bc-viewer[hidden]{display:none}',
       '#bolso-chat .bc-viewer img,#bolso-chat .bc-viewer video{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}',
       '#bolso-chat .bc-viewer-close{position:absolute;top:14px;right:14px;width:40px;height:40px;border:none;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer}',
-      '#bolso-chat-pill{position:fixed;left:12px;bottom:16px;z-index:2147483000;border:none;border-radius:999px;background:#1F5EFF;color:#fff;padding:10px 16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(31,94,255,.35);cursor:pointer}',
+      '#bolso-chat-pill{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:2147483000;border:none;border-radius:999px;background:#1F5EFF;color:#fff;padding:5px 12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(31,94,255,.35);cursor:pointer}',
       '#bolso-chat-pill[hidden]{display:none}',
-      '#bolso-chat-toast{position:fixed;left:12px;bottom:64px;max-width:calc(100vw - 24px);z-index:2147483001;background:rgba(17,24,39,.92);color:#fff;border-radius:12px;padding:8px 12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;font-size:13px;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none}'
+      '#bolso-chat-toast{position:fixed;top:44px;left:12px;max-width:calc(100vw - 24px);z-index:2147483001;background:rgba(17,24,39,.92);color:#fff;border-radius:12px;padding:8px 12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;font-size:13px;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(style);
   }
@@ -1256,46 +1256,56 @@
     }
     return null;
   }
-  function isScrollableY(el) {
-    if (!el || isOwnElement(el)) return false;
-    if (!(el.scrollHeight > el.clientHeight)) return false;
-    let oy = '';
-    try {
-      if (typeof root.getComputedStyle === 'function') {
-        const cs = root.getComputedStyle(el);
-        oy = cs ? (cs.overflowY || cs.overflow || '') : '';
-      }
-    } catch (_) {}
-    if (!oy && el.style) oy = el.style.overflowY || el.style.overflow || '';
-    return /(?:auto|scroll)/i.test(String(oy));
-  }
-  function findScrollableAncestor(el) {
-    let cur = el ? el.parentNode : null;
+  function isElementHidden(el) {
+    let cur = el;
     while (cur && cur !== document) {
-      if (isScrollableY(cur)) return cur;
+      if (cur.hidden) return true;
+      if (cur.style && (cur.style.display === 'none' || cur.style.visibility === 'hidden')) return true;
+      try {
+        if (typeof root.getComputedStyle === 'function') {
+          const cs = root.getComputedStyle(cur);
+          if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return true;
+        }
+      } catch (_) {}
       cur = cur.parentNode;
+    }
+    return false;
+  }
+  function findWhaleboxSearchInput() {
+    if (!document || typeof document.querySelectorAll !== 'function') return null;
+    let inputs;
+    try { inputs = document.querySelectorAll('input'); } catch (_) { return null; }
+    for (let i = 0; i < inputs.length; i++) {
+      const el = inputs[i];
+      if (!el || isOwnElement(el) || isElementHidden(el)) continue;
+      if (el.type === 'hidden' || (typeof el.getAttribute === 'function' && el.getAttribute('type') === 'hidden')) continue;
+      const ph = (typeof el.placeholder === 'string' && el.placeholder) ||
+        (typeof el.getAttribute === 'function' ? (el.getAttribute('placeholder') || '') : '');
+      if (String(ph).includes('ค้นหา')) return el;
     }
     return null;
   }
-  function findChatListScroller(nodes, rowHints) {
-    for (let i = 0; i < nodes.length; i++) {
-      const anc = findScrollableAncestor(nodes[i]);
-      if (anc) return anc;
+  function setWhaleboxSearchValue(input, value) {
+    try {
+      const InputCtor = root.HTMLInputElement || (typeof HTMLInputElement !== 'undefined' ? HTMLInputElement : null);
+      const desc = InputCtor && InputCtor.prototype
+        ? Object.getOwnPropertyDescriptor(InputCtor.prototype, 'value')
+        : null;
+      if (desc && typeof desc.set === 'function') desc.set.call(input, value);
+      else input.value = value;
+    } catch (_) {
+      try { input.value = value; } catch (__) {}
     }
-    for (let i = 0; i < rowHints.length; i++) {
-      const anc = findScrollableAncestor(rowHints[i]);
-      if (anc) return anc;
-    }
-    return document.scrollingElement || document.documentElement || document.body || null;
-  }
-  function isRowHintElement(el) {
-    if (!el || el.hidden || isOwnElement(el)) return false;
-    try { if (typeof el.closest === 'function' && el.closest('.v-menu__content')) return false; } catch (_) {}
-    if (el.tagName === 'LI') return true;
-    const cls = typeof el.className === 'string' ? el.className : '';
-    if (/\bv-list-item\b|\bv-virtual-scroll__item\b/.test(cls)) return true;
-    if (typeof el.getAttribute === 'function' && el.getAttribute('role') === 'listitem') return true;
-    return false;
+    try { if (typeof input.focus === 'function') input.focus(); } catch (_) {}
+    try {
+      if (typeof input.dispatchEvent === 'function') {
+        const EventCtor = root.Event || (typeof Event !== 'undefined' ? Event : null);
+        const ev = typeof EventCtor === 'function'
+          ? new EventCtor('input', { bubbles: true })
+          : { type: 'input', bubbles: true };
+        input.dispatchEvent(ev);
+      }
+    } catch (_) {}
   }
   function autoOpenWhaleboxChat(name, wantPlatform) {
     stopAutoOpen();
@@ -1306,9 +1316,9 @@
     const targetLower = target.toLowerCase();
     const wantPlat = String(wantPlatform == null ? '' : wantPlatform).trim().toLowerCase();
     const validPlat = wantPlat === 'instagram' || wantPlat === 'facebook' || wantPlat === 'messenger';
-    const startedAt = Date.now();
-    let lastScrollAt = -Infinity;
+    let pollStartedAt = 0;
     let pageSwitchTried = false;
+    let searchTried = false;
 
     const isDone = () => seq !== autoOpenSeq || isOverlayOpen() || String(root.location.pathname || '').startsWith('/messages/');
 
@@ -1334,17 +1344,35 @@
       return true;
     };
 
+    const maybeSearch = (onReady) => {
+      if (searchTried) return false;
+      const input = findWhaleboxSearchInput();
+      if (!input) return false;
+      searchTried = true;
+      setWhaleboxSearchValue(input, target);
+      autoOpenDelay = setTimeout(() => {
+        autoOpenDelay = null;
+        if (isDone()) { stopAutoOpen(); return; }
+        onReady();
+      }, 1500);
+      return true;
+    };
+
     const tryClick = () => {
       if (isDone()) {
         stopAutoOpen();
         return;
       }
-      if (Date.now() - startedAt >= 25000) {
+      if (Date.now() - pollStartedAt >= 12000) {
         stopAutoOpen();
         showAutoOpenToast();
         return;
       }
-      if (maybeSwitchPage(startPolling)) {
+      if (maybeSwitchPage(startSearch)) {
+        if (autoOpenTimer) { clearInterval(autoOpenTimer); autoOpenTimer = null; }
+        return;
+      }
+      if (maybeSearch(startPolling)) {
         if (autoOpenTimer) { clearInterval(autoOpenTimer); autoOpenTimer = null; }
         return;
       }
@@ -1352,13 +1380,11 @@
       const all = document.body.querySelectorAll('*');
       const nodes = [];
       const candidates = [];
-      const rowHints = [];
       for (let i = 0; i < all.length; i++) {
         const el = all[i];
         if (!el || el.hidden || isOwnElement(el)) continue;
         const tag = el.tagName;
-        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT') continue;
-        if (isRowHintElement(el)) rowHints.push(el);
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'INPUT' || tag === 'TEXTAREA') continue;
         const tc = el.textContent || '';
         if (!tc || !tc.toLowerCase().includes(targetLower)) continue;
         const text = el.innerText != null ? String(el.innerText) : String(tc);
@@ -1369,17 +1395,7 @@
         candidates.push({ text, size: desc * 100000 + text.length });
       }
       const idx = pickChatRow(candidates, target);
-      if (idx < 0) {
-        const now = Date.now();
-        if (now - lastScrollAt >= 1000) {
-          lastScrollAt = now;
-          const scroller = findChatListScroller(nodes, rowHints);
-          if (scroller && typeof scroller.scrollHeight === 'number') {
-            try { scroller.scrollTop = scroller.scrollHeight; } catch (_) {}
-          }
-        }
-        return;
-      }
+      if (idx < 0) return;
       const el = nodes[idx];
       if (typeof el.click === 'function') el.click();
       if (!String(root.location.pathname || '').startsWith('/messages/') && typeof el.closest === 'function') {
@@ -1395,14 +1411,23 @@
 
     const startPolling = () => {
       if (isDone()) { stopAutoOpen(); return; }
+      pollStartedAt = Date.now();
       tryClick();
       if (!isDone() && !autoOpenTimer && !autoOpenDelay) {
         autoOpenTimer = setInterval(tryClick, 300);
       }
     };
 
-    if (!maybeSwitchPage(startPolling)) {
-      startPolling();
+    const startSearch = () => {
+      if (isDone()) { stopAutoOpen(); return; }
+      searchTried = false;
+      if (!maybeSearch(startPolling)) {
+        startPolling();
+      }
+    };
+
+    if (!maybeSwitchPage(startSearch)) {
+      startSearch();
     }
   }
   function goNativeOrder() {
