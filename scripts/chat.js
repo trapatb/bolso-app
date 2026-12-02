@@ -199,7 +199,7 @@
     return BASE + '/' + encodeURIComponent(customerId) + '/send_message';
   }
   function nativeOrderUrl(customerId) {
-    return 'https://chat.whalebox.co/pages/' + PAGE_ID + '/messages/' + encodeURIComponent(customerId);
+    return 'https://chat.whalebox.co/messages/' + encodeURIComponent(customerId);
   }
   function buildSendBody(opts) {
     const body = {
