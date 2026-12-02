@@ -239,6 +239,25 @@
     }
     return bestIdx;
   }
+  function matchesPlatformHtml(html, plat) {
+    const p = String(plat == null ? '' : plat).trim().toLowerCase();
+    const s = String(html == null ? '' : html);
+    if (p === 'instagram') return /instagram/i.test(s);
+    if (p === 'facebook' || p === 'messenger') return /mdi-facebook|facebook/i.test(s) && !/instagram/i.test(s);
+    return false;
+  }
+  function pickPlatformItem(items, plat) {
+    const p = String(plat == null ? '' : plat).trim().toLowerCase();
+    if (p !== 'instagram' && p !== 'facebook' && p !== 'messenger') return -1;
+    if (!Array.isArray(items)) return -1;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      if (!it) continue;
+      if (!/bolso/i.test(String(it.text == null ? '' : it.text))) continue;
+      if (matchesPlatformHtml(it.html, p)) return i;
+    }
+    return -1;
+  }
   function isSafeMediaUrl(url) {
     return typeof url === 'string' && /^(https?:\/\/|blob:)/i.test(url.trim());
   }
@@ -391,7 +410,7 @@
     extractSnippet, isUnread, formatTimeLabel, formatDateSeparator, formatClock,
     formatShortDate, avatarColor, avatarLetter, listUrl, shipnityInfoUrl,
     conversationUrl, ordersUrl, readUrl, sendUrl, buildSendBody,
-    isLoginPath, shouldStayHidden, pickChatRow, extractImages, extractVideos, linkifyParts, formatOrderStatus,
+    isLoginPath, shouldStayHidden, pickChatRow, pickPlatformItem, extractImages, extractVideos, linkifyParts, formatOrderStatus,
     formatOrderPrice, formatOrderSummary, formatOrdersPill, shouldApplyOrders, mergeMessages
   };
   root.BolsoChat = helpers;
@@ -570,7 +589,8 @@
       '#bolso-chat .bc-viewer img,#bolso-chat .bc-viewer video{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}',
       '#bolso-chat .bc-viewer-close{position:absolute;top:14px;right:14px;width:40px;height:40px;border:none;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer}',
       '#bolso-chat-pill{position:fixed;left:12px;bottom:16px;z-index:2147483000;border:none;border-radius:999px;background:#1F5EFF;color:#fff;padding:10px 16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(31,94,255,.35);cursor:pointer}',
-      '#bolso-chat-pill[hidden]{display:none}'
+      '#bolso-chat-pill[hidden]{display:none}',
+      '#bolso-chat-toast{position:fixed;left:12px;bottom:64px;max-width:calc(100vw - 24px);z-index:2147483001;background:rgba(17,24,39,.92);color:#fff;border-radius:12px;padding:8px 12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;font-size:13px;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(style);
   }
@@ -654,9 +674,31 @@
   let listTimer = null;
   let convTimer = null;
   let autoOpenTimer = null;
+  let autoOpenDelay = null;
+  let autoOpenSeq = 0;
   let autoOpenAttempted = false;
+  let toastEl = null;
+  let toastTimer = null;
 
+  function clearToast() {
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (toastEl) { toastEl.remove(); toastEl = null; }
+  }
+  function showAutoOpenToast() {
+    clearToast();
+    if (!document.body) return;
+    injectStyle();
+    toastEl = h('div', {
+      id: 'bolso-chat-toast',
+      role: 'status',
+      text: 'ไม่พบแชทนี้ในรายการ — เลือกเพจ/แชทเองได้เลย'
+    });
+    document.body.appendChild(toastEl);
+    toastTimer = setTimeout(clearToast, 6000);
+  }
   function stopAutoOpen() {
+    autoOpenSeq++;
+    if (autoOpenDelay) { clearTimeout(autoOpenDelay); autoOpenDelay = null; }
     if (autoOpenTimer) { clearInterval(autoOpenTimer); autoOpenTimer = null; }
   }
 
@@ -685,6 +727,7 @@
     loggedOut = true;
     stopPolls();
     stopAutoOpen();
+    clearToast();
     closeViewer();
     if (overlay) overlay.hidden = true;
     if (pill) pill.hidden = true;
@@ -1145,30 +1188,177 @@
     }
     return false;
   }
-  function autoOpenWhaleboxChat(name) {
+  function elementHtml(el) {
+    if (!el) return '';
+    if (typeof root.XMLSerializer === 'function' && el.childNodes) {
+      try {
+        const ser = new root.XMLSerializer();
+        let out = '';
+        for (let i = 0; i < el.childNodes.length; i++) out += ser.serializeToString(el.childNodes[i]);
+        return out;
+      } catch (_) {}
+    }
+    const parts = [];
+    const walk = (n) => {
+      if (!n) return;
+      if (typeof n.className === 'string' && n.className) parts.push(n.className);
+      if (n.id) parts.push(n.id);
+      if (typeof n.getAttribute === 'function') {
+        for (const k of ['class', 'src', 'alt', 'href', 'title', 'aria-label', 'style']) {
+          const v = n.getAttribute(k);
+          if (v) parts.push(v);
+        }
+      }
+      if (n.src) parts.push(n.src);
+      if (n.alt) parts.push(n.alt);
+      if (n.href) parts.push(n.href);
+      if (n.attributes && typeof n.attributes.length === 'number') {
+        for (let i = 0; i < n.attributes.length; i++) {
+          const a = n.attributes[i];
+          if (a && a.value) parts.push(a.name + '=' + a.value);
+        }
+      }
+      if (n.children) {
+        for (let i = 0; i < n.children.length; i++) walk(n.children[i]);
+      }
+    };
+    walk(el);
+    return parts.join(' ');
+  }
+  function findPageSwitcherSlot() {
+    if (!document || typeof document.querySelectorAll !== 'function') return null;
+    let slots;
+    try { slots = document.querySelectorAll('.v-input__slot'); } catch (_) { return null; }
+    for (let i = 0; i < slots.length; i++) {
+      const el = slots[i];
+      if (!el || el.hidden || isOwnElement(el)) continue;
+      if (/bolso\s+store/i.test(String(el.textContent || ''))) return el;
+    }
+    return null;
+  }
+  function pickPageMenuItem(wantPlat) {
+    if (!document || typeof document.querySelectorAll !== 'function') return null;
+    const selectors = ['.menuable__content__active .v-list-item', '.v-menu__content .v-list-item'];
+    for (const sel of selectors) {
+      let raw;
+      try { raw = document.querySelectorAll(sel); } catch (_) { continue; }
+      if (!raw || !raw.length) continue;
+      const nodes = [];
+      const items = [];
+      for (let i = 0; i < raw.length; i++) {
+        const el = raw[i];
+        if (!el || el.hidden || isOwnElement(el)) continue;
+        nodes.push(el);
+        items.push({ text: String(el.textContent || ''), html: elementHtml(el) });
+      }
+      const idx = pickPlatformItem(items, wantPlat);
+      if (idx >= 0) return nodes[idx];
+    }
+    return null;
+  }
+  function isScrollableY(el) {
+    if (!el || isOwnElement(el)) return false;
+    if (!(el.scrollHeight > el.clientHeight)) return false;
+    let oy = '';
+    try {
+      if (typeof root.getComputedStyle === 'function') {
+        const cs = root.getComputedStyle(el);
+        oy = cs ? (cs.overflowY || cs.overflow || '') : '';
+      }
+    } catch (_) {}
+    if (!oy && el.style) oy = el.style.overflowY || el.style.overflow || '';
+    return /(?:auto|scroll)/i.test(String(oy));
+  }
+  function findScrollableAncestor(el) {
+    let cur = el ? el.parentNode : null;
+    while (cur && cur !== document) {
+      if (isScrollableY(cur)) return cur;
+      cur = cur.parentNode;
+    }
+    return null;
+  }
+  function findChatListScroller(nodes, rowHints) {
+    for (let i = 0; i < nodes.length; i++) {
+      const anc = findScrollableAncestor(nodes[i]);
+      if (anc) return anc;
+    }
+    for (let i = 0; i < rowHints.length; i++) {
+      const anc = findScrollableAncestor(rowHints[i]);
+      if (anc) return anc;
+    }
+    return document.scrollingElement || document.documentElement || document.body || null;
+  }
+  function isRowHintElement(el) {
+    if (!el || el.hidden || isOwnElement(el)) return false;
+    try { if (typeof el.closest === 'function' && el.closest('.v-menu__content')) return false; } catch (_) {}
+    if (el.tagName === 'LI') return true;
+    const cls = typeof el.className === 'string' ? el.className : '';
+    if (/\bv-list-item\b|\bv-virtual-scroll__item\b/.test(cls)) return true;
+    if (typeof el.getAttribute === 'function' && el.getAttribute('role') === 'listitem') return true;
+    return false;
+  }
+  function autoOpenWhaleboxChat(name, wantPlatform) {
     stopAutoOpen();
+    clearToast();
+    const seq = autoOpenSeq;
     const target = String(name == null ? '' : name).trim();
     if (!target) return;
     const targetLower = target.toLowerCase();
+    const wantPlat = String(wantPlatform == null ? '' : wantPlatform).trim().toLowerCase();
+    const validPlat = wantPlat === 'instagram' || wantPlat === 'facebook' || wantPlat === 'messenger';
     const startedAt = Date.now();
+    let lastScrollAt = -Infinity;
+    let pageSwitchTried = false;
+
+    const isDone = () => seq !== autoOpenSeq || isOverlayOpen() || String(root.location.pathname || '').startsWith('/messages/');
+
+    const maybeSwitchPage = (onReady) => {
+      if (!validPlat || pageSwitchTried) return false;
+      const slot = findPageSwitcherSlot();
+      if (!slot) return false;
+      pageSwitchTried = true;
+      if (matchesPlatformHtml(elementHtml(slot), wantPlat)) return false;
+      try { if (typeof slot.click === 'function') slot.click(); } catch (_) {}
+      autoOpenDelay = setTimeout(() => {
+        autoOpenDelay = null;
+        if (isDone()) { stopAutoOpen(); return; }
+        const item = pickPageMenuItem(wantPlat);
+        if (!item) { onReady(); return; }
+        try { if (typeof item.click === 'function') item.click(); } catch (_) {}
+        autoOpenDelay = setTimeout(() => {
+          autoOpenDelay = null;
+          if (isDone()) { stopAutoOpen(); return; }
+          onReady();
+        }, 1500);
+      }, 700);
+      return true;
+    };
+
     const tryClick = () => {
-      if (isOverlayOpen() || String(root.location.pathname || '').startsWith('/messages/')) {
+      if (isDone()) {
         stopAutoOpen();
         return;
       }
-      if (Date.now() - startedAt >= 8000) {
+      if (Date.now() - startedAt >= 25000) {
         stopAutoOpen();
+        showAutoOpenToast();
+        return;
+      }
+      if (maybeSwitchPage(startPolling)) {
+        if (autoOpenTimer) { clearInterval(autoOpenTimer); autoOpenTimer = null; }
         return;
       }
       if (!document.body || typeof document.body.querySelectorAll !== 'function') return;
       const all = document.body.querySelectorAll('*');
       const nodes = [];
       const candidates = [];
+      const rowHints = [];
       for (let i = 0; i < all.length; i++) {
         const el = all[i];
         if (!el || el.hidden || isOwnElement(el)) continue;
         const tag = el.tagName;
         if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT') continue;
+        if (isRowHintElement(el)) rowHints.push(el);
         const tc = el.textContent || '';
         if (!tc || !tc.toLowerCase().includes(targetLower)) continue;
         const text = el.innerText != null ? String(el.innerText) : String(tc);
@@ -1179,7 +1369,17 @@
         candidates.push({ text, size: desc * 100000 + text.length });
       }
       const idx = pickChatRow(candidates, target);
-      if (idx < 0) return;
+      if (idx < 0) {
+        const now = Date.now();
+        if (now - lastScrollAt >= 1000) {
+          lastScrollAt = now;
+          const scroller = findChatListScroller(nodes, rowHints);
+          if (scroller && typeof scroller.scrollHeight === 'number') {
+            try { scroller.scrollTop = scroller.scrollHeight; } catch (_) {}
+          }
+        }
+        return;
+      }
       const el = nodes[idx];
       if (typeof el.click === 'function') el.click();
       if (!String(root.location.pathname || '').startsWith('/messages/') && typeof el.closest === 'function') {
@@ -1192,9 +1392,17 @@
         stopAutoOpen();
       }
     };
-    tryClick();
-    if (!isOverlayOpen() && !String(root.location.pathname || '').startsWith('/messages/')) {
-      autoOpenTimer = setInterval(tryClick, 300);
+
+    const startPolling = () => {
+      if (isDone()) { stopAutoOpen(); return; }
+      tryClick();
+      if (!isDone() && !autoOpenTimer && !autoOpenDelay) {
+        autoOpenTimer = setInterval(tryClick, 300);
+      }
+    };
+
+    if (!maybeSwitchPage(startPolling)) {
+      startPolling();
     }
   }
   function goNativeOrder() {
@@ -1211,7 +1419,7 @@
       root.location.href = 'https://chat.whalebox.co/';
     } else if (activeChat.name) {
       autoOpenAttempted = true;
-      autoOpenWhaleboxChat(activeChat.name);
+      autoOpenWhaleboxChat(activeChat.name, normalizePlatform(activeChat.platform));
     }
   }
 
@@ -1501,6 +1709,7 @@
   function showOverlay() {
     if (!document.body) return;
     stopAutoOpen();
+    clearToast();
     autoOpenAttempted = false;
     ssDel(STORAGE_MODE);
     ssDel(STORAGE_MODE_AT);
@@ -1548,7 +1757,7 @@
         try { saved = JSON.parse(ssGet(STORAGE_OPEN) || 'null'); } catch (_) {}
         if (saved && saved.name) {
           autoOpenAttempted = true;
-          autoOpenWhaleboxChat(saved.name);
+          autoOpenWhaleboxChat(saved.name, saved.platform ? normalizePlatform(saved.platform) : '');
         }
       }
       return;
