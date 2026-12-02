@@ -18,6 +18,8 @@
   const STORAGE_PLATFORM = 'bolsoChatPlatform';
   const STORAGE_OPEN = 'bolsoChatOpen';
   const STORAGE_MODE = 'bolsoChatMode';
+  const STORAGE_MODE_AT = 'bolsoChatModeAt';
+  const NATIVE_MODE_TTL_MS = 30 * 60 * 1000;
 
   function normalizePlatform(p) {
     const s = String(p || '').toLowerCase();
@@ -198,9 +200,6 @@
   function sendUrl(customerId) {
     return BASE + '/' + encodeURIComponent(customerId) + '/send_message';
   }
-  function nativeOrderUrl(customerId) {
-    return 'https://chat.whalebox.co/messages/' + encodeURIComponent(customerId);
-  }
   function buildSendBody(opts) {
     const body = {
       message: opts.message,
@@ -215,8 +214,30 @@
     const p = String(pathname || '');
     return p.startsWith('/login') || p.startsWith('/users/sign_in');
   }
-  function shouldStayHidden(pathname, mode) {
-    return mode === 'native' && String(pathname || '').includes('/messages/');
+  function shouldStayHidden(pathname, mode, ageMs) {
+    if (mode !== 'native') return false;
+    if (isLoginPath(pathname)) return false;
+    if (typeof ageMs !== 'number' || !Number.isFinite(ageMs)) return false;
+    return ageMs <= NATIVE_MODE_TTL_MS;
+  }
+  function pickChatRow(candidates, name) {
+    const target = String(name == null ? '' : name).trim().toLowerCase();
+    if (!target || !Array.isArray(candidates)) return -1;
+    let bestIdx = -1;
+    let bestSize = Infinity;
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      if (!c) continue;
+      const raw = String(c.text == null ? '' : c.text).trim().toLowerCase();
+      const stripped = raw.replace(/^ใหม่\s*/, '');
+      if (!raw.startsWith(target) && !stripped.startsWith(target)) continue;
+      const sz = typeof c.size === 'number' && Number.isFinite(c.size) ? c.size : raw.length;
+      if (bestIdx === -1 || sz < bestSize) {
+        bestIdx = i;
+        bestSize = sz;
+      }
+    }
+    return bestIdx;
   }
   function isSafeMediaUrl(url) {
     return typeof url === 'string' && /^(https?:\/\/|blob:)/i.test(url.trim());
@@ -369,8 +390,8 @@
     normalizePlatform, platformLabel, isMine, isLastFromCustomer, extractCustomerId, extractCustomerName,
     extractSnippet, isUnread, formatTimeLabel, formatDateSeparator, formatClock,
     formatShortDate, avatarColor, avatarLetter, listUrl, shipnityInfoUrl,
-    conversationUrl, ordersUrl, readUrl, sendUrl, nativeOrderUrl, buildSendBody,
-    isLoginPath, shouldStayHidden, extractImages, extractVideos, linkifyParts, formatOrderStatus,
+    conversationUrl, ordersUrl, readUrl, sendUrl, buildSendBody,
+    isLoginPath, shouldStayHidden, pickChatRow, extractImages, extractVideos, linkifyParts, formatOrderStatus,
     formatOrderPrice, formatOrderSummary, formatOrdersPill, shouldApplyOrders, mergeMessages
   };
   root.BolsoChat = helpers;
@@ -632,6 +653,12 @@
 
   let listTimer = null;
   let convTimer = null;
+  let autoOpenTimer = null;
+  let autoOpenAttempted = false;
+
+  function stopAutoOpen() {
+    if (autoOpenTimer) { clearInterval(autoOpenTimer); autoOpenTimer = null; }
+  }
 
   function isOverlayOpen() {
     return Boolean(overlay && !overlay.hidden);
@@ -657,6 +684,7 @@
   function handleUnauthorized() {
     loggedOut = true;
     stopPolls();
+    stopAutoOpen();
     closeViewer();
     if (overlay) overlay.hidden = true;
     if (pill) pill.hidden = true;
@@ -1106,16 +1134,85 @@
     viewerEl.appendChild(viewerCloseBtn);
     viewerEl.hidden = false;
   }
+  function isOwnElement(el) {
+    let cur = el;
+    while (cur) {
+      if (cur === overlay || cur === pill) return true;
+      const id = cur.id || '';
+      if (id === 'bolso-chat' || id === 'bolso-chat-pill' || id.startsWith('bolso-chat-')) return true;
+      if (typeof cur.className === 'string' && /(?:^|\s)bc-/.test(cur.className)) return true;
+      cur = cur.parentNode;
+    }
+    return false;
+  }
+  function autoOpenWhaleboxChat(name) {
+    stopAutoOpen();
+    const target = String(name == null ? '' : name).trim();
+    if (!target) return;
+    const targetLower = target.toLowerCase();
+    const startedAt = Date.now();
+    const tryClick = () => {
+      if (isOverlayOpen() || String(root.location.pathname || '').startsWith('/messages/')) {
+        stopAutoOpen();
+        return;
+      }
+      if (Date.now() - startedAt >= 8000) {
+        stopAutoOpen();
+        return;
+      }
+      if (!document.body || typeof document.body.querySelectorAll !== 'function') return;
+      const all = document.body.querySelectorAll('*');
+      const nodes = [];
+      const candidates = [];
+      for (let i = 0; i < all.length; i++) {
+        const el = all[i];
+        if (!el || el.hidden || isOwnElement(el)) continue;
+        const tag = el.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT') continue;
+        const tc = el.textContent || '';
+        if (!tc || !tc.toLowerCase().includes(targetLower)) continue;
+        const text = el.innerText != null ? String(el.innerText) : String(tc);
+        const desc = typeof el.querySelectorAll === 'function'
+          ? el.querySelectorAll('*').length
+          : (el.children ? el.children.length : 0);
+        nodes.push(el);
+        candidates.push({ text, size: desc * 100000 + text.length });
+      }
+      const idx = pickChatRow(candidates, target);
+      if (idx < 0) return;
+      const el = nodes[idx];
+      if (typeof el.click === 'function') el.click();
+      if (!String(root.location.pathname || '').startsWith('/messages/') && typeof el.closest === 'function') {
+        const anc = el.closest('a, li, [role=button], div[onclick]');
+        if (anc && anc !== el && !isOwnElement(anc) && typeof anc.click === 'function') {
+          anc.click();
+        }
+      }
+      if (String(root.location.pathname || '').startsWith('/messages/')) {
+        stopAutoOpen();
+      }
+    };
+    tryClick();
+    if (!isOverlayOpen() && !String(root.location.pathname || '').startsWith('/messages/')) {
+      autoOpenTimer = setInterval(tryClick, 300);
+    }
+  }
   function goNativeOrder() {
-    if (!activeChat || !activeChat.customerId) return;
+    if (!activeChat) return;
     ssSet(STORAGE_OPEN, JSON.stringify(activeChat));
     ssSet(STORAGE_MODE, 'native');
+    ssSet(STORAGE_MODE_AT, String(Date.now()));
     stopPolls();
     overlay.hidden = true;
     restoreViewport();
     ensurePill();
     pill.hidden = false;
-    root.location.href = nativeOrderUrl(activeChat.customerId);
+    if ((root.location.pathname || '') !== '/') {
+      root.location.href = 'https://chat.whalebox.co/';
+    } else if (activeChat.name) {
+      autoOpenAttempted = true;
+      autoOpenWhaleboxChat(activeChat.name);
+    }
   }
 
   // ---- Sending text & images
@@ -1231,7 +1328,10 @@
       text: '← แชทแบบใหม่',
       hidden: true,
       onClick: () => {
+        stopAutoOpen();
+        autoOpenAttempted = false;
         ssDel(STORAGE_MODE);
+        ssDel(STORAGE_MODE_AT);
         pill.hidden = true;
         showOverlay();
       }
@@ -1400,6 +1500,10 @@
   }
   function showOverlay() {
     if (!document.body) return;
+    stopAutoOpen();
+    autoOpenAttempted = false;
+    ssDel(STORAGE_MODE);
+    ssDel(STORAGE_MODE_AT);
     setMobileViewport();
     mountOverlay();
     overlay.hidden = false;
@@ -1424,20 +1528,35 @@
     const path = root.location.pathname || '';
     if (isLoginPath(path)) {
       stopPolls();
+      stopAutoOpen();
       if (overlay) overlay.hidden = true;
       if (pill) pill.hidden = true;
       return;
     }
     if (loggedOut) return;
-    if (shouldStayHidden(path, ssGet(STORAGE_MODE))) {
+    const modeAtRaw = ssGet(STORAGE_MODE_AT);
+    const modeAt = modeAtRaw != null && modeAtRaw !== '' ? Number(modeAtRaw) : NaN;
+    const ageMs = Number.isFinite(modeAt) ? Date.now() - modeAt : NaN;
+    if (shouldStayHidden(path, ssGet(STORAGE_MODE), ageMs)) {
       stopPolls();
       if (overlay) overlay.hidden = true;
       restoreViewport();
       ensurePill();
       pill.hidden = false;
+      if (path === '/' && !autoOpenAttempted) {
+        let saved = null;
+        try { saved = JSON.parse(ssGet(STORAGE_OPEN) || 'null'); } catch (_) {}
+        if (saved && saved.name) {
+          autoOpenAttempted = true;
+          autoOpenWhaleboxChat(saved.name);
+        }
+      }
       return;
     }
+    stopAutoOpen();
+    autoOpenAttempted = false;
     ssDel(STORAGE_MODE);
+    ssDel(STORAGE_MODE_AT);
     if (!isOverlayOpen()) showOverlay();
   }
 
