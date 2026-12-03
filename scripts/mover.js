@@ -3307,8 +3307,17 @@
   const check = () => { if (/^#bolso-health(-history)?$/.test(location.hash)) show(); };
   window.addEventListener('hashchange', check);
   if (window.__bolsoNativeEngine) window.BolsoNativeHealth = {
-    show, hide, sections: SECTIONS, info,
-    result: () => ({ total: state.total, result: state.r, error: state.error })
+    show, hide, sections: SECTIONS, info, fixOne,
+    status: (key, i) => state && state.status[key + i],
+    halted: () => state && state.halted,
+    fixLabel: (key, x) => {
+      if (!FIX[key]) return null;
+      const s = state;
+      if (!state) state = { shown: {}, status: {}, opened: {}, mult: 1.45, pct: 50, mode: 'sales', cover: 14 };
+      try { return { btn: FIX[key].btn(x), can: !!FIX[key].can(x) }; }
+      finally { state = s; }
+    },
+    result: () => state ? { total: state.total, result: state.r, error: state.error } : { total: 0, result: null, error: null }
   };
   check();
 })();
@@ -4424,7 +4433,7 @@
 
   const mobile = root.BolsoMobile;
   const health = root.BolsoNativeHealth;
-  let sample, key, healthRead, activeDialog, loginRedirects = 0;
+  let sample, key, healthRead, healthState, activeFix, activeDialog, loginRedirects = 0;
   root.BolsoNativeFetch = async function (url, ...args) {
     const response = await root.fetch(url, ...args);
     if ((url === '/get_csrf_token' || url === '/api/graphql') && response.redirected &&
@@ -4488,22 +4497,30 @@
     }
   }
 
+  function formatHealth(data) {
+    const row = document.createElement('div');
+    const sections = health.sections.map(({ key, icon, title, hint, open }) => {
+      const list = (data.result && data.result[key]) || [];
+      const rows = list.map((item, i) => {
+        row.innerHTML = health.info(key, item);
+        const text = [...row.childNodes].map(node => node.textContent.trim()).filter(Boolean).join(' · ');
+        const fix = health.fixLabel(key, item);
+        const move = key === 'bffOut' || key === 'lowCover' ? (item.product || item.blCode || null) : null;
+        return { i, text, fix, move };
+      });
+      return { key, icon, title, hint, open: !!open, count: rows.length, rows };
+    });
+    return { total: data.total, result: data.result, sections };
+  }
+
   async function readHealth() {
     const before = loginRedirects;
     try {
       if (!sample) await health.show(true);
       const data = sample ? sample.health : health.result();
       if (data.error) throw new Error(data.error);
-      const row = document.createElement('div');
-      const sections = health.sections.map(({ key, icon, title, hint, open }) => {
-        const list = data.result[key] || [];
-        const rows = list.map(item => {
-          row.innerHTML = health.info(key, item);
-          return [...row.childNodes].map(node => node.textContent.trim()).filter(Boolean).join(' · ');
-        });
-        return { key, icon, title, hint, open: !!open, count: rows.length, rows };
-      });
-      return { total: data.total, result: data.result, sections };
+      if (!sample) healthState = data.result;
+      return formatHealth(data);
     } catch (e) {
       return errorResult(e, before);
     } finally {
@@ -4512,8 +4529,60 @@
   }
 
   function loadHealth() {
-    if (!healthRead) healthRead = readHealth().finally(() => { healthRead = null; });
+    if (!healthRead) healthRead = (activeFix ? activeFix.then(readHealth) : readHealth()).finally(() => { healthRead = null; });
     return healthRead;
+  }
+
+  async function fixRow(id, section, i) {
+    if (sample) { send(id, { ok: false, text: 'ตัวอย่าง', halted: null }); return; }
+    if (activeFix || activeDialog || healthRead) {
+      send(id, { ok: false, text: 'กำลังทำงานอื่นอยู่', halted: health.halted() || null });
+      return;
+    }
+    const current = health.result();
+    if (!healthState || !current.result || current.result !== healthState) {
+      if (current.result && !current.error) {
+        const refreshed = formatHealth(current);
+        healthState = current.result;
+        send(id, { ok: false, text: 'ข้อมูลถูกโหลดใหม่แล้ว กรุณากดอีกครั้ง', halted: health.halted() || null, total: refreshed.total, sections: refreshed.sections });
+      } else {
+        send(id, { ok: false, text: 'ยังไม่ได้โหลดข้อมูลล่าสุด กรุณากดโหลดใหม่', halted: health.halted() || null });
+      }
+      return;
+    }
+    if (health.halted()) {
+      send(id, { ok: false, text: health.halted(), halted: health.halted() });
+      return;
+    }
+    const list = current.result[section];
+    const item = list && list[i];
+    if (!item || !health.fixLabel(section, item)) {
+      send(id, { ok: false, text: 'ไม่พบรายการที่แก้ได้', halted: health.halted() || null });
+      return;
+    }
+    const before = loginRedirects;
+    let done;
+    activeFix = new Promise(resolve => { done = resolve; });
+    try {
+      await health.fixOne(section, i);
+      root.BolsoShim.flushAll();
+      const st = health.status(section, i) || {};
+      const halted = health.halted() || null;
+      if (!st.ok) {
+        const err = errorResult(st.text || 'แก้ไม่สำเร็จ', before);
+        if (err.loginNeeded) {
+          send(id, { ok: false, text: err.error, halted, loginNeeded: true, error: err.error });
+          return;
+        }
+      }
+      send(id, { ok: !!st.ok, text: st.text || halted || 'แก้ไม่สำเร็จ', halted });
+    } catch (e) {
+      const err = errorResult(e, before);
+      send(id, { ok: false, text: err.error, halted: health.halted() || null, loginNeeded: err.loginNeeded, error: err.error });
+    } finally {
+      activeFix = null;
+      done();
+    }
   }
 
   function send(id, data) {
@@ -4521,7 +4590,7 @@
   }
 
   async function openAction(id, action, code) {
-    if (activeDialog || sample) { send(id, { closed: true }); return; }
+    if (activeDialog || activeFix || sample) { send(id, { closed: true }); return; }
     const isHealth = action === 'health';
     const ui = root.BolsoMoverUI;
     if (!isHealth && (!code || !['open', 'openFill', 'openCreate', 'openReduce'].includes(action) || !ui || !ui[action])) {
@@ -4575,6 +4644,7 @@
       send(id, screen === 'products' ? await loadProducts(options) : await loadHealth());
     },
     openAction,
+    fixRow,
     closeAction() { if (activeDialog) activeDialog.close(); },
   };
 })(window);
