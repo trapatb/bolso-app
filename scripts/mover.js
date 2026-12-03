@@ -1,9 +1,9 @@
 (function () {
   if (window.__bolsoApp_mover) return;
   window.__bolsoApp_mover = true;
-  var chrome = window.BolsoShim.make("mover", "1.17.1");
+  var chrome = window.BolsoShim.make("mover", "1.18.0");
   var style = document.createElement("style");
-  style.textContent = "/* \"⇄ ย้าย\" button on product list rows + its quantity box */\n.bm-rowbtn { position: absolute; top: calc(100% + 6px); box-sizing: border-box; height: 28px; padding: 0 8px; border: 1px solid #2563eb; border-radius: 4px; background: #fff; color: #2563eb; font: 600 12px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n.bm-rowbtn:hover { background: #eff6ff; }\n#bolso-mover-pop { position: fixed; z-index: 2147483001; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; max-height: 70vh; display: flex; flex-direction: column; }\n#bolso-mover-pop button { font: inherit; cursor: pointer; }\n#bolso-mover-pop button:disabled { cursor: default; opacity: 0.4; }\n#bolso-mover-pop .bp-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 12px; font-size: 13px; }\n#bolso-mover-pop .bp-head b { flex: 1; }\n#bolso-mover-pop .bp-x { border: none; background: #f3f4f6; border-radius: 6px; width: 26px; height: 26px; }\n#bolso-mover-pop .bp-pad { padding: 8px 12px; }\n#bolso-mover-pop .bp-list { overflow-y: auto; padding: 0 10px; }\n#bolso-mover-pop .bp-var { padding: 8px; margin-bottom: 6px; border: 1px solid #e5e7eb; border-left: 4px solid #2563eb; border-radius: 8px; }\n#bolso-mover-pop .bp-bad { border-left-color: #9ca3af; background: #f9fafb; }\n#bolso-mover-pop .bp-done { border-left-color: #16a34a; background: #f0fdf4; }\n#bolso-mover-pop .bp-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }\n#bolso-mover-pop .bp-step { display: flex; align-items: center; gap: 8px; }\n#bolso-mover-pop .bp-step b { min-width: 22px; text-align: center; font-size: 16px; }\n#bolso-mover-pop .bp-step button { width: 30px; height: 30px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 18px; line-height: 1; }\n#bolso-mover-pop .bp-muted { color: #6b7280; font-weight: 400; font-size: 12px; }\n#bolso-mover-pop .bp-err { color: #b91c1c; font-size: 12px; }\n#bolso-mover-pop .bp-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-mover-pop .bp-foot { padding: 6px 10px 10px; }\n#bolso-mover-pop .bp-go { width: 100%; border: none; border-radius: 8px; padding: 9px; background: #16a34a; color: #fff; font-weight: 700; }\n#bolso-mover-pop .bp-form { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 8px; font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-form label { display: flex; flex-direction: column; gap: 3px; }\n#bolso-mover-pop .bp-in { font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; }\n#bolso-mover-pop .bp-preview { padding: 6px 12px; border-top: 1px solid #f3f4f6; }\n#bolso-mover-pop .bp-prow { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 13px; }\n#bolso-mover-pop .bp-hint { padding-top: 4px; }\n#bolso-mover-pop .bp-link { display: block; width: 100%; margin-top: 6px; border: none; background: none; color: #2563eb; font-size: 12px; }\n.bm-rowbtn.bm-create { border-color: #16a34a; color: #16a34a; }\n.bm-rowbtn.bm-create:hover { background: #f0fdf4; }\n#bolso-mover-pop .bp-prow { align-items: center; }\n#bolso-mover-pop .bp-pin { width: 80px; padding: 3px 6px; text-align: right; font-weight: 700; color: #15803d; }\n#bolso-mover-pop .bp-pin.bp-manual { border-color: #d97706; color: #b45309; background: #fffbeb; }\n#bolso-mover-pop .bp-check { flex-direction: row !important; align-items: center; gap: 6px !important; font-size: 13px; color: #1f2937; cursor: pointer; }\n/* \"＋ เติมทั้งคู่\" (restock BL + BFF split by %) */\n.bm-rowbtn.bm-fill2 { border-color: #7c3aed; color: #7c3aed; }\n.bm-rowbtn.bm-fill2:hover { background: #f5f3ff; }\n.bm-rowbtn.bm-reduce { border-color: #dc2626; color: #dc2626; }\n.bm-rowbtn.bm-reduce:hover { background: #fef2f2; }\n#bolso-mover-pop .bp-share { display: flex; justify-content: space-between; font-size: 13px; color: #1f2937; }\n#bolso-mover-pop .bp-range { width: 100%; accent-color: #7c3aed; }\n#bolso-mover-pop .bp-presets { display: flex; gap: 4px; flex-wrap: wrap; }\n#bolso-mover-pop .bp-presets button { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 2px 8px; font-size: 12px; }\n#bolso-mover-pop .bp-split { font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-split b { color: #7c3aed; }\n/* note inside Shipnity's own \"เพิ่มสต็อก\" dialog for BFF products */\n.bm-stocknote { margin: 0 16px 8px; padding: 6px 10px; border-radius: 6px; background: #f0fdf4; color: #15803d; font: 13px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-stocknote-go { margin-left: 6px; padding: 2px 8px; border: 1px solid #7c3aed; border-radius: 4px; background: #fff; color: #7c3aed; font: 600 12px inherit; cursor: pointer; }\n/* move box: \"ทั้งหมด\" per variant, move qty in the create box */\n#bolso-mover-pop .bp-max { width: auto !important; padding: 0 8px; font-size: 12px !important; }\n#bolso-mover-pop .bp-movein { padding-top: 0; }\n#bolso-mover-pop .bp-mq { color: #2563eb; }\n/* bar while several rows are ticked */\n#bolso-mover-bar { position: fixed; right: 24px; bottom: 24px; z-index: 2147482000; padding: 10px 16px; border: none; border-radius: 999px; background: #2563eb; color: #fff; font: 700 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35); cursor: pointer; }\n/* \"🩺 เช็กข้อมูล\" next to Shipnity's Excel button on the product list */\n#bm-healthbtn { height: 36px; margin-right: 12px; padding: 0 14px; border: 1px solid #d97706; border-radius: 6px; background: #fff; color: #b45309; font: 600 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n#bm-healthbtn:hover { background: #fffbeb; }\n/* 🩺 data check (#bolso-health) */\n#bolso-health { position: fixed; inset: 0; z-index: 2147483000; background: rgba(17, 24, 39, 0.45); display: flex; justify-content: center; padding: 24px 16px; font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; }\n#bolso-health .bh-box { width: 100%; max-width: 900px; background: #fff; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }\n#bolso-health .bh-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 16px; }\n#bolso-health .bh-body { overflow-y: auto; padding: 8px 16px 16px; }\n#bolso-health .bh-pad { padding: 16px 0; }\n#bolso-health .bh-grow { flex: 1; }\n#bolso-health .bh-muted { color: #6b7280; font-size: 12px; }\n#bolso-health .bh-err { color: #b91c1c; font-size: 12px; }\n#bolso-health .bh-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-health .bh-x { border: none; background: #f3f4f6; border-radius: 6px; width: 30px; height: 30px; font-size: 18px; cursor: pointer; }\n#bolso-health .bh-btn { border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; padding: 4px 10px; font: 600 12px inherit; cursor: pointer; white-space: nowrap; }\n#bolso-health .bh-btn:disabled { opacity: 0.4; cursor: default; }\n#bolso-health .bh-all { margin-left: 8px; background: #2563eb; color: #fff; }\n#bolso-health .bh-sec { border: 1px solid #e5e7eb; border-radius: 8px; margin-top: 8px; }\n#bolso-health .bh-sec summary { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; cursor: pointer; font-weight: 600; }\n#bolso-health .bh-count { background: #fee2e2; color: #b91c1c; border-radius: 999px; padding: 1px 10px; font-size: 13px; }\n#bolso-health .bh-zero { color: #15803d; }\n#bolso-health .bh-hint { padding: 0 12px 6px; color: #6b7280; font-size: 12px; }\n#bolso-health .bh-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid #f3f4f6; font-size: 13px; flex-wrap: wrap; }\n#bolso-health .bh-row a { color: #2563eb; text-decoration: none; }\n#bolso-health .bh-quick { margin-right: 8px; border-color: #d97706; background: #f59e0b; color: #fff; }\n#bolso-health .bh-quick:disabled { background: #fff; color: #9ca3af; border-color: #d1d5db; opacity: 1; }\n#bolso-health .bh-ghost { border-color: #d1d5db; color: #374151; }\n#bolso-health .bh-pct { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: #1f2937; }\n#bolso-health .bh-pct input { width: 56px; padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bolso-health .bh-halt { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-weight: 700; }\n#bolso-health .bh-more { display: block; width: 100%; border: none; background: #f9fafb; color: #2563eb; padding: 8px; cursor: pointer; font: 12px inherit; }\n/* 📜 history + sales (1.10) */\n#bolso-health .bh-warn { color: #b45309; font-weight: 600; font-size: 12px; }\n#bolso-health .bh-op { border-top: 1px solid #f3f4f6; }\n#bolso-health .bh-op .bh-row { border-top: none; }\n#bolso-health .bh-opmore { padding: 0 12px 8px 34px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }\n#bolso-health .bh-msg { word-break: break-word; }\n#bolso-health .bh-pct select { padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bm-healthbtn.bm-warn { border-color: #b45309; background: #fffbeb; }\n\n/* Chrome product detail advice */\n.bm-adv { box-sizing: border-box; background: #fff; border-radius: 4px; padding: 24px clamp(16px, 5vw, 40px); margin-top: 12px; color: #1f2937; font: 13px/1.5 -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-adv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #1fa3dc; font-size: 18px; }\n.bm-adv-close { flex: none; width: 26px; height: 26px; border: 0; border-radius: 5px; background: #f3f4f6; color: #1f2937; font: inherit; font-size: 13px; cursor: pointer; }\n.bm-adv-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 24px; padding: 12px 0; }\n.bm-adv-row { overflow-wrap: anywhere; padding-top: 8px; border-top: 1px solid #e5e7eb; }\n.bm-adv-name { display: block; }\n.bm-adv-order, .bm-adv-error { color: #b91c1c; }\n.bm-adv-muted { color: #6b7280; }\n.bm-adv-hint { color: #166534; }\n.bm-adv-foot { display: block; padding-top: 8px; border-top: 1px solid #e5e7eb; }\n#bolso-mover-pop .bp-sales { margin-top: 2px; }\n\n/* ลดสต็อก box (\"－ ลดสต็อก\" row button + Android app's product screen) */\n#bolso-mover-pop .bp-rhead { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n#bolso-mover-pop .bp-rhead b { font-size: 16px; }\n#bolso-mover-pop .bp-rlabel { font-size: 13px; font-weight: 600; color: #374151; }\n#bolso-mover-pop .bp-seg { display: flex; gap: 4px; padding: 4px; background: #f3f4f6; border-radius: 12px; }\n#bolso-mover-pop .bp-segbtn { flex: 1; min-height: 40px; border: none; border-radius: 9px; background: transparent; color: #6b7280; font-size: 14px; }\n#bolso-mover-pop .bp-segbtn.is-on { background: #fff; color: #111827; font-weight: 600; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.1); }\n#bolso-mover-pop .bp-opts { display: flex; flex-direction: column; gap: 6px; }\n#bolso-mover-pop .bp-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; text-align: left; font-size: 14px; color: #111827; }\n#bolso-mover-pop .bp-opt.is-on { border: 1.5px solid #dc2626; background: #fef2f2; font-weight: 600; }\n#bolso-mover-pop .bp-optname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #d1d5db; flex-shrink: 0; box-sizing: border-box; }\n#bolso-mover-pop .bp-opt.is-on .bp-radio { border: 5px solid #dc2626; }\n#bolso-mover-pop .bp-rqty { margin-top: 2px; }\n#bolso-mover-pop .bp-rstep { background: #f3f4f6; border-radius: 12px; padding: 3px; gap: 0; }\n#bolso-mover-pop .bp-rstep button { width: 44px; height: 44px; border: none; border-radius: 9px; font-size: 20px; }\n#bolso-mover-pop .bp-rstep b { min-width: 44px; font-size: 20px; }\n#bolso-mover-pop .bp-go.bp-danger { background: #dc2626; min-height: 46px; font-size: 16px; border-radius: 12px; }\n\n/* Android app only (added to the Stock Mover bundle by bundle.js): on a phone, Shipnity's product table is\n   ~1100px wide, so price / stock / the \"เติมสต็อก\" + \"⇄ ย้าย\" buttons sit off screen. Each row becomes a card. */\n/* No 🩺 data check in the app (owner 2026-11-26): hide its button next to the Excel button. */\n#bm-healthbtn { display: none !important; }\n\n.bolso-native-engine #bolso-health[hidden] { display: none; }\n.bolso-native-engine #bolso-health .bh-head { flex-wrap: wrap; }\n.bolso-native-engine #bolso-mover-pop {\n  left: 50% !important;\n  top: 50% !important;\n  width: min(420px, calc(100% - 24px)) !important;\n  max-height: calc(100% - 24px);\n  transform: translate(-50%, -50%);\n  overflow-y: auto;\n}\n\n@media (max-width: 760px) {\n  /* Nothing may push the page wider than the phone: the header row (\"จัดการสินค้าด้วย Excel\" + 🩺 + search +\n     \"เพิ่มสินค้า\") doesn't wrap in Shipnity and was 632px wide on a 392px phone, so the whole page slid sideways. */\n  html, body { overflow-x: hidden !important; }\n  main .d-flex:has(> #bm-healthbtn) { flex-wrap: wrap !important; gap: 8px !important; }\n  main .d-flex.flex-wrap > * { max-width: 100%; min-width: 0; }\n  #bm-healthbtn { margin: 0 !important; }\n  .v-data-table--products colgroup { display: none !important; }\n  .v-data-table--products .v-data-table__wrapper { overflow-x: hidden !important; }\n  .v-data-table--products table { width: 100% !important; min-width: 0 !important; table-layout: auto !important; }\n  .v-data-table--products thead { display: none !important; }\n  .v-data-table--products tbody > tr {\n    display: grid !important;\n    grid-template-columns: 34px 64px minmax(0, 1fr);\n    grid-template-areas: \"chk img info\" \"act act act\";\n    align-items: start;\n    padding: 10px 6px 12px;\n    border-bottom: 1px solid #e5e7eb;\n    height: auto !important;\n  }\n  .v-data-table--products tbody > tr > td {\n    display: block !important;\n    width: auto !important;\n    min-width: 0 !important;\n    height: auto !important;\n    padding: 0 4px !important;\n    border: 0 !important;\n  }\n  .v-data-table--products tbody > tr > td:nth-child(1) { grid-area: chk; }\n  .v-data-table--products tbody > tr > td:nth-child(2) { grid-area: img; }\n  .v-data-table--products tbody > tr > td:nth-child(2) * { max-width: 60px !important; max-height: 60px !important; }\n  .v-data-table--products tbody > tr > td:nth-child(3) { grid-area: info; }\n  .v-data-table--products tbody > tr > td:nth-child(4) { grid-area: act; padding-top: 8px !important; }\n\n  /* code / name / price / stock / reserved / left: code and name on their own lines, then the numbers labelled */\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child { flex-wrap: wrap; gap: 2px 12px !important; margin-bottom: 4px !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(-n+2) { flex: 1 1 100%; width: auto !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(n+3) { width: auto !important; text-align: left !important; font-size: 13px; color: #4b5563; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(3)::before { content: \"ราคา \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(4)::before { content: \"สต็อก \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(5)::before { content: \"จอง \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(6)::before { content: \"เหลือ \"; }\n  .v-data-table--products td:nth-child(3) .pa-6 { padding: 4px !important; }\n\n  /* action row: Shipnity's buttons, then Stock Mover's in one wrapping line (not stacked under เติมสต็อก) */\n  .v-data-table--products td:nth-child(4) > div { justify-content: flex-start !important; padding: 0 !important; margin: 0 !important; height: auto !important; }\n  .v-data-table--products td:nth-child(4) > div > div { flex-wrap: wrap; gap: 6px !important; }\n  .v-data-table--products .bm-rowbtn { position: static !important; width: auto !important; height: 34px; padding: 0 12px; font-size: 13px; }\n\n  #bolso-mover-bar { right: 12px; bottom: 12px; }\n  #bolso-health { padding: 8px 4px; }\n}\n";
+  style.textContent = "/* \"⇄ ย้าย\" button on product list rows + its quantity box */\n.bm-rowbtn { position: absolute; top: calc(100% + 6px); box-sizing: border-box; height: 28px; padding: 0 8px; border: 1px solid #2563eb; border-radius: 4px; background: #fff; color: #2563eb; font: 600 12px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n.bm-rowbtn:hover { background: #eff6ff; }\n#bolso-mover-pop { position: fixed; z-index: 2147483001; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; max-height: 70vh; display: flex; flex-direction: column; }\n#bolso-mover-pop button { font: inherit; cursor: pointer; }\n#bolso-mover-pop button:disabled { cursor: default; opacity: 0.4; }\n#bolso-mover-pop .bp-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 12px; font-size: 13px; }\n#bolso-mover-pop .bp-head b { flex: 1; }\n#bolso-mover-pop .bp-x { border: none; background: #f3f4f6; border-radius: 6px; width: 26px; height: 26px; }\n#bolso-mover-pop .bp-pad { padding: 8px 12px; }\n#bolso-mover-pop .bp-list { overflow-y: auto; padding: 0 10px; }\n#bolso-mover-pop .bp-var { padding: 8px; margin-bottom: 6px; border: 1px solid #e5e7eb; border-left: 4px solid #2563eb; border-radius: 8px; }\n#bolso-mover-pop .bp-bad { border-left-color: #9ca3af; background: #f9fafb; }\n#bolso-mover-pop .bp-done { border-left-color: #16a34a; background: #f0fdf4; }\n#bolso-mover-pop .bp-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }\n#bolso-mover-pop .bp-step { display: flex; align-items: center; gap: 8px; }\n#bolso-mover-pop .bp-step b { min-width: 22px; text-align: center; font-size: 16px; }\n#bolso-mover-pop .bp-step button { width: 30px; height: 30px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 18px; line-height: 1; }\n#bolso-mover-pop .bp-muted { color: #6b7280; font-weight: 400; font-size: 12px; }\n#bolso-mover-pop .bp-err { color: #b91c1c; font-size: 12px; }\n#bolso-mover-pop .bp-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-mover-pop .bp-foot { padding: 6px 10px 10px; }\n#bolso-mover-pop .bp-go { width: 100%; border: none; border-radius: 8px; padding: 9px; background: #16a34a; color: #fff; font-weight: 700; }\n#bolso-mover-pop .bp-form { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 8px; font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-form label { display: flex; flex-direction: column; gap: 3px; }\n#bolso-mover-pop .bp-in { font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; }\n#bolso-mover-pop .bp-preview { padding: 6px 12px; border-top: 1px solid #f3f4f6; }\n#bolso-mover-pop .bp-prow { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 13px; }\n#bolso-mover-pop .bp-hint { padding-top: 4px; }\n#bolso-mover-pop .bp-link { display: block; width: 100%; margin-top: 6px; border: none; background: none; color: #2563eb; font-size: 12px; }\n.bm-rowbtn.bm-create { border-color: #16a34a; color: #16a34a; }\n.bm-rowbtn.bm-create:hover { background: #f0fdf4; }\n#bolso-mover-pop .bp-prow { align-items: center; }\n#bolso-mover-pop .bp-pin { width: 80px; padding: 3px 6px; text-align: right; font-weight: 700; color: #15803d; }\n#bolso-mover-pop .bp-pin.bp-manual { border-color: #d97706; color: #b45309; background: #fffbeb; }\n#bolso-mover-pop .bp-check { flex-direction: row !important; align-items: center; gap: 6px !important; font-size: 13px; color: #1f2937; cursor: pointer; }\n/* \"＋ เติมทั้งคู่\" (restock BL + BFF split by %) */\n.bm-rowbtn.bm-fill2 { border-color: #7c3aed; color: #7c3aed; }\n.bm-rowbtn.bm-fill2:hover { background: #f5f3ff; }\n.bm-rowbtn.bm-reduce { border-color: #dc2626; color: #dc2626; }\n.bm-rowbtn.bm-reduce:hover { background: #fef2f2; }\n#bolso-mover-pop .bp-share { display: flex; justify-content: space-between; font-size: 13px; color: #1f2937; }\n#bolso-mover-pop .bp-range { width: 100%; accent-color: #7c3aed; }\n#bolso-mover-pop .bp-presets { display: flex; gap: 4px; flex-wrap: wrap; }\n#bolso-mover-pop .bp-presets button { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 2px 8px; font-size: 12px; }\n#bolso-mover-pop .bp-split { font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-split b { color: #7c3aed; }\n/* note inside Shipnity's own \"เพิ่มสต็อก\" dialog for BFF products */\n.bm-stocknote { margin: 0 16px 8px; padding: 6px 10px; border-radius: 6px; background: #f0fdf4; color: #15803d; font: 13px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-stocknote-go { margin-left: 6px; padding: 2px 8px; border: 1px solid #7c3aed; border-radius: 4px; background: #fff; color: #7c3aed; font: 600 12px inherit; cursor: pointer; }\n/* move box: \"ทั้งหมด\" per variant, move qty in the create box */\n#bolso-mover-pop .bp-max { width: auto !important; padding: 0 8px; font-size: 12px !important; }\n#bolso-mover-pop .bp-movein { padding-top: 0; }\n#bolso-mover-pop .bp-mq { color: #2563eb; }\n/* bar while several rows are ticked */\n#bolso-mover-bar { position: fixed; right: 24px; bottom: 24px; z-index: 2147482000; padding: 10px 16px; border: none; border-radius: 999px; background: #2563eb; color: #fff; font: 700 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35); cursor: pointer; }\n/* \"🩺 เช็กข้อมูล\" next to Shipnity's Excel button on the product list */\n#bm-healthbtn { height: 36px; margin-right: 12px; padding: 0 14px; border: 1px solid #d97706; border-radius: 6px; background: #fff; color: #b45309; font: 600 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n#bm-healthbtn:hover { background: #fffbeb; }\n/* 🩺 data check (#bolso-health) */\n#bolso-health { position: fixed; inset: 0; z-index: 2147483000; background: rgba(17, 24, 39, 0.45); display: flex; justify-content: center; padding: 24px 16px; font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; }\n#bolso-health .bh-box { width: 100%; max-width: 900px; background: #fff; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }\n#bolso-health .bh-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 16px; }\n#bolso-health .bh-body { overflow-y: auto; padding: 8px 16px 16px; }\n#bolso-health .bh-pad { padding: 16px 0; }\n#bolso-health .bh-grow { flex: 1; }\n#bolso-health .bh-muted { color: #6b7280; font-size: 12px; }\n#bolso-health .bh-err { color: #b91c1c; font-size: 12px; }\n#bolso-health .bh-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-health .bh-x { border: none; background: #f3f4f6; border-radius: 6px; width: 30px; height: 30px; font-size: 18px; cursor: pointer; }\n#bolso-health .bh-btn { border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; padding: 4px 10px; font: 600 12px inherit; cursor: pointer; white-space: nowrap; }\n#bolso-health .bh-btn:disabled { opacity: 0.4; cursor: default; }\n#bolso-health .bh-all { margin-left: 8px; background: #2563eb; color: #fff; }\n#bolso-health .bh-sec { border: 1px solid #e5e7eb; border-radius: 8px; margin-top: 8px; }\n#bolso-health .bh-sec summary { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; cursor: pointer; font-weight: 600; }\n#bolso-health .bh-count { background: #fee2e2; color: #b91c1c; border-radius: 999px; padding: 1px 10px; font-size: 13px; }\n#bolso-health .bh-zero { color: #15803d; }\n#bolso-health .bh-hint { padding: 0 12px 6px; color: #6b7280; font-size: 12px; }\n#bolso-health .bh-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid #f3f4f6; font-size: 13px; flex-wrap: wrap; }\n#bolso-health .bh-row a { color: #2563eb; text-decoration: none; }\n#bolso-health .bh-quick { margin-right: 8px; border-color: #d97706; background: #f59e0b; color: #fff; }\n#bolso-health .bh-quick:disabled { background: #fff; color: #9ca3af; border-color: #d1d5db; opacity: 1; }\n#bolso-health .bh-ghost { border-color: #d1d5db; color: #374151; }\n#bolso-health .bh-pct { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: #1f2937; }\n#bolso-health .bh-pct input { width: 56px; padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bolso-health .bh-halt { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-weight: 700; }\n#bolso-health .bh-more { display: block; width: 100%; border: none; background: #f9fafb; color: #2563eb; padding: 8px; cursor: pointer; font: 12px inherit; }\n/* 📜 history + sales (1.10) */\n#bolso-health .bh-warn { color: #b45309; font-weight: 600; font-size: 12px; }\n#bolso-health .bh-op { border-top: 1px solid #f3f4f6; }\n#bolso-health .bh-op .bh-row { border-top: none; }\n#bolso-health .bh-opmore { padding: 0 12px 8px 34px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }\n#bolso-health .bh-msg { word-break: break-word; }\n#bolso-health .bh-pct select { padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bm-healthbtn.bm-warn { border-color: #b45309; background: #fffbeb; }\n\n/* Chrome product detail advice */\n.bm-adv { box-sizing: border-box; background: #fff; border-radius: 4px; padding: 24px clamp(16px, 5vw, 40px); margin-top: 12px; color: #1f2937; font: 13px/1.5 -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-adv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #1fa3dc; font-size: 18px; }\n.bm-adv-close { flex: none; width: 26px; height: 26px; border: 0; border-radius: 5px; background: #f3f4f6; color: #1f2937; font: inherit; font-size: 13px; cursor: pointer; }\n.bm-adv-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 24px; padding: 12px 0; }\n.bm-adv-row { overflow-wrap: anywhere; padding-top: 8px; border-top: 1px solid #e5e7eb; }\n.bm-adv-name { display: block; margin-bottom: 2px; }\n.bm-adv-group { margin-top: 4px; }\n.bm-adv-order, .bm-adv-error { color: #b91c1c; }\n.bm-adv-muted { color: #6b7280; }\n.bm-adv-hint { color: #166534; }\n.bm-adv-chips { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }\n.bm-adv-chip { padding: 3px 8px; border-radius: 6px; font-size: 12px; line-height: 1.4; border: 1px solid transparent; }\n.bm-adv-good { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }\n.bm-adv-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }\n.bm-adv-bad { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }\n.bm-adv-info { background: #f9fafb; border-color: #e5e7eb; color: #374151; }\n.bm-adv-link { color: inherit; font-weight: 600; text-decoration: underline; white-space: nowrap; }\n.bm-adv-foot { display: block; padding-top: 8px; border-top: 1px solid #e5e7eb; }\n#bolso-mover-pop .bp-sales { margin-top: 2px; }\n\n/* ลดสต็อก box (\"－ ลดสต็อก\" row button + Android app's product screen) */\n#bolso-mover-pop .bp-rhead { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n#bolso-mover-pop .bp-rhead b { font-size: 16px; }\n#bolso-mover-pop .bp-rlabel { font-size: 13px; font-weight: 600; color: #374151; }\n#bolso-mover-pop .bp-seg { display: flex; gap: 4px; padding: 4px; background: #f3f4f6; border-radius: 12px; }\n#bolso-mover-pop .bp-segbtn { flex: 1; min-height: 40px; border: none; border-radius: 9px; background: transparent; color: #6b7280; font-size: 14px; }\n#bolso-mover-pop .bp-segbtn.is-on { background: #fff; color: #111827; font-weight: 600; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.1); }\n#bolso-mover-pop .bp-opts { display: flex; flex-direction: column; gap: 6px; }\n#bolso-mover-pop .bp-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; text-align: left; font-size: 14px; color: #111827; }\n#bolso-mover-pop .bp-opt.is-on { border: 1.5px solid #dc2626; background: #fef2f2; font-weight: 600; }\n#bolso-mover-pop .bp-optname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #d1d5db; flex-shrink: 0; box-sizing: border-box; }\n#bolso-mover-pop .bp-opt.is-on .bp-radio { border: 5px solid #dc2626; }\n#bolso-mover-pop .bp-rqty { margin-top: 2px; }\n#bolso-mover-pop .bp-rstep { background: #f3f4f6; border-radius: 12px; padding: 3px; gap: 0; }\n#bolso-mover-pop .bp-rstep button { width: 44px; height: 44px; border: none; border-radius: 9px; font-size: 20px; }\n#bolso-mover-pop .bp-rstep b { min-width: 44px; font-size: 20px; }\n#bolso-mover-pop .bp-go.bp-danger { background: #dc2626; min-height: 46px; font-size: 16px; border-radius: 12px; }\n\n/* Android app only (added to the Stock Mover bundle by bundle.js): on a phone, Shipnity's product table is\n   ~1100px wide, so price / stock / the \"เติมสต็อก\" + \"⇄ ย้าย\" buttons sit off screen. Each row becomes a card. */\n/* No 🩺 data check in the app (owner 2026-11-26): hide its button next to the Excel button. */\n#bm-healthbtn { display: none !important; }\n\n.bolso-native-engine #bolso-health[hidden] { display: none; }\n.bolso-native-engine #bolso-health .bh-head { flex-wrap: wrap; }\n.bolso-native-engine #bolso-mover-pop {\n  left: 50% !important;\n  top: 50% !important;\n  width: min(420px, calc(100% - 24px)) !important;\n  max-height: calc(100% - 24px);\n  transform: translate(-50%, -50%);\n  overflow-y: auto;\n}\n\n@media (max-width: 760px) {\n  /* Nothing may push the page wider than the phone: the header row (\"จัดการสินค้าด้วย Excel\" + 🩺 + search +\n     \"เพิ่มสินค้า\") doesn't wrap in Shipnity and was 632px wide on a 392px phone, so the whole page slid sideways. */\n  html, body { overflow-x: hidden !important; }\n  main .d-flex:has(> #bm-healthbtn) { flex-wrap: wrap !important; gap: 8px !important; }\n  main .d-flex.flex-wrap > * { max-width: 100%; min-width: 0; }\n  #bm-healthbtn { margin: 0 !important; }\n  .v-data-table--products colgroup { display: none !important; }\n  .v-data-table--products .v-data-table__wrapper { overflow-x: hidden !important; }\n  .v-data-table--products table { width: 100% !important; min-width: 0 !important; table-layout: auto !important; }\n  .v-data-table--products thead { display: none !important; }\n  .v-data-table--products tbody > tr {\n    display: grid !important;\n    grid-template-columns: 34px 64px minmax(0, 1fr);\n    grid-template-areas: \"chk img info\" \"act act act\";\n    align-items: start;\n    padding: 10px 6px 12px;\n    border-bottom: 1px solid #e5e7eb;\n    height: auto !important;\n  }\n  .v-data-table--products tbody > tr > td {\n    display: block !important;\n    width: auto !important;\n    min-width: 0 !important;\n    height: auto !important;\n    padding: 0 4px !important;\n    border: 0 !important;\n  }\n  .v-data-table--products tbody > tr > td:nth-child(1) { grid-area: chk; }\n  .v-data-table--products tbody > tr > td:nth-child(2) { grid-area: img; }\n  .v-data-table--products tbody > tr > td:nth-child(2) * { max-width: 60px !important; max-height: 60px !important; }\n  .v-data-table--products tbody > tr > td:nth-child(3) { grid-area: info; }\n  .v-data-table--products tbody > tr > td:nth-child(4) { grid-area: act; padding-top: 8px !important; }\n\n  /* code / name / price / stock / reserved / left: code and name on their own lines, then the numbers labelled */\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child { flex-wrap: wrap; gap: 2px 12px !important; margin-bottom: 4px !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(-n+2) { flex: 1 1 100%; width: auto !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(n+3) { width: auto !important; text-align: left !important; font-size: 13px; color: #4b5563; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(3)::before { content: \"ราคา \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(4)::before { content: \"สต็อก \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(5)::before { content: \"จอง \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(6)::before { content: \"เหลือ \"; }\n  .v-data-table--products td:nth-child(3) .pa-6 { padding: 4px !important; }\n\n  /* action row: Shipnity's buttons, then Stock Mover's in one wrapping line (not stacked under เติมสต็อก) */\n  .v-data-table--products td:nth-child(4) > div { justify-content: flex-start !important; padding: 0 !important; margin: 0 !important; height: auto !important; }\n  .v-data-table--products td:nth-child(4) > div > div { flex-wrap: wrap; gap: 6px !important; }\n  .v-data-table--products .bm-rowbtn { position: static !important; width: auto !important; height: 34px; padding: 0 12px; font-size: 13px; }\n\n  #bolso-mover-bar { right: 12px; bottom: 12px; }\n  #bolso-health { padding: 8px 4px; }\n}\n";
   (document.head || document.documentElement).appendChild(style);
 // ---- mover.js
 // Pure logic for moving stock between the paired Shipnity products:
@@ -3316,6 +3316,24 @@
 ;
 // ---- advice.js
 (function (root) {
+  const M = typeof module !== 'undefined' && module.exports ? require('./mover.js') : root.Mover;
+  const DAY = 86400e3;
+
+  function toMs(value) {
+    if (value == null) return NaN;
+    if (value instanceof Date) return value.getTime();
+    return typeof value === 'number' ? value : Date.parse(value);
+  }
+
+  function fmtNum(n) {
+    const rounded = Math.round((Number(n) || 0) * 100) / 100;
+    return rounded.toLocaleString('en-US');
+  }
+
+  function fmtBaht(n) {
+    return n < 0 ? '-฿' + fmtNum(-n) : '฿' + fmtNum(n);
+  }
+
   function advise({ sold30, sold7, available, leadDays = 10, coverDays = 30 }) {
     const perDay = sold30 / 30;
     const daysLeft = sold30 > 0 ? Math.floor(available * 30 / sold30) : Infinity;
@@ -3330,7 +3348,195 @@
     return { perDay, daysLeft, orderQty, trend };
   }
 
-  const api = { advise };
+  function tally(orders, keys, now = Date.now()) {
+    const keySet = keys instanceof Set ? keys : new Set((keys || []).filter(Boolean));
+    const nowMs = toMs(now);
+    const cut7 = nowMs - 7 * DAY;
+    const cut30 = nowMs - 30 * DAY;
+    const cut60 = nowMs - 60 * DAY;
+    const seen = new Set();
+    const channels = {};
+    let sold7 = 0;
+    let sold30 = 0;
+    let sold60 = 0;
+    let lastSold = null;
+    let lastMs = -Infinity;
+
+    if (!keySet.size) return { sold7, sold30, sold60, lastSold, channels };
+
+    for (const order of orders || []) {
+      if (!order || order.cancelled) continue;
+      if (order.id != null) {
+        const oid = String(order.id);
+        if (seen.has(oid)) continue;
+        seen.add(oid);
+      }
+      const t = toMs(order.createdAt);
+      if (!Number.isFinite(t) || t < cut60) continue;
+      const channel = String(order.contactMethod || '').trim() || 'ไม่ระบุ';
+      let matched = false;
+      for (const purchase of order.purchases || []) {
+        if (!purchase || purchase.cancelled || !purchase.subproduct) continue;
+        const qty = Number(purchase.quantity) || 0;
+        if (qty <= 0) continue;
+        const k = M.salesKey(purchase.subproduct.code);
+        if (!k || !keySet.has(k)) continue;
+        matched = true;
+        sold60 += qty;
+        if (t >= cut30) sold30 += qty;
+        if (t >= cut7) sold7 += qty;
+        channels[channel] = (channels[channel] || 0) + qty;
+      }
+      if (matched && t > lastMs) {
+        lastMs = t;
+        lastSold = typeof order.createdAt === 'string' ? order.createdAt : new Date(t).toISOString();
+      }
+    }
+    return { sold7, sold30, sold60, lastSold, channels };
+  }
+
+  function deadStock({ sold60, available, daysLeft, cost }) {
+    const avail = Number(available) || 0;
+    if (avail <= 0) return null;
+    const tiedUp = Math.round(avail * (Number(cost) || 0));
+    if ((Number(sold60) || 0) === 0) {
+      return {
+        kind: 'dead',
+        tiedUp,
+        level: 'red',
+        text: `🧊 ไม่มีขาย 60 วัน · เงินจม ฿${fmtNum(tiedUp)} · ลองลดราคา/จัดโปร`,
+      };
+    }
+    if (Number.isFinite(daysLeft) && daysLeft > 120) {
+      return {
+        kind: 'overstock',
+        tiedUp,
+        daysLeft,
+        level: 'amber',
+        text: `🧊 ของพอขาย ~${daysLeft} วัน (เยอะไป) · เงินจม ฿${fmtNum(tiedUp)}`,
+      };
+    }
+    return null;
+  }
+
+  function topChannels(channels, limit = 3) {
+    const merged = new Map();
+    for (const [rawName, rawQty] of Object.entries(channels || {})) {
+      const qty = Number(rawQty) || 0;
+      if (qty <= 0) continue;
+      const name = String(rawName || '').trim() || 'ไม่ระบุ';
+      merged.set(name, (merged.get(name) || 0) + qty);
+    }
+    const items = [...merged.entries()]
+      .map(([name, qty]) => ({ name, qty }))
+      .sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name))
+      .slice(0, limit);
+    return {
+      items,
+      text: items.length ? 'ขายดีที่: ' + items.map((c) => `${c.name} ${c.qty}`).join(' · ') : '',
+    };
+  }
+
+  function sideMargin(price, cost) {
+    if (price == null || !(Number(price) > 0) || !(cost > 0)) return null;
+    const p = Number(price);
+    const profit = p - cost;
+    const pct = Math.round((profit / p) * 100);
+    return { price: p, cost, profit, pct };
+  }
+
+  function marginAdvice({ blPrice, bffPrice, price, cost, blCost, bffCost, mult = 1.45 }) {
+    const cBl = (Number(blCost) > 0 ? Number(blCost) : Number(cost)) || 0;
+    const cBff = (Number(bffCost) > 0 ? Number(bffCost) : Number(cost)) || 0;
+    const effectiveCost = Number(cost) > 0 ? Number(cost) : (cBl || cBff);
+    const bl = sideMargin(blPrice, cBl);
+    const bff = sideMargin(bffPrice, cBff);
+    const generic = blPrice == null && bffPrice == null ? sideMargin(price, effectiveCost) : null;
+
+    const parts = [];
+    if (bl) parts.push(`BL ${fmtBaht(bl.profit)} (${bl.pct}%)`);
+    if (bff) parts.push(`BFF ${fmtBaht(bff.profit)} (${bff.pct}%)`);
+    if (!parts.length && generic) parts.push(`${fmtBaht(generic.profit)} (${generic.pct}%)`);
+    const text = parts.length ? 'กำไร/ชิ้น ' + parts.join(' · ') : '';
+
+    const warnings = [];
+    if (!(effectiveCost > 0)) {
+      warnings.push({ kind: 'zeroCost', level: 'red', text: '⚠ ต้นทุนเป็น 0' });
+    }
+    let expectedBff = null;
+    if (Number(blPrice) > 0 && Number(bffPrice) > 0) {
+      expectedBff = M.bffPrice(Number(blPrice), mult);
+      if (Number(bffPrice) < expectedBff) {
+        warnings.push({
+          kind: 'lowBffPrice',
+          level: 'amber',
+          text: `⚠ ราคา BFF ต่ำกว่า BL×${mult} (ควร ฿${fmtNum(expectedBff)})`,
+        });
+      }
+    }
+    if (effectiveCost > 0) {
+      const hasLoss = (blPrice != null && cBl > 0 && Number(blPrice) <= cBl)
+        || (bffPrice != null && cBff > 0 && Number(bffPrice) <= cBff)
+        || (blPrice == null && bffPrice == null && price != null && Number(price) <= effectiveCost);
+      if (hasLoss) {
+        warnings.push({ kind: 'loss', level: 'red', text: '⚠ ขายขาดทุน' });
+      }
+    }
+    return { bl, bff, text, warnings, expectedBff };
+  }
+
+  function rankVariants(rows) {
+    const list = rows || [];
+    if (list.length < 2) {
+      return list.map(() => ({ best: false, worst: false, share: null, badge: '', shareText: '', level: null }));
+    }
+    const total30 = list.reduce((sum, r) => sum + (Number(r.sold30) || 0), 0);
+    const max30 = Math.max(...list.map((r) => Number(r.sold30) || 0));
+    const hasSiblingSold3 = list.some((r) => Math.max(Number(r.sold60) || 0, Number(r.sold30) || 0) >= 3);
+    return list.map((r) => {
+      const s30 = Number(r.sold30) || 0;
+      const s60 = Number(r.sold60) || 0;
+      const best = max30 > 0 && s30 === max30;
+      const worst = !best && s60 === 0 && hasSiblingSold3;
+      const share = total30 > 0 ? Math.round((s30 * 100) / total30) : null;
+      const shareText = share != null ? `(${share}% ของยอดตัวนี้)` : '';
+      const badge = best ? '🏆 ขายดีสุดในตัวนี้' : worst ? '⬇ ขายน้อยสุด พิจารณาเลิกสั่ง' : '';
+      const level = best ? 'green' : worst ? 'amber' : null;
+      return { best, worst, share, badge, shareText, level };
+    });
+  }
+
+  function lastSale(lastSold, now = Date.now()) {
+    const t = toMs(lastSold);
+    if (!lastSold || !Number.isFinite(t)) {
+      return { daysAgo: null, text: 'ขายล่าสุด: เกิน 60 วัน' };
+    }
+    const nowMs = toMs(now);
+    const daysAgo = Math.max(0, Math.floor((nowMs - t) / DAY));
+    const d = new Date(t);
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const when = daysAgo === 0 ? 'วันนี้' : `${daysAgo} วันก่อน`;
+    return { daysAgo, text: `ขายล่าสุด ${when} (${dd}/${mm})` };
+  }
+
+  function dataIssues({ side, barcode, hasTwin, available, bl, bff, stocks, cost }) {
+    const issues = [];
+    if (side === 'BL' && !String(barcode || '').trim()) issues.push('📇 BL ไม่มีบาร์โค้ด');
+    if (side && !hasTwin) issues.push('🔗 ไม่มีคู่ BL/BFF');
+    if (
+      (Number(available) || 0) < 0
+      || (Number(bl) || 0) < 0
+      || (Number(bff) || 0) < 0
+      || (stocks || []).some((s) => Number(s.available) < 0)
+    ) {
+      issues.push('➖ สต็อกติดลบ');
+    }
+    if (!(Number(cost) > 0)) issues.push('💰 ต้นทุนเป็น 0');
+    return issues;
+  }
+
+  const api = { advise, tally, deadStock, topChannels, marginAdvice, rankVariants, lastSale, dataIssues };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BolsoAdvice = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -3342,10 +3548,12 @@
 
   const M = window.Mover;
   const api = window.ShipnityApi;
-  const { advise } = window.BolsoAdvice;
+  const { advise, tally, deadStock, topChannels, marginAdvice, rankVariants, lastSale, dataIssues } = window.BolsoAdvice;
   const productId = () => location.pathname.match(/^\/product\/p\/(?!(?:create|new)\/?$)([^/]+)\/?$/)?.[1];
   const availableOf = (stocks = []) => stocks.reduce((total, stock) => total + (Number(stock.available) || 0), 0);
   const arrows = { up: '↗', flat: '→', down: '↘' };
+  const levelClass = { green: 'bm-adv-good', amber: 'bm-adv-warn', red: 'bm-adv-bad', info: 'bm-adv-info' };
+  const ORDERS_60_QUERY = 'query($s:Time,$p:Int){orderList(startDate:$s,cancelled:false,page:$p,perPage:100){pagesCount nodes{id createdAt contactMethod purchases{quantity cancelled subproduct{code}}}}}';
   let currentId;
   let card;
 
@@ -3357,6 +3565,35 @@
     return el;
   }
 
+  async function fetchOrders60(now) {
+    const start = new Date(now - 60 * 86400e3).toISOString();
+    const first = await api.gql(ORDERS_60_QUERY, { s: start, p: 1 });
+    const nodes = (first.orderList.nodes || []).slice();
+    const pages = first.orderList.pagesCount || 1;
+    for (let p = 2; p <= pages; p += 4) {
+      const batch = [p, p + 1, p + 2, p + 3].filter((x) => x <= pages);
+      (await Promise.all(batch.map((pp) => api.gql(ORDERS_60_QUERY, { s: start, p: pp }))))
+        .forEach((d) => nodes.push(...(d.orderList.nodes || [])));
+    }
+    const seen = new Set();
+    return nodes.filter((o) => {
+      if (o.id == null) return true;
+      const oid = String(o.id);
+      if (seen.has(oid)) return false;
+      seen.add(oid);
+      return true;
+    });
+  }
+
+  async function getBffMult() {
+    try {
+      const got = await chrome.storage.local.get('bffMult');
+      return Number(got && got.bffMult) || 1.45;
+    } catch (e) {
+      return 1.45;
+    }
+  }
+
   async function stockFor(product, variants) {
     if (variants.every((variant) => Array.isArray(variant.productStocks))) return variants;
     // productById currently supplies batches. Use the stock totals from getProduct.
@@ -3365,7 +3602,21 @@
     return stocked.subproducts;
   }
 
-  async function variantAdvice(variant, product, stockedVariants, sales30, sales7) {
+  async function twinPriceOf(twin, twinKey, twinProducts) {
+    if (!twin) return null;
+    if (twin.price != null) return Number(twin.price);
+    if (!twin.productCode || typeof api.getProduct !== 'function') return null;
+    if (!twinProducts.has(twin.productCode)) {
+      twinProducts.set(twin.productCode, Promise.resolve(api.getProduct(twin.productCode)).catch(() => null));
+    }
+    const twinProduct = await twinProducts.get(twin.productCode);
+    if (!twinProduct) return null;
+    const sub = (twinProduct.subproducts || []).find((s) => s.code === twin.code || (twinKey && M.salesKey(s.code) === twinKey));
+    if (sub && sub.price != null) return Number(sub.price);
+    return twinProduct.price != null ? Number(twinProduct.price) : null;
+  }
+
+  async function variantAdvice(variant, product, stockedVariants, orders, mult, now, twinProducts) {
     const { code, name } = variant;
     const key = M.salesKey(code);
     const side = M.sameSide('BL', product.code) ? 'BL' : M.sameSide('BFF', product.code) ? 'BFF' : key?.split(':')[0];
@@ -3374,34 +3625,106 @@
     // The stock-bearing lookup handles padded codes and variants under aliased parent products.
     const twin = base ? await api.findSub(other, base, false, true) : null;
     const twinKey = base && M.salesKey(M.pairCode(other, base));
-    const ownStocks = variant.productStocks ?? stockedVariants.find((sub) => sub.code === code)?.productStocks;
+    const matchedTwin = twin && !twin.variants && M.salesKey(twin.code) === twinKey ? twin : null;
+    const stockedSub = stockedVariants.find((sub) => sub.code === code);
+    const ownStocks = variant.productStocks ?? stockedSub?.productStocks;
     if (!Array.isArray(ownStocks)) throw new Error('ไม่พบสต็อกตัวเลือก ' + code);
     const own = availableOf(ownStocks);
-    const paired = twin && M.salesKey(twin.code) === twinKey ? availableOf(twin.stocks) : 0;
+    const paired = matchedTwin ? availableOf(matchedTwin.stocks) : 0;
     const bl = side === 'BL' ? own : paired;
     const bff = side === 'BFF' ? own : paired;
     const ownKey = base && M.salesKey(M.pairCode(side, base));
-    const sold30 = (sales30[ownKey] || 0) + (sales30[twinKey] || 0);
-    const sold7 = (sales7[ownKey] || 0) + (sales7[twinKey] || 0);
     const available = own + paired;
-    return { code, name: name === 'main' || !name ? product.name : name, side, bl, bff, sold30, sold7, available,
-      ...advise({ sold30, sold7, available }) };
+
+    const stats = tally(orders, [ownKey, twinKey].filter(Boolean), now);
+    const core = advise({ sold30: stats.sold30, sold7: stats.sold7, available });
+
+    const ownBatches = Array.isArray(variant.batches) ? variant.batches : (variant.batches && variant.batches.nodes) || [];
+    const ownCost = M.latestCost(ownBatches) || Number(variant.currentCost) || 0;
+    const twinCost = matchedTwin ? (M.latestCost(matchedTwin.batches) || Number(matchedTwin.cost || matchedTwin.currentCost) || 0) : 0;
+    const cost = ownCost || twinCost;
+
+    const ownPrice = variant.price != null ? Number(variant.price)
+      : stockedSub && stockedSub.price != null ? Number(stockedSub.price)
+      : product.price != null ? Number(product.price) : null;
+    const twinPrice = await twinPriceOf(matchedTwin, twinKey, twinProducts);
+    const blPrice = side === 'BL' ? ownPrice : side === 'BFF' ? twinPrice : null;
+    const bffPrice = side === 'BFF' ? ownPrice : side === 'BL' ? twinPrice : null;
+    const blCost = side === 'BL' ? ownCost : side === 'BFF' ? twinCost : 0;
+    const bffCost = side === 'BFF' ? ownCost : side === 'BL' ? twinCost : 0;
+
+    return {
+      code,
+      name: name === 'main' || !name ? product.name : name,
+      side,
+      bl,
+      bff,
+      available,
+      sold7: stats.sold7,
+      sold30: stats.sold30,
+      sold60: stats.sold60,
+      ...core,
+      dead: deadStock({ sold60: stats.sold60, available, daysLeft: core.daysLeft, cost }),
+      channels: topChannels(stats.channels),
+      margin: marginAdvice({ blPrice, bffPrice, price: side ? null : ownPrice, cost, blCost, bffCost, mult }),
+      lastSale: lastSale(stats.lastSold, now),
+      issues: dataIssues({
+        side,
+        barcode: variant.barcode,
+        hasTwin: Boolean(matchedTwin),
+        available,
+        bl,
+        bff,
+        stocks: [...ownStocks, ...(matchedTwin?.stocks || [])],
+        cost,
+      }),
+    };
   }
 
   function renderRow(body, row) {
     const el = add(body, 'div', 'bm-adv-row', '');
     add(el, 'b', 'bm-adv-name', [row.code, row.name].filter(Boolean).join(' · '));
-    add(el, 'div', '', `ขาย 7 วัน ${row.sold7} · ขาย 30 วัน ${row.sold30} ${arrows[row.trend]}`);
-    const stock = add(el, 'div', '', `เหลือ ${row.available} `);
+
+    const sales = add(el, 'div', 'bm-adv-group', '');
+    const salesLine = add(sales, 'div', '', `ขาย 7 วัน ${row.sold7} · ขาย 30 วัน ${row.sold30} ${arrows[row.trend]}`);
+    if (row.rank && row.rank.shareText) add(salesLine, 'small', 'bm-adv-muted', ' ' + row.rank.shareText);
+    add(sales, 'div', 'bm-adv-muted', row.lastSale.text);
+
+    const stockGroup = add(el, 'div', 'bm-adv-group', '');
+    const stock = add(stockGroup, 'div', '', `เหลือ ${row.available} `);
     if (row.side) add(stock, 'small', 'bm-adv-muted', `(BL ${row.bl} / BFF ${row.bff})`);
     if (row.sold30 <= 0) {
-      add(el, 'div', 'bm-adv-muted', 'ยังไม่มียอดขาย');
+      add(stockGroup, 'div', 'bm-adv-muted', 'ยังไม่มียอดขาย');
     } else {
-      const order = add(el, 'div', '', `อยู่ได้ ~${row.daysLeft} วัน · `);
+      const order = add(stockGroup, 'div', '', `อยู่ได้ ~${row.daysLeft} วัน · `);
       if (row.orderQty > 0) add(order, 'strong', 'bm-adv-order', `👉 ควรสั่ง ${row.orderQty}`);
       else add(order, 'span', 'bm-adv-muted', 'พอแล้ว');
     }
-    if (row.bff <= 0 && row.bl > 0) add(el, 'small', 'bm-adv-hint', '🔁 BFF หมด ย้ายจาก BL ได้');
+
+    const chips = [];
+    if (row.rank && row.rank.badge) chips.push({ level: row.rank.level, text: row.rank.badge });
+    if (row.bff <= 0 && row.bl > 0) chips.push({ level: 'green', text: '🔁 BFF หมด ย้ายจาก BL ได้' });
+    if (row.dead) chips.push({ level: row.dead.level, text: row.dead.text });
+    if (row.channels && row.channels.text) chips.push({ level: 'info', text: row.channels.text });
+    if (row.margin && row.margin.text) {
+      const hasLoss = row.margin.warnings.some((w) => w.kind === 'loss');
+      chips.push({ level: hasLoss ? 'red' : 'green', text: row.margin.text });
+    }
+    for (const w of (row.margin && row.margin.warnings) || []) {
+      chips.push({ level: w.level, text: w.text });
+    }
+
+    if (chips.length || (row.issues && row.issues.length)) {
+      const list = add(el, 'div', 'bm-adv-chips', '');
+      for (const chip of chips) {
+        add(list, 'div', 'bm-adv-chip ' + (levelClass[chip.level] || 'bm-adv-info'), chip.text);
+      }
+      if (row.issues && row.issues.length) {
+        const issueLine = add(list, 'div', 'bm-adv-chip bm-adv-bad', `🩺 ${row.issues.join(' · ')} · `);
+        const link = add(issueLine, 'a', 'bm-adv-link', 'เปิดเช็กสุขภาพ');
+        link.href = '/product/p#bolso-health';
+      }
+    }
   }
 
   async function show(id) {
@@ -3419,15 +3742,20 @@
     const stillHere = () => card === el && productId() === id;
 
     try {
-      const [product, sales30, sales7] = await Promise.all([api.productById(id), api.salesByKey(30), api.salesByKey(7)]);
+      const now = Date.now();
+      const [product, orders, mult] = await Promise.all([api.productById(id), fetchOrders60(now), getBffMult()]);
       if (!stillHere()) return;
       const variants = product.subproducts || [];
       const stocked = await stockFor(product, variants);
       if (!stillHere()) return;
-      const rows = await Promise.all(variants.map((variant) => variantAdvice(variant, product, stocked, sales30, sales7)));
+      const twinProducts = new Map();
+      const rows = await Promise.all(
+        variants.map((variant) => variantAdvice(variant, product, stocked, orders, mult, now, twinProducts))
+      );
       if (!stillHere()) return;
+      const ranks = rankVariants(rows);
       body.textContent = rows.length ? '' : 'ไม่พบตัวเลือกสินค้า';
-      rows.forEach((row) => renderRow(body, row));
+      rows.forEach((row, i) => renderRow(body, { ...row, rank: ranks[i] }));
     } catch (error) {
       if (!stillHere()) return;
       body.textContent = 'โหลดคำแนะนำไม่สำเร็จ: ' + (error.message || error);
