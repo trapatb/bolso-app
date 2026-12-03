@@ -682,6 +682,7 @@
   let msgCursor = null;
   let convLoading = false;
   let convOlderLoading = false;
+  let convPolling = false;
   let convError = '';
   let convEpoch = 0;
   let ordersEpoch = 0;
@@ -741,7 +742,7 @@
       }
     }, 20000);
     convTimer = setInterval(() => {
-      if (document.visibilityState === 'visible' && isOverlayOpen() && activeChat && !convLoading) {
+      if (document.visibilityState === 'visible' && isOverlayOpen() && activeChat && !convLoading && !convPolling) {
         loadConversation({ poll: true });
       }
     }, 10000);
@@ -809,7 +810,7 @@
     for (const chat of visible) {
       const cid = extractCustomerId(chat, platform);
       const name = extractCustomerName(chat, platform);
-      const username = extractUsername(chat);
+      const username = extractUsername(chat, platform);
       const snippet = extractSnippet(chat);
       const unread = isRowUnread(chat);
       const row = h('button', {
@@ -839,20 +840,27 @@
       ));
     }
   }
+  function setUnreadIfNewer(key, item) {
+    const prev = unreadMap.get(key);
+    const prevMs = parseTime(extractReadRaw(prev));
+    const nextMs = parseTime(extractReadRaw(item));
+    if (Number.isFinite(prevMs) && (!Number.isFinite(nextMs) || nextMs < prevMs)) return;
+    unreadMap.set(key, item);
+  }
   async function fetchUnreadFor(pageChats, epoch) {
     const ids = pageChats.map((c) => c && c.id).filter(Boolean);
     if (!ids.length) return;
     try {
       const res = await apiPost(shipnityInfoUrl(), { chats: ids }, false);
-      if (epoch !== listEpoch) return;
+      if (epoch !== listEpoch || !res || !res.ok) return;
       const items = (res.data && (res.data.result || res.data.results)) || [];
       const seenThreads = new Set();
       for (const item of items) {
         if (!item) continue;
         const tid = item.facebook_thread_id || item.facebookThreadId;
         const fid = item.facebook_id || item.facebookId;
-        if (tid != null) { unreadMap.set(String(tid), item); seenThreads.add(String(tid)); }
-        if (fid != null) unreadMap.set('c:' + String(fid), item);
+        if (tid != null) { setUnreadIfNewer(String(tid), item); seenThreads.add(String(tid)); }
+        if (fid != null) setUnreadIfNewer('c:' + String(fid), item);
       }
       for (const c of pageChats) {
         if (!c || !c.id) continue;
@@ -1067,16 +1075,21 @@
     if (!activeChat) return;
     const o = opts || {};
     if (o.older && (!msgCursor || convOlderLoading)) return;
+    if (o.poll && (convLoading || convPolling)) return;
     const epoch = o.reset ? ++convEpoch : convEpoch;
     if (o.reset) {
       messages = [];
       msgCursor = null;
       convLoading = true;
+      convOlderLoading = false;
+      convPolling = false;
       convError = '';
       renderMessages('bottom');
     } else if (o.older) {
       convOlderLoading = true;
       renderMessages('none');
+    } else if (o.poll) {
+      convPolling = true;
     }
     try {
       const data = await apiGet(conversationUrl(activeChat.id, o.older ? msgCursor : null));
@@ -1084,14 +1097,16 @@
       const incoming = Array.isArray(data && data.results) ? data.results.slice().reverse() : [];
       messages = mergeMessages(messages, incoming);
       if (o.older || o.reset) msgCursor = (data && (data.cursor || data.next_page)) || null;
-      convLoading = false;
-      convOlderLoading = false;
+      if (o.older) convOlderLoading = false;
+      else if (o.poll) convPolling = false;
+      else convLoading = false;
       convError = '';
       renderMessages(o.reset ? 'bottom' : o.older ? 'preserve' : 'auto');
     } catch (e) {
       if (epoch !== convEpoch) return;
-      convLoading = false;
-      convOlderLoading = false;
+      if (o.older) convOlderLoading = false;
+      else if (o.poll) convPolling = false;
+      else convLoading = false;
       if (e && e.unauthorized) return;
       if (!o.poll) {
         convError = (e && e.message) || 'เชื่อมต่อไม่ได้';
@@ -1169,6 +1184,9 @@
     pushedHistory = false;
     convEpoch++;
     ordersEpoch++;
+    convLoading = false;
+    convOlderLoading = false;
+    convPolling = false;
     ssDel(STORAGE_OPEN);
     sheetBackdrop.hidden = true;
     closeViewer();
@@ -1472,6 +1490,11 @@
         const tcLower = tc.toLowerCase();
         if (!tc || (!tcLower.includes(searchLower) && !(fallbackLower && tcLower.includes(fallbackLower)))) continue;
         const text = el.innerText != null ? String(el.innerText) : String(tc);
+        const raw = text.trim().toLowerCase();
+        const stripped = raw.replace(/^ใหม่\s*/, '');
+        const matchSearch = raw.startsWith(searchLower) || stripped.startsWith(searchLower);
+        const matchFallback = fallbackLower && (raw.startsWith(fallbackLower) || stripped.startsWith(fallbackLower));
+        if (!matchSearch && !matchFallback) continue;
         const desc = typeof el.querySelectorAll === 'function'
           ? el.querySelectorAll('*').length
           : (el.children ? el.children.length : 0);
@@ -1628,12 +1651,12 @@
   function makeTid() {
     return 'b' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
   }
-  function updateListSnippet(chatId, text) {
+  function updateListSnippet(chatId, text, chatPlatform) {
     const hit = chats.find((c) => String(c.id) === String(chatId));
     if (!hit) return;
     const nowIso = new Date().toISOString();
     hit.updated_time = nowIso;
-    hit.messages = { data: [{ message: text, from: { id: platform === 'instagram' ? IG_SHOP_ID : FB_SHOP_ID } }] };
+    hit.messages = { data: [{ message: text, from: { id: normalizePlatform(chatPlatform || platform) === 'instagram' ? IG_SHOP_ID : FB_SHOP_ID } }] };
     if (hit.unread_count != null) hit.unread_count = 0;
     if (hit.unreadCount != null) hit.unreadCount = 0;
     unreadMap.set(String(chatId), { facebook_read_at: nowIso });
@@ -1668,18 +1691,22 @@
       const bad = !res.ok || Number(d.status) >= 400 || Boolean(d.error);
       if (bad) {
         localMsg._status = 'failed';
-        renderMessages('auto');
+        if (activeChat && activeChat.id === chat.id) renderMessages('auto');
         return;
       }
       if (d.mid) localMsg.id = String(d.mid);
       localMsg._status = 'sent';
-      updateListSnippet(chat.id, localMsg._file ? '' : localMsg.message);
-      renderMessages('auto');
-      setTimeout(() => { if (activeChat && activeChat.id === chat.id) loadConversation({ poll: true }); }, 1500);
+      updateListSnippet(chat.id, localMsg._file ? '' : localMsg.message, chat.platform);
+      if (activeChat && activeChat.id === chat.id) {
+        renderMessages('auto');
+        setTimeout(() => { if (isOverlayOpen() && activeChat && activeChat.id === chat.id) loadConversation({ poll: true }); }, 1500);
+      } else if (!activeChat && isOverlayOpen()) {
+        renderList();
+      }
     } catch (e) {
       if (e && e.unauthorized) return;
       localMsg._status = 'failed';
-      renderMessages('auto');
+      if (activeChat && activeChat.id === chat.id) renderMessages('auto');
     }
   }
   function sendText() {
@@ -1981,7 +2008,7 @@
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !isOverlayOpen()) return;
-    if (activeChat && !convLoading) loadConversation({ poll: true });
+    if (activeChat && !convLoading && !convPolling) loadConversation({ poll: true });
     else if (!activeChat && !listLoading) loadList({ poll: true });
   });
   root.addEventListener('load', () => {

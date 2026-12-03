@@ -10,10 +10,25 @@
   if (window.top !== window) return;
   const OFFICIAL = 'BOLSO OFFICIAL';
   const BOLSO = 'bolso';
-  const handled = new Set(); // AddStock components whose warehouse check succeeded for their current opening
-  const failed = new Set(); // AddStock components whose lookup failed after retries (awaiting manual retry or close)
-  const activeRuns = []; // [{ vm, token, timer }] in-flight lookups or scheduled automatic retries
+  const handled = []; // [{ vm, itemId }] AddStock components whose warehouse check succeeded for their current opening
+  const failed = []; // [{ vm, itemId }] AddStock components whose lookup failed after retries (awaiting manual retry or close)
+  const activeRuns = []; // [{ vm, itemId, token, timer }] in-flight lookups or scheduled automatic retries
   let runSeq = 0;
+
+  const hasState = (list, vm, id) => list.some((x) => x.vm === vm && (id === undefined || x.itemId === id));
+  const setState = (list, vm, itemId) => {
+    const cur = list.find((x) => x.vm === vm);
+    if (cur) cur.itemId = itemId;
+    else list.push({ vm, itemId });
+  };
+  const delState = (list, vm) => {
+    for (let i = list.length - 1; i >= 0; i--) if (list[i].vm === vm) list.splice(i, 1);
+  };
+  const pruneState = (list) => {
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (!list[i].vm.dialog || list[i].vm.itemId !== list[i].itemId) list.splice(i, 1);
+    }
+  };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -118,12 +133,16 @@
           const errs = d.createStockProduct.errors;
           if (errs && (Array.isArray(errs) ? errs.length : Object.keys(errs).length)) throw new Error(JSON.stringify(errs));
           if (!(await inStock())) throw new Error('ยังไม่เข้า');
+          if (!vm.dialog || vm.itemId !== itemId) return;
           // Reload the dialog's variant list for this warehouse.
           const q = vm.$apollo && vm.$apollo.queries && vm.$apollo.queries.srcSubproducts;
           if (q) await q.refetch();
+          if (!vm.dialog || vm.itemId !== itemId) return;
           note(dialog, '✓ เพิ่ม ' + esc(p.code) + ' เข้าคลัง <b>' + esc(wantName) + '</b> แล้ว — ใส่จำนวนได้เลย');
         } catch (e) {
-          note(dialog, '✗ เพิ่มเข้าคลังไม่สำเร็จ (' + esc(String(e.message || e).slice(0, 120)) + ') — เพิ่มเองที่ ตั้งค่า › คลังสินค้า');
+          if (vm.dialog && vm.itemId === itemId) {
+            note(dialog, '✗ เพิ่มเข้าคลังไม่สำเร็จ (' + esc(String(e.message || e).slice(0, 120)) + ') — เพิ่มเองที่ ตั้งค่า › คลังสินค้า');
+          }
         }
       });
     }
@@ -134,16 +153,16 @@
   const RETRY_DELAYS = [600, 1500];
   function start(vm, dialog, attempt) {
     clearRun(vm);
-    failed.delete(vm);
+    delState(failed, vm);
     const itemId = vm.itemId;
     const token = ++runSeq;
-    const entry = { vm, token, timer: null };
+    const entry = { vm, itemId, token, timer: null };
     activeRuns.push(entry);
     const state = { switched: false };
     handle(vm, dialog, itemId, state).then(() => {
       if (findRun(vm) !== entry) return;
       clearRun(vm);
-      if (vm.dialog && vm.itemId === itemId) handled.add(vm);
+      if (vm.dialog && vm.itemId === itemId) setState(handled, vm, itemId);
     }, (e) => {
       if (findRun(vm) !== entry) return;
       if (!vm.dialog || vm.itemId !== itemId) { clearRun(vm); return; }
@@ -155,21 +174,21 @@
         entry.timer = setTimeout(() => {
           if (findRun(vm) !== entry) return;
           clearRun(vm);
-          if (vm.dialog && vm.itemId === itemId && !handled.has(vm)) start(vm, dialog, attempt + 1);
+          if (vm.dialog && vm.itemId === itemId && !hasState(handled, vm, itemId)) start(vm, dialog, attempt + 1);
         }, RETRY_DELAYS[attempt]);
         return;
       }
       clearRun(vm);
       if (state.switched) {
         // Warehouse already switched; only the secondary inStock check failed.
-        handled.add(vm);
+        setState(handled, vm, itemId);
         const el = note(dialog, '✓ ' + esc(state.code) + ' → เลือกคลัง <b>' + esc(state.wantName) + '</b> ให้แล้ว · ⚠ เช็กว่าสินค้าอยู่ในคลังไหมไม่สำเร็จ (' + msg + ') '
           + '<button type="button" class="bm-stocknote-go">ลองใหม่</button>');
         const btn = el && el.querySelector('.bm-stocknote-go');
-        if (btn) btn.addEventListener('click', () => { handled.delete(vm); start(vm, dialog, 0); });
+        if (btn) btn.addEventListener('click', () => { delState(handled, vm); start(vm, dialog, 0); });
         return;
       }
-      failed.add(vm);
+      setState(failed, vm, itemId);
       const el = note(dialog, '⚠ เช็กคลังอัตโนมัติไม่สำเร็จ (' + msg + ') — ตรวจคลังให้ถูกเองก่อนกดยืนยัน (BFF → ' + OFFICIAL + ', BL → ' + BOLSO + ') '
         + '<button type="button" class="bm-stocknote-go">ลองใหม่</button>');
       const btn = el && el.querySelector('.bm-stocknote-go');
@@ -178,14 +197,14 @@
   }
 
   function scan() {
-    for (const vm of handled) if (!vm.dialog) handled.delete(vm); // closed: handle again next time
-    for (const vm of failed) if (!vm.dialog) failed.delete(vm);
+    pruneState(handled); // closed or switched itemId: handle again next time
+    pruneState(failed);
     for (let i = activeRuns.length - 1; i >= 0; i--) {
-      if (!activeRuns[i].vm.dialog) clearRun(activeRuns[i].vm);
+      if (!activeRuns[i].vm.dialog || activeRuns[i].vm.itemId !== activeRuns[i].itemId) clearRun(activeRuns[i].vm);
     }
     for (const dialog of document.querySelectorAll('.v-dialog--active')) {
       const vm = addStockVm(dialog);
-      if (!vm || !vm.dialog || !vm.itemId || handled.has(vm) || failed.has(vm) || findRun(vm)) continue;
+      if (!vm || !vm.dialog || !vm.itemId || hasState(handled, vm, vm.itemId) || hasState(failed, vm, vm.itemId) || findRun(vm)) continue;
       start(vm, dialog, 0);
     }
   }
@@ -200,7 +219,7 @@
     if (!vm) return;
     // 2026-11-21: if the warehouse lookup failed or has not finished, warn before submitting so BFF stock
     // does not silently land in the default warehouse.
-    if (!handled.has(vm) && typeof confirm === 'function'
+    if (!hasState(handled, vm, vm.itemId) && typeof confirm === 'function'
       && !confirm('ยังเช็กคลังอัตโนมัติไม่สำเร็จ — ตรวจให้แน่ใจว่าเลือกคลังถูกแล้ว (BFF → ' + OFFICIAL + ', BL → ' + BOLSO + ')\nบันทึกต่อใช่ไหม?')) {
       ev.preventDefault();
       ev.stopImmediatePropagation();

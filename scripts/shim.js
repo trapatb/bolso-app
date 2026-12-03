@@ -34,7 +34,10 @@
   function load(ns) {
     if (!caches[ns]) {
       var d = {};
-      try { d = JSON.parse(rawLoad(ns)) || {}; } catch (e) {}
+      try {
+        var parsed = JSON.parse(rawLoad(ns));
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) d = parsed;
+      } catch (e) {}
       caches[ns] = d;
     }
     return caches[ns];
@@ -78,7 +81,7 @@
         var result;
         try { result = fn.apply(null, args); } catch (e) { if (cb) throw e; return Promise.reject(e); }
         if (cb) {
-          if (result && typeof result.then === 'function') result.then(cb);
+          if (result && typeof result.then === 'function') result.then(cb, function () { cb(undefined); });
           else setTimeout(function () { cb(result); }, 0);
           return undefined;
         }
@@ -132,10 +135,11 @@
       if (!msg || msg.type !== 'shipnityOrders') return undefined;
       var days = Number(msg.days) || 2;
       if (host && typeof host.shipnityOrders === 'function') {
-        return new Promise(function (resolve) {
+        return new Promise(function (resolve, reject) {
           var id = 'cb' + (++seq);
           pending[id] = resolve;
-          host.shipnityOrders(days, key, id);
+          try { host.shipnityOrders(days, key, id); }
+          catch (e) { delete pending[id]; reject(e); }
         });
       }
       if (typeof window.__bolsoTestOrders === 'function') {
