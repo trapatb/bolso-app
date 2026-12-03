@@ -3,7 +3,7 @@
   window.__bolsoApp_mover = true;
   var chrome = window.BolsoShim.make("mover", "1.17.0");
   var style = document.createElement("style");
-  style.textContent = "/* \"⇄ ย้าย\" button on product list rows + its quantity box */\n.bm-rowbtn { position: absolute; top: calc(100% + 6px); box-sizing: border-box; height: 28px; padding: 0 8px; border: 1px solid #2563eb; border-radius: 4px; background: #fff; color: #2563eb; font: 600 12px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n.bm-rowbtn:hover { background: #eff6ff; }\n#bolso-mover-pop { position: fixed; z-index: 2147483001; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; max-height: 70vh; display: flex; flex-direction: column; }\n#bolso-mover-pop button { font: inherit; cursor: pointer; }\n#bolso-mover-pop button:disabled { cursor: default; opacity: 0.4; }\n#bolso-mover-pop .bp-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 12px; font-size: 13px; }\n#bolso-mover-pop .bp-head b { flex: 1; }\n#bolso-mover-pop .bp-x { border: none; background: #f3f4f6; border-radius: 6px; width: 26px; height: 26px; }\n#bolso-mover-pop .bp-pad { padding: 8px 12px; }\n#bolso-mover-pop .bp-list { overflow-y: auto; padding: 0 10px; }\n#bolso-mover-pop .bp-var { padding: 8px; margin-bottom: 6px; border: 1px solid #e5e7eb; border-left: 4px solid #2563eb; border-radius: 8px; }\n#bolso-mover-pop .bp-bad { border-left-color: #9ca3af; background: #f9fafb; }\n#bolso-mover-pop .bp-done { border-left-color: #16a34a; background: #f0fdf4; }\n#bolso-mover-pop .bp-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }\n#bolso-mover-pop .bp-step { display: flex; align-items: center; gap: 8px; }\n#bolso-mover-pop .bp-step b { min-width: 22px; text-align: center; font-size: 16px; }\n#bolso-mover-pop .bp-step button { width: 30px; height: 30px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 18px; line-height: 1; }\n#bolso-mover-pop .bp-muted { color: #6b7280; font-weight: 400; font-size: 12px; }\n#bolso-mover-pop .bp-err { color: #b91c1c; font-size: 12px; }\n#bolso-mover-pop .bp-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-mover-pop .bp-foot { padding: 6px 10px 10px; }\n#bolso-mover-pop .bp-go { width: 100%; border: none; border-radius: 8px; padding: 9px; background: #16a34a; color: #fff; font-weight: 700; }\n#bolso-mover-pop .bp-form { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 8px; font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-form label { display: flex; flex-direction: column; gap: 3px; }\n#bolso-mover-pop .bp-in { font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; }\n#bolso-mover-pop .bp-preview { padding: 6px 12px; border-top: 1px solid #f3f4f6; }\n#bolso-mover-pop .bp-prow { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 13px; }\n#bolso-mover-pop .bp-hint { padding-top: 4px; }\n#bolso-mover-pop .bp-link { display: block; width: 100%; margin-top: 6px; border: none; background: none; color: #2563eb; font-size: 12px; }\n.bm-rowbtn.bm-create { border-color: #16a34a; color: #16a34a; }\n.bm-rowbtn.bm-create:hover { background: #f0fdf4; }\n#bolso-mover-pop .bp-prow { align-items: center; }\n#bolso-mover-pop .bp-pin { width: 80px; padding: 3px 6px; text-align: right; font-weight: 700; color: #15803d; }\n#bolso-mover-pop .bp-pin.bp-manual { border-color: #d97706; color: #b45309; background: #fffbeb; }\n#bolso-mover-pop .bp-check { flex-direction: row !important; align-items: center; gap: 6px !important; font-size: 13px; color: #1f2937; cursor: pointer; }\n/* \"＋ เติมทั้งคู่\" (restock BL + BFF split by %) */\n.bm-rowbtn.bm-fill2 { border-color: #7c3aed; color: #7c3aed; }\n.bm-rowbtn.bm-fill2:hover { background: #f5f3ff; }\n.bm-rowbtn.bm-reduce { border-color: #dc2626; color: #dc2626; }\n.bm-rowbtn.bm-reduce:hover { background: #fef2f2; }\n#bolso-mover-pop .bp-share { display: flex; justify-content: space-between; font-size: 13px; color: #1f2937; }\n#bolso-mover-pop .bp-range { width: 100%; accent-color: #7c3aed; }\n#bolso-mover-pop .bp-presets { display: flex; gap: 4px; flex-wrap: wrap; }\n#bolso-mover-pop .bp-presets button { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 2px 8px; font-size: 12px; }\n#bolso-mover-pop .bp-split { font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-split b { color: #7c3aed; }\n/* note inside Shipnity's own \"เพิ่มสต็อก\" dialog for BFF products */\n.bm-stocknote { margin: 0 16px 8px; padding: 6px 10px; border-radius: 6px; background: #f0fdf4; color: #15803d; font: 13px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-stocknote-go { margin-left: 6px; padding: 2px 8px; border: 1px solid #7c3aed; border-radius: 4px; background: #fff; color: #7c3aed; font: 600 12px inherit; cursor: pointer; }\n/* move box: \"ทั้งหมด\" per variant, move qty in the create box */\n#bolso-mover-pop .bp-max { width: auto !important; padding: 0 8px; font-size: 12px !important; }\n#bolso-mover-pop .bp-movein { padding-top: 0; }\n#bolso-mover-pop .bp-mq { color: #2563eb; }\n/* bar while several rows are ticked */\n#bolso-mover-bar { position: fixed; right: 24px; bottom: 24px; z-index: 2147482000; padding: 10px 16px; border: none; border-radius: 999px; background: #2563eb; color: #fff; font: 700 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35); cursor: pointer; }\n/* \"🩺 เช็กข้อมูล\" next to Shipnity's Excel button on the product list */\n#bm-healthbtn { height: 36px; margin-right: 12px; padding: 0 14px; border: 1px solid #d97706; border-radius: 6px; background: #fff; color: #b45309; font: 600 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n#bm-healthbtn:hover { background: #fffbeb; }\n/* 🩺 data check (#bolso-health) */\n#bolso-health { position: fixed; inset: 0; z-index: 2147483000; background: rgba(17, 24, 39, 0.45); display: flex; justify-content: center; padding: 24px 16px; font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; }\n#bolso-health .bh-box { width: 100%; max-width: 900px; background: #fff; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }\n#bolso-health .bh-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 16px; }\n#bolso-health .bh-body { overflow-y: auto; padding: 8px 16px 16px; }\n#bolso-health .bh-pad { padding: 16px 0; }\n#bolso-health .bh-grow { flex: 1; }\n#bolso-health .bh-muted { color: #6b7280; font-size: 12px; }\n#bolso-health .bh-err { color: #b91c1c; font-size: 12px; }\n#bolso-health .bh-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-health .bh-x { border: none; background: #f3f4f6; border-radius: 6px; width: 30px; height: 30px; font-size: 18px; cursor: pointer; }\n#bolso-health .bh-btn { border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; padding: 4px 10px; font: 600 12px inherit; cursor: pointer; white-space: nowrap; }\n#bolso-health .bh-btn:disabled { opacity: 0.4; cursor: default; }\n#bolso-health .bh-all { margin-left: 8px; background: #2563eb; color: #fff; }\n#bolso-health .bh-sec { border: 1px solid #e5e7eb; border-radius: 8px; margin-top: 8px; }\n#bolso-health .bh-sec summary { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; cursor: pointer; font-weight: 600; }\n#bolso-health .bh-count { background: #fee2e2; color: #b91c1c; border-radius: 999px; padding: 1px 10px; font-size: 13px; }\n#bolso-health .bh-zero { color: #15803d; }\n#bolso-health .bh-hint { padding: 0 12px 6px; color: #6b7280; font-size: 12px; }\n#bolso-health .bh-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid #f3f4f6; font-size: 13px; flex-wrap: wrap; }\n#bolso-health .bh-row a { color: #2563eb; text-decoration: none; }\n#bolso-health .bh-quick { margin-right: 8px; border-color: #d97706; background: #f59e0b; color: #fff; }\n#bolso-health .bh-quick:disabled { background: #fff; color: #9ca3af; border-color: #d1d5db; opacity: 1; }\n#bolso-health .bh-ghost { border-color: #d1d5db; color: #374151; }\n#bolso-health .bh-pct { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: #1f2937; }\n#bolso-health .bh-pct input { width: 56px; padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bolso-health .bh-halt { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-weight: 700; }\n#bolso-health .bh-more { display: block; width: 100%; border: none; background: #f9fafb; color: #2563eb; padding: 8px; cursor: pointer; font: 12px inherit; }\n/* 📜 history + sales (1.10) */\n#bolso-health .bh-warn { color: #b45309; font-weight: 600; font-size: 12px; }\n#bolso-health .bh-op { border-top: 1px solid #f3f4f6; }\n#bolso-health .bh-op .bh-row { border-top: none; }\n#bolso-health .bh-opmore { padding: 0 12px 8px 34px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }\n#bolso-health .bh-msg { word-break: break-word; }\n#bolso-health .bh-pct select { padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bm-healthbtn.bm-warn { border-color: #b45309; background: #fffbeb; }\n\n/* Chrome product detail advice. Leave the bottom action bar clear. */\n.bm-adv { position: fixed; right: 16px; bottom: var(--bm-adv-bottom, 88px); z-index: 20; box-sizing: border-box; width: min(320px, calc(100vw - 32px)); max-height: min(45vh, calc(100vh - var(--bm-adv-bottom, 88px) - 12px)); display: flex; flex-direction: column; background: #fff; border: 1px solid #dbe1e8; border-radius: 10px; box-shadow: 0 6px 24px #0002; color: #1f2937; font: 13px/1.5 -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-adv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #e5e7eb; }\n.bm-adv-close { flex: none; width: 26px; height: 26px; border: 0; border-radius: 5px; background: #f3f4f6; color: inherit; font: inherit; cursor: pointer; }\n.bm-adv-body { overflow-y: auto; padding: 8px 12px; }\n.bm-adv-row { overflow-wrap: anywhere; }\n.bm-adv-row + .bm-adv-row { margin-top: 6px; padding-top: 6px; border-top: 1px solid #e5e7eb; }\n.bm-adv-name { display: block; }\n.bm-adv-order, .bm-adv-error { color: #b91c1c; }\n.bm-adv-muted { color: #6b7280; }\n.bm-adv-hint { color: #166534; }\n.bm-adv-foot { padding: 7px 12px; border-top: 1px solid #e5e7eb; }\n#bolso-mover-pop .bp-sales { margin-top: 2px; }\n\n/* ลดสต็อก box (\"－ ลดสต็อก\" row button + Android app's product screen) */\n#bolso-mover-pop .bp-rhead { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n#bolso-mover-pop .bp-rhead b { font-size: 16px; }\n#bolso-mover-pop .bp-rlabel { font-size: 13px; font-weight: 600; color: #374151; }\n#bolso-mover-pop .bp-seg { display: flex; gap: 4px; padding: 4px; background: #f3f4f6; border-radius: 12px; }\n#bolso-mover-pop .bp-segbtn { flex: 1; min-height: 40px; border: none; border-radius: 9px; background: transparent; color: #6b7280; font-size: 14px; }\n#bolso-mover-pop .bp-segbtn.is-on { background: #fff; color: #111827; font-weight: 600; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.1); }\n#bolso-mover-pop .bp-opts { display: flex; flex-direction: column; gap: 6px; }\n#bolso-mover-pop .bp-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; text-align: left; font-size: 14px; color: #111827; }\n#bolso-mover-pop .bp-opt.is-on { border: 1.5px solid #dc2626; background: #fef2f2; font-weight: 600; }\n#bolso-mover-pop .bp-optname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #d1d5db; flex-shrink: 0; box-sizing: border-box; }\n#bolso-mover-pop .bp-opt.is-on .bp-radio { border: 5px solid #dc2626; }\n#bolso-mover-pop .bp-rqty { margin-top: 2px; }\n#bolso-mover-pop .bp-rstep { background: #f3f4f6; border-radius: 12px; padding: 3px; gap: 0; }\n#bolso-mover-pop .bp-rstep button { width: 44px; height: 44px; border: none; border-radius: 9px; font-size: 20px; }\n#bolso-mover-pop .bp-rstep b { min-width: 44px; font-size: 20px; }\n#bolso-mover-pop .bp-go.bp-danger { background: #dc2626; min-height: 46px; font-size: 16px; border-radius: 12px; }\n\n/* Android app only (added to the Stock Mover bundle by bundle.js): on a phone, Shipnity's product table is\n   ~1100px wide, so price / stock / the \"เติมสต็อก\" + \"⇄ ย้าย\" buttons sit off screen. Each row becomes a card. */\n/* No 🩺 data check in the app (owner 2026-11-26): hide its button next to the Excel button. */\n#bm-healthbtn { display: none !important; }\n\n@media (max-width: 760px) {\n  /* Nothing may push the page wider than the phone: the header row (\"จัดการสินค้าด้วย Excel\" + 🩺 + search +\n     \"เพิ่มสินค้า\") doesn't wrap in Shipnity and was 632px wide on a 392px phone, so the whole page slid sideways. */\n  html, body { overflow-x: hidden !important; }\n  main .d-flex:has(> #bm-healthbtn) { flex-wrap: wrap !important; gap: 8px !important; }\n  main .d-flex.flex-wrap > * { max-width: 100%; min-width: 0; }\n  #bm-healthbtn { margin: 0 !important; }\n  .v-data-table--products colgroup { display: none !important; }\n  .v-data-table--products .v-data-table__wrapper { overflow-x: hidden !important; }\n  .v-data-table--products table { width: 100% !important; min-width: 0 !important; table-layout: auto !important; }\n  .v-data-table--products thead { display: none !important; }\n  .v-data-table--products tbody > tr {\n    display: grid !important;\n    grid-template-columns: 34px 64px minmax(0, 1fr);\n    grid-template-areas: \"chk img info\" \"act act act\";\n    align-items: start;\n    padding: 10px 6px 12px;\n    border-bottom: 1px solid #e5e7eb;\n    height: auto !important;\n  }\n  .v-data-table--products tbody > tr > td {\n    display: block !important;\n    width: auto !important;\n    min-width: 0 !important;\n    height: auto !important;\n    padding: 0 4px !important;\n    border: 0 !important;\n  }\n  .v-data-table--products tbody > tr > td:nth-child(1) { grid-area: chk; }\n  .v-data-table--products tbody > tr > td:nth-child(2) { grid-area: img; }\n  .v-data-table--products tbody > tr > td:nth-child(2) * { max-width: 60px !important; max-height: 60px !important; }\n  .v-data-table--products tbody > tr > td:nth-child(3) { grid-area: info; }\n  .v-data-table--products tbody > tr > td:nth-child(4) { grid-area: act; padding-top: 8px !important; }\n\n  /* code / name / price / stock / reserved / left: code and name on their own lines, then the numbers labelled */\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child { flex-wrap: wrap; gap: 2px 12px !important; margin-bottom: 4px !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(-n+2) { flex: 1 1 100%; width: auto !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(n+3) { width: auto !important; text-align: left !important; font-size: 13px; color: #4b5563; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(3)::before { content: \"ราคา \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(4)::before { content: \"สต็อก \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(5)::before { content: \"จอง \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(6)::before { content: \"เหลือ \"; }\n  .v-data-table--products td:nth-child(3) .pa-6 { padding: 4px !important; }\n\n  /* action row: Shipnity's buttons, then Stock Mover's in one wrapping line (not stacked under เติมสต็อก) */\n  .v-data-table--products td:nth-child(4) > div { justify-content: flex-start !important; padding: 0 !important; margin: 0 !important; height: auto !important; }\n  .v-data-table--products td:nth-child(4) > div > div { flex-wrap: wrap; gap: 6px !important; }\n  .v-data-table--products .bm-rowbtn { position: static !important; width: auto !important; height: 34px; padding: 0 12px; font-size: 13px; }\n\n  #bolso-mover-bar { right: 12px; bottom: 12px; }\n  #bolso-health { padding: 8px 4px; }\n}\n";
+  style.textContent = "/* \"⇄ ย้าย\" button on product list rows + its quantity box */\n.bm-rowbtn { position: absolute; top: calc(100% + 6px); box-sizing: border-box; height: 28px; padding: 0 8px; border: 1px solid #2563eb; border-radius: 4px; background: #fff; color: #2563eb; font: 600 12px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n.bm-rowbtn:hover { background: #eff6ff; }\n#bolso-mover-pop { position: fixed; z-index: 2147483001; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; max-height: 70vh; display: flex; flex-direction: column; }\n#bolso-mover-pop button { font: inherit; cursor: pointer; }\n#bolso-mover-pop button:disabled { cursor: default; opacity: 0.4; }\n#bolso-mover-pop .bp-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 12px; font-size: 13px; }\n#bolso-mover-pop .bp-head b { flex: 1; }\n#bolso-mover-pop .bp-x { border: none; background: #f3f4f6; border-radius: 6px; width: 26px; height: 26px; }\n#bolso-mover-pop .bp-pad { padding: 8px 12px; }\n#bolso-mover-pop .bp-list { overflow-y: auto; padding: 0 10px; }\n#bolso-mover-pop .bp-var { padding: 8px; margin-bottom: 6px; border: 1px solid #e5e7eb; border-left: 4px solid #2563eb; border-radius: 8px; }\n#bolso-mover-pop .bp-bad { border-left-color: #9ca3af; background: #f9fafb; }\n#bolso-mover-pop .bp-done { border-left-color: #16a34a; background: #f0fdf4; }\n#bolso-mover-pop .bp-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }\n#bolso-mover-pop .bp-step { display: flex; align-items: center; gap: 8px; }\n#bolso-mover-pop .bp-step b { min-width: 22px; text-align: center; font-size: 16px; }\n#bolso-mover-pop .bp-step button { width: 30px; height: 30px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 18px; line-height: 1; }\n#bolso-mover-pop .bp-muted { color: #6b7280; font-weight: 400; font-size: 12px; }\n#bolso-mover-pop .bp-err { color: #b91c1c; font-size: 12px; }\n#bolso-mover-pop .bp-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-mover-pop .bp-foot { padding: 6px 10px 10px; }\n#bolso-mover-pop .bp-go { width: 100%; border: none; border-radius: 8px; padding: 9px; background: #16a34a; color: #fff; font-weight: 700; }\n#bolso-mover-pop .bp-form { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 8px; font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-form label { display: flex; flex-direction: column; gap: 3px; }\n#bolso-mover-pop .bp-in { font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; }\n#bolso-mover-pop .bp-preview { padding: 6px 12px; border-top: 1px solid #f3f4f6; }\n#bolso-mover-pop .bp-prow { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 13px; }\n#bolso-mover-pop .bp-hint { padding-top: 4px; }\n#bolso-mover-pop .bp-link { display: block; width: 100%; margin-top: 6px; border: none; background: none; color: #2563eb; font-size: 12px; }\n.bm-rowbtn.bm-create { border-color: #16a34a; color: #16a34a; }\n.bm-rowbtn.bm-create:hover { background: #f0fdf4; }\n#bolso-mover-pop .bp-prow { align-items: center; }\n#bolso-mover-pop .bp-pin { width: 80px; padding: 3px 6px; text-align: right; font-weight: 700; color: #15803d; }\n#bolso-mover-pop .bp-pin.bp-manual { border-color: #d97706; color: #b45309; background: #fffbeb; }\n#bolso-mover-pop .bp-check { flex-direction: row !important; align-items: center; gap: 6px !important; font-size: 13px; color: #1f2937; cursor: pointer; }\n/* \"＋ เติมทั้งคู่\" (restock BL + BFF split by %) */\n.bm-rowbtn.bm-fill2 { border-color: #7c3aed; color: #7c3aed; }\n.bm-rowbtn.bm-fill2:hover { background: #f5f3ff; }\n.bm-rowbtn.bm-reduce { border-color: #dc2626; color: #dc2626; }\n.bm-rowbtn.bm-reduce:hover { background: #fef2f2; }\n#bolso-mover-pop .bp-share { display: flex; justify-content: space-between; font-size: 13px; color: #1f2937; }\n#bolso-mover-pop .bp-range { width: 100%; accent-color: #7c3aed; }\n#bolso-mover-pop .bp-presets { display: flex; gap: 4px; flex-wrap: wrap; }\n#bolso-mover-pop .bp-presets button { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 2px 8px; font-size: 12px; }\n#bolso-mover-pop .bp-split { font-size: 12px; color: #374151; }\n#bolso-mover-pop .bp-split b { color: #7c3aed; }\n/* note inside Shipnity's own \"เพิ่มสต็อก\" dialog for BFF products */\n.bm-stocknote { margin: 0 16px 8px; padding: 6px 10px; border-radius: 6px; background: #f0fdf4; color: #15803d; font: 13px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-stocknote-go { margin-left: 6px; padding: 2px 8px; border: 1px solid #7c3aed; border-radius: 4px; background: #fff; color: #7c3aed; font: 600 12px inherit; cursor: pointer; }\n/* move box: \"ทั้งหมด\" per variant, move qty in the create box */\n#bolso-mover-pop .bp-max { width: auto !important; padding: 0 8px; font-size: 12px !important; }\n#bolso-mover-pop .bp-movein { padding-top: 0; }\n#bolso-mover-pop .bp-mq { color: #2563eb; }\n/* bar while several rows are ticked */\n#bolso-mover-bar { position: fixed; right: 24px; bottom: 24px; z-index: 2147482000; padding: 10px 16px; border: none; border-radius: 999px; background: #2563eb; color: #fff; font: 700 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35); cursor: pointer; }\n/* \"🩺 เช็กข้อมูล\" next to Shipnity's Excel button on the product list */\n#bm-healthbtn { height: 36px; margin-right: 12px; padding: 0 14px; border: 1px solid #d97706; border-radius: 6px; background: #fff; color: #b45309; font: 600 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n#bm-healthbtn:hover { background: #fffbeb; }\n/* 🩺 data check (#bolso-health) */\n#bolso-health { position: fixed; inset: 0; z-index: 2147483000; background: rgba(17, 24, 39, 0.45); display: flex; justify-content: center; padding: 24px 16px; font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; }\n#bolso-health .bh-box { width: 100%; max-width: 900px; background: #fff; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }\n#bolso-health .bh-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 16px; }\n#bolso-health .bh-body { overflow-y: auto; padding: 8px 16px 16px; }\n#bolso-health .bh-pad { padding: 16px 0; }\n#bolso-health .bh-grow { flex: 1; }\n#bolso-health .bh-muted { color: #6b7280; font-size: 12px; }\n#bolso-health .bh-err { color: #b91c1c; font-size: 12px; }\n#bolso-health .bh-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-health .bh-x { border: none; background: #f3f4f6; border-radius: 6px; width: 30px; height: 30px; font-size: 18px; cursor: pointer; }\n#bolso-health .bh-btn { border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; padding: 4px 10px; font: 600 12px inherit; cursor: pointer; white-space: nowrap; }\n#bolso-health .bh-btn:disabled { opacity: 0.4; cursor: default; }\n#bolso-health .bh-all { margin-left: 8px; background: #2563eb; color: #fff; }\n#bolso-health .bh-sec { border: 1px solid #e5e7eb; border-radius: 8px; margin-top: 8px; }\n#bolso-health .bh-sec summary { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; cursor: pointer; font-weight: 600; }\n#bolso-health .bh-count { background: #fee2e2; color: #b91c1c; border-radius: 999px; padding: 1px 10px; font-size: 13px; }\n#bolso-health .bh-zero { color: #15803d; }\n#bolso-health .bh-hint { padding: 0 12px 6px; color: #6b7280; font-size: 12px; }\n#bolso-health .bh-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid #f3f4f6; font-size: 13px; flex-wrap: wrap; }\n#bolso-health .bh-row a { color: #2563eb; text-decoration: none; }\n#bolso-health .bh-quick { margin-right: 8px; border-color: #d97706; background: #f59e0b; color: #fff; }\n#bolso-health .bh-quick:disabled { background: #fff; color: #9ca3af; border-color: #d1d5db; opacity: 1; }\n#bolso-health .bh-ghost { border-color: #d1d5db; color: #374151; }\n#bolso-health .bh-pct { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: #1f2937; }\n#bolso-health .bh-pct input { width: 56px; padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bolso-health .bh-halt { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-weight: 700; }\n#bolso-health .bh-more { display: block; width: 100%; border: none; background: #f9fafb; color: #2563eb; padding: 8px; cursor: pointer; font: 12px inherit; }\n/* 📜 history + sales (1.10) */\n#bolso-health .bh-warn { color: #b45309; font-weight: 600; font-size: 12px; }\n#bolso-health .bh-op { border-top: 1px solid #f3f4f6; }\n#bolso-health .bh-op .bh-row { border-top: none; }\n#bolso-health .bh-opmore { padding: 0 12px 8px 34px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }\n#bolso-health .bh-msg { word-break: break-word; }\n#bolso-health .bh-pct select { padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bm-healthbtn.bm-warn { border-color: #b45309; background: #fffbeb; }\n\n/* Chrome product detail advice. Leave the bottom action bar clear. */\n.bm-adv { position: fixed; right: 16px; bottom: var(--bm-adv-bottom, 88px); z-index: 20; box-sizing: border-box; width: min(320px, calc(100vw - 32px)); max-height: min(45vh, calc(100vh - var(--bm-adv-bottom, 88px) - 12px)); display: flex; flex-direction: column; background: #fff; border: 1px solid #dbe1e8; border-radius: 10px; box-shadow: 0 6px 24px #0002; color: #1f2937; font: 13px/1.5 -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-adv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #e5e7eb; }\n.bm-adv-close { flex: none; width: 26px; height: 26px; border: 0; border-radius: 5px; background: #f3f4f6; color: inherit; font: inherit; cursor: pointer; }\n.bm-adv-body { overflow-y: auto; padding: 8px 12px; }\n.bm-adv-row { overflow-wrap: anywhere; }\n.bm-adv-row + .bm-adv-row { margin-top: 6px; padding-top: 6px; border-top: 1px solid #e5e7eb; }\n.bm-adv-name { display: block; }\n.bm-adv-order, .bm-adv-error { color: #b91c1c; }\n.bm-adv-muted { color: #6b7280; }\n.bm-adv-hint { color: #166534; }\n.bm-adv-foot { padding: 7px 12px; border-top: 1px solid #e5e7eb; }\n#bolso-mover-pop .bp-sales { margin-top: 2px; }\n\n/* ลดสต็อก box (\"－ ลดสต็อก\" row button + Android app's product screen) */\n#bolso-mover-pop .bp-rhead { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n#bolso-mover-pop .bp-rhead b { font-size: 16px; }\n#bolso-mover-pop .bp-rlabel { font-size: 13px; font-weight: 600; color: #374151; }\n#bolso-mover-pop .bp-seg { display: flex; gap: 4px; padding: 4px; background: #f3f4f6; border-radius: 12px; }\n#bolso-mover-pop .bp-segbtn { flex: 1; min-height: 40px; border: none; border-radius: 9px; background: transparent; color: #6b7280; font-size: 14px; }\n#bolso-mover-pop .bp-segbtn.is-on { background: #fff; color: #111827; font-weight: 600; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.1); }\n#bolso-mover-pop .bp-opts { display: flex; flex-direction: column; gap: 6px; }\n#bolso-mover-pop .bp-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; text-align: left; font-size: 14px; color: #111827; }\n#bolso-mover-pop .bp-opt.is-on { border: 1.5px solid #dc2626; background: #fef2f2; font-weight: 600; }\n#bolso-mover-pop .bp-optname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #d1d5db; flex-shrink: 0; box-sizing: border-box; }\n#bolso-mover-pop .bp-opt.is-on .bp-radio { border: 5px solid #dc2626; }\n#bolso-mover-pop .bp-rqty { margin-top: 2px; }\n#bolso-mover-pop .bp-rstep { background: #f3f4f6; border-radius: 12px; padding: 3px; gap: 0; }\n#bolso-mover-pop .bp-rstep button { width: 44px; height: 44px; border: none; border-radius: 9px; font-size: 20px; }\n#bolso-mover-pop .bp-rstep b { min-width: 44px; font-size: 20px; }\n#bolso-mover-pop .bp-go.bp-danger { background: #dc2626; min-height: 46px; font-size: 16px; border-radius: 12px; }\n\n/* Android app only (added to the Stock Mover bundle by bundle.js): on a phone, Shipnity's product table is\n   ~1100px wide, so price / stock / the \"เติมสต็อก\" + \"⇄ ย้าย\" buttons sit off screen. Each row becomes a card. */\n/* No 🩺 data check in the app (owner 2026-11-26): hide its button next to the Excel button. */\n#bm-healthbtn { display: none !important; }\n\n.bolso-native-engine #bolso-health[hidden] { display: none; }\n.bolso-native-engine #bolso-health .bh-head { flex-wrap: wrap; }\n.bolso-native-engine #bolso-mover-pop {\n  left: 50% !important;\n  top: 50% !important;\n  width: min(420px, calc(100% - 24px)) !important;\n  max-height: calc(100% - 24px);\n  transform: translate(-50%, -50%);\n  overflow-y: auto;\n}\n\n@media (max-width: 760px) {\n  /* Nothing may push the page wider than the phone: the header row (\"จัดการสินค้าด้วย Excel\" + 🩺 + search +\n     \"เพิ่มสินค้า\") doesn't wrap in Shipnity and was 632px wide on a 392px phone, so the whole page slid sideways. */\n  html, body { overflow-x: hidden !important; }\n  main .d-flex:has(> #bm-healthbtn) { flex-wrap: wrap !important; gap: 8px !important; }\n  main .d-flex.flex-wrap > * { max-width: 100%; min-width: 0; }\n  #bm-healthbtn { margin: 0 !important; }\n  .v-data-table--products colgroup { display: none !important; }\n  .v-data-table--products .v-data-table__wrapper { overflow-x: hidden !important; }\n  .v-data-table--products table { width: 100% !important; min-width: 0 !important; table-layout: auto !important; }\n  .v-data-table--products thead { display: none !important; }\n  .v-data-table--products tbody > tr {\n    display: grid !important;\n    grid-template-columns: 34px 64px minmax(0, 1fr);\n    grid-template-areas: \"chk img info\" \"act act act\";\n    align-items: start;\n    padding: 10px 6px 12px;\n    border-bottom: 1px solid #e5e7eb;\n    height: auto !important;\n  }\n  .v-data-table--products tbody > tr > td {\n    display: block !important;\n    width: auto !important;\n    min-width: 0 !important;\n    height: auto !important;\n    padding: 0 4px !important;\n    border: 0 !important;\n  }\n  .v-data-table--products tbody > tr > td:nth-child(1) { grid-area: chk; }\n  .v-data-table--products tbody > tr > td:nth-child(2) { grid-area: img; }\n  .v-data-table--products tbody > tr > td:nth-child(2) * { max-width: 60px !important; max-height: 60px !important; }\n  .v-data-table--products tbody > tr > td:nth-child(3) { grid-area: info; }\n  .v-data-table--products tbody > tr > td:nth-child(4) { grid-area: act; padding-top: 8px !important; }\n\n  /* code / name / price / stock / reserved / left: code and name on their own lines, then the numbers labelled */\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child { flex-wrap: wrap; gap: 2px 12px !important; margin-bottom: 4px !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(-n+2) { flex: 1 1 100%; width: auto !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(n+3) { width: auto !important; text-align: left !important; font-size: 13px; color: #4b5563; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(3)::before { content: \"ราคา \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(4)::before { content: \"สต็อก \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(5)::before { content: \"จอง \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(6)::before { content: \"เหลือ \"; }\n  .v-data-table--products td:nth-child(3) .pa-6 { padding: 4px !important; }\n\n  /* action row: Shipnity's buttons, then Stock Mover's in one wrapping line (not stacked under เติมสต็อก) */\n  .v-data-table--products td:nth-child(4) > div { justify-content: flex-start !important; padding: 0 !important; margin: 0 !important; height: auto !important; }\n  .v-data-table--products td:nth-child(4) > div > div { flex-wrap: wrap; gap: 6px !important; }\n  .v-data-table--products .bm-rowbtn { position: static !important; width: auto !important; height: 34px; padding: 0 12px; font-size: 13px; }\n\n  #bolso-mover-bar { right: 12px; bottom: 12px; }\n  #bolso-health { padding: 8px 4px; }\n}\n";
   (document.head || document.documentElement).appendChild(style);
 // ---- mover.js
 // Pure logic for moving stock between the paired Shipnity products:
@@ -352,7 +352,7 @@
     if (skewCache && Date.now() - skewCache.at < 30 * 60e3) return skewCache.v;
     try {
       const t0 = Date.now();
-      const res = await fetch('/get_csrf_token', { credentials: 'include' });
+      const res = await (window.BolsoNativeFetch || fetch)('/get_csrf_token', { credentials: 'include' });
       noteServerClock(res, t0, Date.now());
     } catch (e) {}
     return skewCache ? skewCache.v : 0;
@@ -366,7 +366,7 @@
     if (!csrfPending) {
       csrfPending = (async () => {
         const t0 = Date.now();
-        const res = await fetch('/get_csrf_token', { credentials: 'include' });
+        const res = await (window.BolsoNativeFetch || fetch)('/get_csrf_token', { credentials: 'include' });
         noteServerClock(res, t0, Date.now());
         if (!res.ok) throw new Error('ขอ CSRF token ไม่ได้ (' + res.status + ') — ล็อกอิน Shipnity อยู่ไหม?');
         csrf = (await res.json()).token;
@@ -392,7 +392,7 @@
     const stop = () => { if (timer) clearTimeout(timer); };
     try {
       if (ctl) timer = setTimeout(() => ctl.abort(), timeoutMs());
-      res = await fetch('/api/graphql', {
+      res = await (window.BolsoNativeFetch || fetch)('/api/graphql', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
@@ -780,7 +780,7 @@
     form.append('operations', JSON.stringify({ query, variables }));
     form.append('map', JSON.stringify(Object.fromEntries(files.map((f, i) => [String(i), [f.path]]))));
     files.forEach((f, i) => form.append(String(i), f.blob, f.name));
-    const res = await fetch('/api/graphql', { method: 'POST', credentials: 'include', headers: { 'X-CSRF-Token': token }, body: form });
+    const res = await (window.BolsoNativeFetch || fetch)('/api/graphql', { method: 'POST', credentials: 'include', headers: { 'X-CSRF-Token': token }, body: form });
     if ((res.status === 401 || res.status === 403 || res.status === 422) && !retried) {
       await getCsrf(true);
       return gqlUpload(query, variables, files, true);
@@ -792,7 +792,7 @@
   }
 
   async function downloadPicture(url) {
-    const res = await fetch(new URL(url, location.href), { credentials: 'omit' });
+    const res = await (window.BolsoNativeFetch || fetch)(new URL(url, location.href), { credentials: 'omit' });
     if (!res.ok) throw new Error('โหลดรูปไม่ได้ (' + res.status + ')');
     const blob = await res.blob();
     const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
@@ -1591,6 +1591,7 @@
   });
   // For the data check page (healthpage.js, same content-script world) and the Android app's product screen.
   // openReduce is also wired to the "－ ลดสต็อก" row button on Chrome (/product/p).
+  if (window.__bolsoNativeEngine) window.BolsoNativeMover = { error: () => pop && pop.error };
   window.BolsoMoverUI = { open, openCreate: (anchor, code) => openCreate(anchor, code), openFill: (anchor, code) => openFill(anchor, code), openReduce: (anchor, code) => openReduce(anchor, code) };
 
   // Bar shown while rows are ticked in Shipnity's table: move all ticked BL/BFF products at once.
@@ -1806,7 +1807,7 @@
     return M.stockOf(sub, (fillIds || {})[side]).inventory;
   }
   let fillIds = null;
-  if (isList()) ShipnityApi.getStockIds().then((ids) => (fillIds = ids)).catch(() => {}); // only where the buttons live
+  if (!window.__bolsoNativeEngine && isList()) ShipnityApi.getStockIds().then((ids) => (fillIds = ids)).catch(() => {}); // only where the buttons live
 
   // What is still to add for a variant. After "BL went in, BFF failed" only the BFF part is left,
   // with the numbers from that try, so a retry never adds BL twice.
@@ -2453,7 +2454,7 @@
       setTimeout(() => { if (!p || pop === p) close(); window.dispatchEvent(new Event('bolso-mover:changed')); }, 1200);
       return;
     }
-    setTimeout(() => { if (!writing() && (!pop || !p || pop === p)) location.reload(); }, 1200);
+    setTimeout(() => { if (!writing() && (!pop || !p || pop === p)) (window.__bolsoNativeEngine ? close() : location.reload()); }, 1200);
   }
 
   document.addEventListener('click', (ev) => {
@@ -2487,7 +2488,7 @@
       }
       else if (a === 'share') { pop.share = act.dataset.v; refreshFill(); }
       else if (a === 'tomove') { const { anchor, code } = pop; open(anchor, code); }
-      else if (a === 'finish') { if (!pop.busy && !writing()) location.reload(); } // the Vue table doesn't know stock changed
+      else if (a === 'finish') { if (!pop.busy && !writing()) (window.__bolsoNativeEngine ? close() : location.reload()); } // the Vue table doesn't know stock changed
       else if (a === 'inc' && v) { v.qty = Math.min(v.qty + 1, v.row.fromBefore); render(); }
       else if (a === 'dec' && v) { v.qty = Math.max(0, v.qty - 1); render(); }
       else if (a === 'max' && v) { v.qty = v.row.fromBefore; render(); }
@@ -3005,7 +3006,7 @@
   }
 
   function render() {
-    if (!root) return;
+    if (!root || root.hidden) return;
     const s = state;
     if (s.view === 'history') return renderHistory();
     let body;
@@ -3191,10 +3192,11 @@
     render();
   }
 
-  async function show() {
+  async function show(readOnly) {
     if (root) return;
     const el = document.createElement('div');
     el.id = 'bolso-health';
+    if (readOnly) el.hidden = true;
     root = el;
     document.body.appendChild(el);
     let got = {};
@@ -3202,8 +3204,9 @@
     if (root !== el) return;
     state = { shown: {}, status: {}, opened: {}, mult: Number(got.bffMult) || 1.45, pct: Number(got.healthPct) || 50,
       mode: got.healthMode === 'pct' ? 'pct' : 'sales', cover: Number(got.coverDays) || 14, view: location.hash === '#bolso-health-history' ? 'history' : 'check' };
-    load();
-    loadHistory(state.view === 'history');
+    const loading = load();
+    if (!readOnly) loadHistory(state.view === 'history');
+    return loading;
   }
 
   function hide() {
@@ -3303,6 +3306,10 @@
 
   const check = () => { if (/^#bolso-health(-history)?$/.test(location.hash)) show(); };
   window.addEventListener('hashchange', check);
+  if (window.__bolsoNativeEngine) window.BolsoNativeHealth = {
+    show, hide, sections: SECTIONS, info,
+    result: () => ({ total: state.total, result: state.r, error: state.error })
+  };
   check();
 })();
 
@@ -4076,6 +4083,169 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync, { once: true });
   else sync();
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
+// ---- app: native-bridge.js
+// App-only data and dialog adapters for the blank, same-origin WebView.
+(function (root) {
+  if (!root.__bolsoNativeEngine) return;
+
+  const mobile = root.BolsoMobile;
+  const health = root.BolsoNativeHealth;
+  let sample, key, healthRead, activeDialog, loginRedirects = 0;
+  root.BolsoNativeFetch = async function (url, ...args) {
+    const response = await root.fetch(url, ...args);
+    if ((url === '/get_csrf_token' || url === '/api/graphql') && response.redirected &&
+        /\/(?:login|log-in|sign_in|signin|sign-in)(?:[/?#]|$)/i.test(response.url)) loginRedirects++;
+    return response;
+  };
+
+  function errorResult(error, before) {
+    const message = String(error && (error.message || error) || '');
+    return { error: message, loginNeeded: loginRedirects !== before ||
+      /\b401\b|\bunauthenticated\b|\bunauthorized\b|no (?:active )?session|(?:login|sign.?in) required|not (?:logged|signed) in/i.test(message) ||
+      /CSRF token.*\(403\)/i.test(message) };
+  }
+
+  async function loadProducts({ search = '', page = 1, firstPage = page } = {}) {
+    const before = loginRedirects;
+    try {
+      search = search.trim();
+      const api = root.ShipnityApi;
+      const ids = sample ? sample.ids : await api.getStockIds();
+      const nodes = [];
+      let more = false;
+      const matches = sample && sample.nodes.filter(p =>
+        [p.code, p.name, ...p.subproducts.map(s => s.code)].some(s => s.toLowerCase().includes(search.toLowerCase())));
+      const pageSize = sample ? 3 : 20;
+      for (let p = firstPage; p <= page; p++) {
+        const batch = sample ? matches.slice((p - 1) * pageSize, p * pageSize) : await mobile.loadPage(api.gql, search, p);
+        nodes.push(...batch);
+        more = sample ? matches.length > p * pageSize : batch.length >= pageSize;
+        if (!more) { page = p; break; }
+      }
+      const cards = mobile.buildCards(nodes, ids).filter(c => search || !c.other);
+      let next = 0;
+      await Promise.all(Array.from({ length: Math.min(4, cards.length) }, async () => {
+        while (next < cards.length) {
+          const i = next++;
+          const card = cards[i];
+          if (card.other || (card.bl && card.bff)) continue;
+          const prefix = card.bl ? 'BFF' : 'BL';
+          try {
+            const twin = sample ? mobile.pickTwin(sample.nodes, prefix, card.base) : await mobile.findTwin(api.gql, prefix, card.base);
+            if (twin) cards[i] = mobile.mergeTwin(card, [twin], ids);
+            else card.missingTwin = true;
+          } catch (e) {
+            const failure = errorResult(e, before);
+            if (failure.loginNeeded) throw e;
+            card.twinError = failure.error;
+          }
+        }
+      }));
+      const low = new Set(mobile.filterCards(cards, 'low'));
+      const missing = new Set(mobile.filterCards(cards, 'missing'));
+      for (const card of cards) {
+        card.key = card.base == null ? 'other:' + (card.other.id || card.other.code) : 'pair:' + card.base;
+        card.lowBff = low.has(card);
+        card.missingBff = missing.has(card);
+      }
+      return { search, page, more, nodes, ids, cards };
+    } catch (e) {
+      return errorResult(e, before);
+    }
+  }
+
+  async function readHealth() {
+    const before = loginRedirects;
+    try {
+      if (!sample) await health.show(true);
+      const data = sample ? sample.health : health.result();
+      if (data.error) throw new Error(data.error);
+      const row = document.createElement('div');
+      const sections = health.sections.map(({ key, icon, title, hint, open }) => {
+        const list = data.result[key] || [];
+        const rows = list.map(item => {
+          row.innerHTML = health.info(key, item);
+          return [...row.childNodes].map(node => node.textContent.trim()).filter(Boolean).join(' · ');
+        });
+        return { key, icon, title, hint, open: !!open, count: rows.length, rows };
+      });
+      return { total: data.total, result: data.result, sections };
+    } catch (e) {
+      return errorResult(e, before);
+    } finally {
+      if (!sample) health.hide();
+    }
+  }
+
+  function loadHealth() {
+    if (!healthRead) healthRead = readHealth().finally(() => { healthRead = null; });
+    return healthRead;
+  }
+
+  function send(id, data) {
+    root.BolsoAndroid.nativeResult(key, id, JSON.stringify(data));
+  }
+
+  async function openAction(id, action, code) {
+    if (activeDialog || sample) { send(id, { closed: true }); return; }
+    const isHealth = action === 'health';
+    const ui = root.BolsoMoverUI;
+    if (!isHealth && (!code || !['open', 'openFill', 'openCreate', 'openReduce'].includes(action) || !ui || !ui[action])) {
+      send(id, { fallback: true });
+      return;
+    }
+    if (healthRead) await healthRead;
+    const dialogId = isHealth ? 'bolso-health' : 'bolso-mover-pop';
+    const element = () => document.getElementById(dialogId);
+    const before = loginRedirects;
+    try {
+      const opening = isHealth ? health.show() : ui[action](null, code);
+      if (!element()) throw new Error('dialog missing');
+      const observer = new MutationObserver(() => {
+        if (!element() && !document.getElementById('bolso-mover-pop')) finish({ closed: true });
+      });
+      function finish(data) {
+        observer.disconnect();
+        activeDialog = null;
+        root.BolsoShim.flushAll();
+        send(id, data);
+      }
+      activeDialog = { close: () => {
+        const pop = document.getElementById('bolso-mover-pop');
+        const dialog = pop || element();
+        const close = dialog && dialog.querySelector(pop ? '[data-act="close"]' : '[data-close]');
+        if (close) close.click();
+      } };
+      observer.observe(document.body, { childList: true, subtree: true });
+      await opening;
+      if (!element()) return;
+      const error = isHealth ? health.result().error : root.BolsoNativeMover.error();
+      if (error) {
+        const result = errorResult(error, before);
+        if (result.loginNeeded) {
+          activeDialog.close();
+          finish(result);
+        }
+      }
+    } catch (e) {
+      // A dialog that already opened may have started work. Keep its normal close path.
+      if (!element()) send(id, { fallback: true });
+    }
+  }
+
+  root.BolsoNative = {
+    configure(storeKey, fixture) { key = storeKey; sample = fixture; },
+    loadProducts,
+    loadHealth,
+    async request(id, screen, options) {
+      send(id, screen === 'products' ? await loadProducts(options) : await loadHealth());
+    },
+    openAction,
+    closeAction() { if (activeDialog) activeDialog.close(); },
+  };
+})(window);
 
 ;
 })();

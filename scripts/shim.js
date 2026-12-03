@@ -5,6 +5,7 @@
 (function () {
   if (window.BolsoShim) return;
   var host = window.BolsoAndroid || null;
+  var sharedStore = host && typeof host.patch === 'function';
   // The app gives the store key to the top page only (MainActivity.inject); an iframe from another site that sees
   // window.BolsoAndroid has no key and is refused. Kept in this closure, removed from window.
   var key = window.__bolsoStoreKey || '';
@@ -32,7 +33,7 @@
     return '{}';
   }
   function load(ns) {
-    if (!caches[ns]) {
+    if (sharedStore || !caches[ns]) {
       var d = {};
       try {
         var parsed = JSON.parse(rawLoad(ns));
@@ -51,7 +52,13 @@
       else if (window.localStorage) window.localStorage.setItem('bolsoext:' + ns, s);
     } catch (e) {}
   }
-  function save(ns) {
+  function save(ns, changes, clear, remove) {
+    if (sharedStore) {
+      var set = Object.create(null);
+      for (var k in changes) if ('newValue' in changes[k]) set[k] = changes[k].newValue;
+      host.patch(ns, JSON.stringify({ set: set, remove: remove || [], clear: !!clear }), key);
+      return;
+    }
     clearTimeout(timers[ns]);
     timers[ns] = setTimeout(function () { flush(ns); }, 150);
   }
@@ -110,14 +117,15 @@
           changes[k] = { oldValue: d[k], newValue: clone(v) };
           d[k] = v;
         }
-        save(ns);
+        save(ns, changes);
         fire(changes);
       }),
       remove: api(function (keys) {
         var d = load(ns);
         var changes = {};
-        keyList(keys).forEach(function (k) { if (k in d) { changes[k] = { oldValue: d[k] }; delete d[k]; } });
-        save(ns);
+        keys = keyList(keys);
+        keys.forEach(function (k) { if (k in d) { changes[k] = { oldValue: d[k] }; delete d[k]; } });
+        save(ns, changes, false, keys);
         fire(changes);
       }),
       clear: api(function () {
@@ -125,7 +133,7 @@
         var changes = {};
         for (var k in d) changes[k] = { oldValue: d[k] };
         caches[ns] = {};
-        save(ns);
+        save(ns, changes, true);
         fire(changes);
       }),
     };
