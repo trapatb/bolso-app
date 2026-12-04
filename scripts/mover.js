@@ -4435,10 +4435,11 @@
 
   const mobile = root.BolsoMobile;
   const health = root.BolsoNativeHealth;
-  let sample, key, healthRead, healthState, activeFix, activeDialog, loginRedirects = 0;
+  let sample, reportSample, key, healthRead, healthState, activeFix, activeDialog, loginRedirects = 0;
   root.BolsoNativeFetch = async function (url, ...args) {
     const response = await root.fetch(url, ...args);
-    if ((url === '/get_csrf_token' || url === '/api/graphql') && response.redirected &&
+    const path = url.startsWith('/') ? url : new URL(url).pathname;
+    if ((path === '/get_csrf_token' || path === '/api/graphql') && response.redirected &&
         /\/(?:login|log-in|sign_in|signin|sign-in)(?:[/?#]|$)/i.test(response.url)) loginRedirects++;
     return response;
   };
@@ -4446,7 +4447,7 @@
   function errorResult(error, before) {
     const message = String(error && (error.message || error) || '');
     return { error: message, loginNeeded: loginRedirects !== before ||
-      /\b401\b|\bunauthenticated\b|\bunauthorized\b|no (?:active )?session|(?:login|sign.?in) required|not (?:logged|signed) in/i.test(message) ||
+      /\b401\b|\bunauthenticated\b|\bunauthorized\b|กรุณาเข้าสู่ระบบ Shipnity|no (?:active )?session|(?:login|sign.?in) required|not (?:logged|signed) in/i.test(message) ||
       /CSRF token.*\(403\)/i.test(message) };
   }
 
@@ -4638,12 +4639,25 @@
     }
   }
 
+  async function loadReport(screen, options) {
+    const before = loginRedirects;
+    try {
+      if (reportSample) return screen === 'report' ? reportSample.report : reportSample.storefront;
+      const api = root.BolsoReportData;
+      const data = screen === 'report' ? await api.load(options) : await api.storefront(options);
+      return data || { error: 'กรุณาโหลดรายงานใหม่' };
+    } catch (e) {
+      return errorResult(e, before);
+    }
+  }
+
   root.BolsoNative = {
-    configure(storeKey, fixture) { key = storeKey; sample = fixture; },
+    configure(storeKey, fixture, reportFixture) { key = storeKey; sample = fixture; reportSample = reportFixture; },
     loadProducts,
     loadHealth,
     async request(id, screen, options) {
-      send(id, screen === 'products' ? await loadProducts(options) : await loadHealth());
+      if (screen === 'report' || screen === 'report-storefront') send(id, await loadReport(screen, options));
+      else send(id, screen === 'products' ? await loadProducts(options) : await loadHealth());
     },
     openAction,
     fixRow,

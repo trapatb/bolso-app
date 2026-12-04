@@ -1251,9 +1251,10 @@
 // ---- content.js
 (() => {
   'use strict';
-  if (document.getElementById('bolso-sales-report-root')) return;
   const R=globalThis.BolsoReport, S=globalThis.BolsoStock, e=R.escapeHTML;
   const win=typeof window!=='undefined' ? window : globalThis;
+  const headless=win.__bolsoNativeEngine === true;
+  if (!headless && document.getElementById('bolso-sales-report-root')) return;
   const OVERLAY_Z=1000, MENU_ID='wc-navbar-container';
   const PHONE_QUERY='(width < 700px)';
   const phone=win.matchMedia?.(PHONE_QUERY);
@@ -1270,17 +1271,19 @@
   const tabs={today:'วันนี้',sales:'ยอดขาย',stock:'สินค้า',advice:'แนะนำ'};
   let tab='today', salesView='year', stockView='best', stockFilter='';
   const showAllStock={best:false,dead:false};
-  const host=document.createElement('div'); host.id='bolso-sales-report-root';
-  let shadow=host.attachShadow({mode:'open'});
-  if(win.__bolsoApp_report) {
-    // Older Android bundles still append their mobile CSS and enhancer to the outer shadow root.
-    const reportMount=document.createElement('div');
-    reportMount.id='bolso-report-layout';
-    shadow.append(reportMount);
-    shadow=reportMount.attachShadow({mode:'open'});
-  }
-  const style=document.createElement('style');
-  style.textContent=`
+  let host, shadow, screen, reopen, storefront, dialog, dialogHead, dialogBody, chartLabel;
+  function mount() {
+    host=document.createElement('div'); host.id='bolso-sales-report-root';
+    shadow=host.attachShadow({mode:'open'});
+    if(win.__bolsoApp_report) {
+      // Older Android bundles still append their mobile CSS and enhancer to the outer shadow root.
+      const reportMount=document.createElement('div');
+      reportMount.id='bolso-report-layout';
+      shadow.append(reportMount);
+      shadow=reportMount.attachShadow({mode:'open'});
+    }
+    const style=document.createElement('style');
+    style.textContent=`
     :host{--bg:#F5F7FA;--card:#FFFFFF;--ink:#14213D;--muted:#5A6478;--body:#4A5568;--line:#E3E8EF;--light:#EEF1F5;--border:#CBD5E1;--primary:#2563EB;--hero:#1E3A8A;--amber:#F59E0B;--partial:#93C5FD;--good:#15803D;--bad:#C2410C;--bad-bg:#FFF1E7;--bad-strong:#9A3412;--warn-bg:#FEF3C7;--warn:#92400E;--info-bg:#E0ECFF;--info:#1D4E89;--ok-bg:#DCFCE7;--box:#F1F4F9;--track:#E8EEF8}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
@@ -1606,22 +1609,23 @@
       .storefront-dialog .storefront-more{width:100%;color:var(--primary);border-color:var(--line)}
     }
   `;
-  const screen=document.createElement('section'); screen.className='screen'; screen.setAttribute('aria-label','รายงานยอดขายใหม่');
-  const reopen=document.createElement('button'); reopen.className='float'; reopen.textContent='รายงานใหม่'; reopen.hidden=true;
-  const storefront=document.createElement('div'); storefront.className='storefront-backdrop'; storefront.hidden=true;
-  const dialog=document.createElement('div'); dialog.className='card storefront-dialog';
-  dialog.setAttribute('role','dialog'); dialog.setAttribute('aria-modal','true'); dialog.setAttribute('aria-labelledby','storefront-title');
-  const dialogHead=document.createElement('header'); dialogHead.className='storefront-head';
-  dialogHead.innerHTML=`<div><h2 id="storefront-title">หน้าร้านวันนี้</h2><div class="muted" id="storefront-meta"></div></div><div class="controls"><button type="button" class="original" data-action="refresh-storefront" aria-label="รีเฟรช">${icon('reload')}<span>รีเฟรช</span></button><button type="button" class="original" data-action="close-storefront" aria-label="ปิดหน้าร้าน">${icon('close')}</button></div>`;
-  const dialogBody=document.createElement('div');
-  dialog.append(dialogHead,dialogBody);
-  dialog.setAttribute('tabindex','0');
-  storefront.append(dialog);
-  const chartLabel=document.createElement('div');
-  chartLabel.className='chart-label';
-  chartLabel.hidden=true;
-  chartLabel.setAttribute('aria-hidden','true');
-  shadow.append(style,screen,reopen,storefront,chartLabel);
+    screen=document.createElement('section'); screen.className='screen'; screen.setAttribute('aria-label','รายงานยอดขายใหม่');
+    reopen=document.createElement('button'); reopen.className='float'; reopen.textContent='รายงานใหม่'; reopen.hidden=true;
+    storefront=document.createElement('div'); storefront.className='storefront-backdrop'; storefront.hidden=true;
+    dialog=document.createElement('div'); dialog.className='card storefront-dialog';
+    dialog.setAttribute('role','dialog'); dialog.setAttribute('aria-modal','true'); dialog.setAttribute('aria-labelledby','storefront-title');
+    dialogHead=document.createElement('header'); dialogHead.className='storefront-head';
+    dialogHead.innerHTML=`<div><h2 id="storefront-title">หน้าร้านวันนี้</h2><div class="muted" id="storefront-meta"></div></div><div class="controls"><button type="button" class="original" data-action="refresh-storefront" aria-label="รีเฟรช">${icon('reload')}<span>รีเฟรช</span></button><button type="button" class="original" data-action="close-storefront" aria-label="ปิดหน้าร้าน">${icon('close')}</button></div>`;
+    dialogBody=document.createElement('div');
+    dialog.append(dialogHead,dialogBody);
+    dialog.setAttribute('tabindex','0');
+    storefront.append(dialog);
+    chartLabel=document.createElement('div');
+    chartLabel.className='chart-label';
+    chartLabel.hidden=true;
+    chartLabel.setAttribute('aria-hidden','true');
+    shadow.append(style,screen,reopen,storefront,chartLabel);
+  }
   let currentTop=-1, observedMenu=null, opened=false;
   function applyOffset(top) {
     const safeTop=Number.isFinite(top) && top>0 ? top : 0;
@@ -1642,7 +1646,7 @@
   }
   const ResizeObs=typeof win.ResizeObserver==='function' ? win.ResizeObserver : (typeof ResizeObserver==='function' ? ResizeObserver : null);
   const MutationObs=typeof win.MutationObserver==='function' ? win.MutationObserver : (typeof MutationObserver==='function' ? MutationObserver : null);
-  const resizeObserver=ResizeObs ? new ResizeObs(()=>syncMenuOffset()) : null;
+  const resizeObserver=!headless && ResizeObs ? new ResizeObs(()=>syncMenuOffset()) : null;
   function syncMenuOffset() {
     const menu=document.getElementById(MENU_ID);
     if(menu!==observedMenu) {
@@ -1652,19 +1656,12 @@
     }
     if(opened) applyOffset(menuTop(observedMenu));
   }
-  applyOffset(0);
-  document.documentElement.append(host);
-  if(typeof win.addEventListener==='function') win.addEventListener('resize',syncMenuOffset);
-  const mutationObserver=MutationObs ? new MutationObs(()=>syncMenuOffset()) : null;
-  if(mutationObserver && document.documentElement && typeof mutationObserver.observe==='function') {
-    mutationObserver.observe(document.documentElement,{childList:true,subtree:true});
-  }
-  const gqlClient=S.createGraphQLClient({fetchFn:(u,o)=>fetch(u,o),origin:location.origin});
+  const gqlClient=S.createGraphQLClient({fetchFn:(u,o)=>headless && win.BolsoNativeFetch ? win.BolsoNativeFetch(u,o) : fetch(u,o),origin:location.origin});
   const storefrontCache=new Map();
   let storefrontRequest=null, storefrontData=null, storefrontItemsOpen=false;
   let saved=[],savedScroll={x:0,y:0},version=0,controller=null,warehouses=[];
-  let stockVersion=0,stockController=null,stockState={status:'idle',data:null,error:null};
-  let dailyBaseVersion=0,dailyBaseController=null,dailyBaseLoad=null,dailyViewVersion=0,dailyViewController=null;
+  let stockVersion=0,stockController=null,stockLoad,stockState={status:'idle',data:null,error:null};
+  let dailyBaseVersion=0,dailyBaseController=null,dailyBaseLoad=null,dailyViewVersion=0,dailyViewController=null,dailyViewLoad;
   const dailyCache=new Map();
   let selectedDailyMonth='',userSelectedDailyMonth=false;
   let dailyBase={status:'idle',today:null,prevMonth:null,currentKey:'',prevKey:'',dateISO:'',error:null};
@@ -1711,10 +1708,7 @@
     chartLabel.style.setProperty('left',x+'px');
     chartLabel.style.setProperty('top',Math.max(chartLabel.offsetHeight+8,rect.top-6)+'px');
   }
-  for(const surface of [screen,storefront]) {
-    surface.addEventListener('focusin',showChartLabel);
-    surface.addEventListener('scroll',positionChartLabel,true);
-  }
+
 
   function syncViews() {
     const mobile=Boolean(phone?.matches);
@@ -1795,122 +1789,138 @@
     customRange={start:check.start,end:check.end,days:check.days};
     load();
   }
-  reopen.addEventListener('click',()=>{open();screen.querySelector('button')?.focus();});
-  screen.addEventListener('click',ev=>{
-    showChartLabel(ev);
-    const button=ev.target.closest('button'); if(!button) return;
-    const {tab:next,salesView:sales,stockView:stock,stockFilter:filter}=button.dataset;
-    if(next) switchTab(next);
-    if(sales || stock || filter!==undefined) {
-      if(sales) salesView=sales;
-      if(stock) stockView=stock;
-      if(filter!==undefined) stockFilter=filter;
-      syncViews();
+  function wirePage() {
+    applyOffset(0);
+    document.documentElement.append(host);
+    if(typeof win.addEventListener==='function') win.addEventListener('resize',syncMenuOffset);
+    if(MutationObs && document.documentElement) {
+      new MutationObs(()=>syncMenuOffset()).observe(document.documentElement,{childList:true,subtree:true});
     }
-    if(button.dataset.action==='go-advice') switchTab('advice',true);
-    if(button.dataset.action==='more-best' || button.dataset.action==='more-dead') {
-      const table=button.dataset.action==='more-best'?'best':'dead';
-      const expanded=showAllStock[table]=!showAllStock[table];
-      const total=table==='best'?20:stockState.data.deadStock.items.length;
-      screen.querySelector('#'+table+'-table')?.classList.toggle('show-all',expanded);
-      button.setAttribute('aria-expanded',String(expanded));
-      button.textContent=expanded?'ดู 5 อันดับแรก':`ดูทั้ง ${total} อันดับ`;
-    }
-    if(button.dataset.action==='reload') load(true);
-    if(button.dataset.advice) {
-      const id=button.dataset.advice;
-      const panel=screen.querySelector('#advice-'+id);
-      if(panel) {
-        panel.hidden=!panel.hidden;
-        if(panel.hidden) adviceOpen.delete(id); else adviceOpen.add(id);
-        button.setAttribute('aria-expanded',String(!panel.hidden));
-      }
-    }
-    if(button.dataset.action==='close') close();
-    if(button.dataset.action==='retry') load();
-    if(button.dataset.action==='retry-stock') loadStock();
-    if(button.dataset.action==='retry-daily') retryDaily();
-    if(button.dataset.action==='open-storefront') openStorefront();
-    if(button.dataset.action==='retry-monthly-channels' && lastReport && monthlyChannels?.status==='error') {
-      monthlyChannels=null;
-      prepareMonthlyChannels(lastReport.date);
-      updateMonthlyChannelsUI();
-      pumpMonthlyChannels();
-    }
-    if(button.dataset.action==='custom-range') applyCustomRange();
-    if(button.dataset.action==='clear-range' || button.dataset.period && (customRange || button.dataset.period!==period)) {
-      if(button.dataset.action==='clear-range') draftStart=draftEnd='';
-      customRange=null; rangeError=''; period=button.dataset.period || period; load();
-    }
-  });
-  function onDateInput(ev) {
-    if(ev.target.id==='custom-start') { draftStart=ev.target.value; if(rangeError) showRangeError(''); }
-    if(ev.target.id==='custom-end') { draftEnd=ev.target.value; if(rangeError) showRangeError(''); }
+    wireControls();
   }
-  screen.addEventListener('input',onDateInput);
-  screen.addEventListener('change',ev=>{
-    onDateInput(ev);
-    if(ev.target.id==='warehouse'){
-      warehouse=ev.target.value;
-      monthlyChannels?.controller?.abort();
-      monthlyChannels=null;
-      resetDaily();
-      load();
+  function wireControls() {
+    for(const surface of [screen,storefront]) {
+      surface.addEventListener('focusin',showChartLabel);
+      surface.addEventListener('scroll',positionChartLabel,true);
     }
-    if(ev.target.id==='daily-month'){selectDailyMonth(ev.target.value);}
-  });
-  screen.addEventListener('keydown',ev=>{
-    if(ev.key==='Escape' && storefront.hidden && !hideChartLabel()) close();
-    if(!ev.target.dataset?.tab) return;
-    const ids=Object.keys(tabs), index=ids.indexOf(tab);
-    const next={ArrowLeft:ids.at(index-1),ArrowRight:ids[(index+1)%ids.length],Home:ids[0],End:ids.at(-1)}[ev.key];
-    if(next) {
-      ev.preventDefault();
-      switchTab(next,true);
-    }
-  });
-  function storefrontEscape(ev) {
-    if(ev.key==='Escape' && !storefront.hidden) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      if(!hideChartLabel()) closeStorefront();
-    }
-  }
-  if(typeof win.addEventListener==='function') win.addEventListener('keydown',storefrontEscape,true);
-  storefront.addEventListener('click',ev=>{
-    showChartLabel(ev);
-    if(ev.target===storefront) {
-      closeStorefront();
-      return;
-    }
-    const action=ev.target.closest('button')?.dataset.action;
-    if(action==='close-storefront') closeStorefront();
-    if(action==='more-storefront-items') {
-      const more=dialogBody.querySelector('#storefront-extra-items');
-      if(more) {
-        storefrontItemsOpen=more.hidden;
-        more.hidden=!storefrontItemsOpen;
-        const button=ev.target.closest('button');
-        button.setAttribute('aria-expanded',String(storefrontItemsOpen));
-        button.textContent=storefrontItemsOpen?'ดูน้อยลง':`ดูทั้งหมด (${storefrontData.details.items.length})`;
+
+    reopen.addEventListener('click',()=>{open();screen.querySelector('button')?.focus();});
+    screen.addEventListener('click',ev=>{
+      showChartLabel(ev);
+      const button=ev.target.closest('button'); if(!button) return;
+      const {tab:next,salesView:sales,stockView:stock,stockFilter:filter}=button.dataset;
+      if(next) switchTab(next);
+      if(sales || stock || filter!==undefined) {
+        if(sales) salesView=sales;
+        if(stock) stockView=stock;
+        if(filter!==undefined) stockFilter=filter;
+        syncViews();
       }
+      if(button.dataset.action==='go-advice') switchTab('advice',true);
+      if(button.dataset.action==='more-best' || button.dataset.action==='more-dead') {
+        const table=button.dataset.action==='more-best'?'best':'dead';
+        const expanded=showAllStock[table]=!showAllStock[table];
+        const total=table==='best'?20:stockState.data.deadStock.items.length;
+        screen.querySelector('#'+table+'-table')?.classList.toggle('show-all',expanded);
+        button.setAttribute('aria-expanded',String(expanded));
+        button.textContent=expanded?'ดู 5 อันดับแรก':`ดูทั้ง ${total} อันดับ`;
+      }
+      if(button.dataset.action==='reload') load(true);
+      if(button.dataset.advice) {
+        const id=button.dataset.advice;
+        const panel=screen.querySelector('#advice-'+id);
+        if(panel) {
+          panel.hidden=!panel.hidden;
+          if(panel.hidden) adviceOpen.delete(id); else adviceOpen.add(id);
+          button.setAttribute('aria-expanded',String(!panel.hidden));
+        }
+      }
+      if(button.dataset.action==='close') close();
+      if(button.dataset.action==='retry') load();
+      if(button.dataset.action==='retry-stock') loadStock();
+      if(button.dataset.action==='retry-daily') retryDaily();
+      if(button.dataset.action==='open-storefront') openStorefront();
+      if(button.dataset.action==='retry-monthly-channels' && lastReport && monthlyChannels?.status==='error') {
+        monthlyChannels=null;
+        prepareMonthlyChannels(lastReport.date);
+        updateMonthlyChannelsUI();
+        pumpMonthlyChannels();
+      }
+      if(button.dataset.action==='custom-range') applyCustomRange();
+      if(button.dataset.action==='clear-range' || button.dataset.period && (customRange || button.dataset.period!==period)) {
+        if(button.dataset.action==='clear-range') draftStart=draftEnd='';
+        customRange=null; rangeError=''; period=button.dataset.period || period; load();
+      }
+    });
+    function onDateInput(ev) {
+      if(ev.target.id==='custom-start') { draftStart=ev.target.value; if(rangeError) showRangeError(''); }
+      if(ev.target.id==='custom-end') { draftEnd=ev.target.value; if(rangeError) showRangeError(''); }
     }
-    if(action==='refresh-storefront' || action==='retry-storefront') {
-      if(action==='retry-storefront') dialogHead.querySelector('[data-action="refresh-storefront"]')?.focus();
-      loadStorefront(true);
-    }
-  });
-  storefront.addEventListener('keydown',ev=>{
-    storefrontEscape(ev);
-    if(ev.key==='Tab') {
-      const tabbable=dialog.querySelectorAll('button, [tabindex="0"]');
-      const first=dialog, last=tabbable[tabbable.length-1];
-      if(ev.shiftKey ? ev.target===first : ev.target===last) {
+    screen.addEventListener('input',onDateInput);
+    screen.addEventListener('change',ev=>{
+      onDateInput(ev);
+      if(ev.target.id==='warehouse'){
+        warehouse=ev.target.value;
+        monthlyChannels?.controller?.abort();
+        monthlyChannels=null;
+        resetDaily();
+        load();
+      }
+      if(ev.target.id==='daily-month'){selectDailyMonth(ev.target.value);}
+    });
+    screen.addEventListener('keydown',ev=>{
+      if(ev.key==='Escape' && storefront.hidden && !hideChartLabel()) close();
+      if(!ev.target.dataset?.tab) return;
+      const ids=Object.keys(tabs), index=ids.indexOf(tab);
+      const next={ArrowLeft:ids.at(index-1),ArrowRight:ids[(index+1)%ids.length],Home:ids[0],End:ids.at(-1)}[ev.key];
+      if(next) {
         ev.preventDefault();
-        (ev.shiftKey ? last : first).focus();
+        switchTab(next,true);
+      }
+    });
+    function storefrontEscape(ev) {
+      if(ev.key==='Escape' && !storefront.hidden) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if(!hideChartLabel()) closeStorefront();
       }
     }
-  });
+    if(typeof win.addEventListener==='function') win.addEventListener('keydown',storefrontEscape,true);
+    storefront.addEventListener('click',ev=>{
+      showChartLabel(ev);
+      if(ev.target===storefront) {
+        closeStorefront();
+        return;
+      }
+      const action=ev.target.closest('button')?.dataset.action;
+      if(action==='close-storefront') closeStorefront();
+      if(action==='more-storefront-items') {
+        const more=dialogBody.querySelector('#storefront-extra-items');
+        if(more) {
+          storefrontItemsOpen=more.hidden;
+          more.hidden=!storefrontItemsOpen;
+          const button=ev.target.closest('button');
+          button.setAttribute('aria-expanded',String(storefrontItemsOpen));
+          button.textContent=storefrontItemsOpen?'ดูน้อยลง':`ดูทั้งหมด (${storefrontData.details.items.length})`;
+        }
+      }
+      if(action==='refresh-storefront' || action==='retry-storefront') {
+        if(action==='retry-storefront') dialogHead.querySelector('[data-action="refresh-storefront"]')?.focus();
+        loadStorefront(true);
+      }
+    });
+    storefront.addEventListener('keydown',ev=>{
+      storefrontEscape(ev);
+      if(ev.key==='Tab') {
+        const tabbable=dialog.querySelectorAll('button, [tabindex="0"]');
+        const first=dialog, last=tabbable[tabbable.length-1];
+        if(ev.shiftKey ? ev.target===first : ev.target===last) {
+          ev.preventDefault();
+          (ev.shiftKey ? last : first).focus();
+        }
+      }
+    });
+  }
 
   function openStorefront() {
     if(!storefront.hidden) return;
@@ -1956,13 +1966,13 @@
     if(meta) meta.textContent='';
     dialogBody.innerHTML='<p class="loading" role="status">กำลังโหลดรายละเอียดหน้าร้าน…</p>';
     try {
-      const orders=await gqlClient.fetchAllPages(S.STOREFRONT_QUERY,{s:dates.start,e:dates.end},'orderList',request.signal);
+      const details=await fetchStorefront(dates,wh,request.signal);
       if(request!==storefrontRequest || wh!==warehouse) return;
       if(!customRange && R.bangkokTodayISO()!==dates.today) {
         loadStorefront();
         return;
       }
-      storefrontData={at:now,details:R.storefrontDetails(orders,dates,wh)};
+      storefrontData={at:now,details};
       storefrontCache.set(key,storefrontData);
       renderStorefront();
     } catch(err) {
@@ -1974,6 +1984,10 @@
     }
   }
   const storefrontClosed=(iso,at)=>iso<R.bangkokTodayISO(at) || R.dayClosed(at);
+  async function fetchStorefront(dates,wh,signal) {
+    const orders=await gqlClient.fetchAllPages(S.STOREFRONT_QUERY,{s:dates.start,e:dates.end},'orderList',signal);
+    return R.storefrontDetails(orders,dates,wh);
+  }
   function storefrontLastYear(date) {
     const year=R.bangkokDate(lastReport.date).year;
     return date.year===year ? lastReport.previous.rows['ขายหน้าร้าน'][date.month-1] : null;
@@ -1987,6 +2001,14 @@
     const compact=magnitude>=1e6 ? (value/1e6).toFixed(2)+' ล้าน' : R.compactSales(value);
     return `<span class="money" title="${e(R.money(value))}"><span class="money-full">${full}</span><span class="money-compact">฿${e(compact)}</span></span>`;
   }
+  function popupTarget(details,wh) {
+    const date=R.parseISODate(details.today);
+    const daily=dailyCache.get(dailyCacheKey(wh,R.monthKey(date.year,date.month))) || dailyBase.currentMonth;
+    return R.storefrontTarget(details,storefrontLastYear(date),daily);
+  }
+  function storefrontGoal(sales,{target,basis}) {
+    return {target,basis,gap:sales-target,progress:target>0 ? Math.max(0,Math.min(100,sales/target*100)) : 0};
+  }
   function renderStorefront() {
     if(!storefrontData) return;
     const {at,details}=storefrontData;
@@ -1994,10 +2016,8 @@
     const isToday=today===R.bangkokTodayISO();
     const closed=!isToday || R.dayClosed(at);
     const dayText=isToday?'วันนี้':shortDate(today);
-    const date=R.parseISODate(today);
-    const daily=dailyCache.get(dailyCacheKey(warehouse,R.monthKey(date.year,date.month))) || dailyBase.currentMonth;
-    const {target,basis}=R.storefrontTarget(details,storefrontLastYear(date),daily);
-    const gap=target-current.sales;
+    const {target,basis,gap:salesGap,progress}=storefrontGoal(current.sales,popupTarget(details,warehouse));
+    const gap=-salesGap;
     const targetStatus=gap>0 ? (closed?'ขาดเป้า ':'เหลืออีก ')+moneyValue(gap)
       : gap<0 ? (closed?'ถึงเป้าแล้ว · ':'')+'เกินเป้า '+moneyValue(-gap)
       : target>0 || closed ? 'ถึงเป้าแล้ว' : 'ฐานเฉลี่ยไม่เป็นบวก';
@@ -2045,7 +2065,7 @@
     dialogBody.innerHTML=`
       ${current.bills?'':`<p>${dayText}ยังไม่มีบิลหน้าร้าน</p>`}
       <div class="storefront-pair storefront-summary"><section class="storefront-goal"><h3>เป้า${isToday?'':' '}${dayText}</h3><p>ขายแล้ว <strong class="big">${moneyValue(current.sales)}</strong> · เป้า ${moneyValue(target)}</p>
-        <progress aria-label="ความคืบหน้าเป้า${isToday?'':' '}${dayText}" max="100" value="${target>0?Math.max(0,Math.min(100,current.sales/target*100)):0}"></progress>
+        <progress aria-label="ความคืบหน้าเป้า${isToday?'':' '}${dayText}" max="100" value="${progress}"></progress>
         <p>${targetStatus} · ${e(basis)}</p></section>
       <section class="storefront-bills"><h3>จำนวนบิลและยอดเฉลี่ยต่อบิล</h3>
         <p><strong class="big">${num(current.bills)} บิล</strong><span>เฉลี่ย <strong>${moneyValue(current.average)}</strong></span></p></section>
@@ -2065,9 +2085,13 @@
 
   }
 
-  function header(date) {
+  function warehouseOptions() {
     const opts=[{id:'',name:'ทุกคลัง'},...warehouses.filter(w=>w.id!=='')];
     if(warehouse && !opts.some(w=>w.id===warehouse)) opts.push({id:warehouse,name:'คลังที่เลือก ('+warehouse+')'});
+    return opts;
+  }
+  function header(date) {
+    const opts=warehouseOptions();
     const day=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(date);
     return `<header class="top"><div><div class="muted">BOLSO · ข้อมูลจาก Shipnity · อัปเดต ${e(timeFormat.format(date))} น.</div><h1 class="desktop-only">วันนี้ร้านไปได้ดีแค่ไหน</h1><h1 class="phone-heading phone-only">${tabs[tab]}</h1><div class="muted">${e(day)}</div></div>
       <div class="controls"><label class="field">คลังสินค้า<select id="warehouse" aria-label="เลือกคลังสินค้า">${opts.map(w=>`<option value="${e(w.id)}" ${w.id===warehouse?'selected':''}>${e(w.name)}</option>`).join('')}</select></label>
@@ -2085,19 +2109,28 @@
   function card(title,body,sub='',cls='',view='') {return `<section class="card ${cls}"${view?` data-view="${view}"`: ''}><h2>${e(title)}</h2>${sub?`<p class="sub">${e(sub)}</p>`:''}${body}</section>`;}
   function bars(items,category=false) {
     if(!items.length) return '<p class="empty">ไม่มีข้อมูลในช่วงที่เลือก</p>';
-    const grouped=R.topGroups(items), total=R.sum(items.map(x=>x.value)), max=Math.max(...grouped.map(x=>Math.abs(x.value)),1);
-    return `<div class="bars">${grouped.map(x=>`<div class="bar-row"><span class="bar-name">${e(x.name)}</span><span class="amount">${e(R.money(x.value))} <small class="muted">${e(R.percent(R.ratio(x.value,total)))}</small></span><div class="track"><div class="fill ${x.name===(category?'ไม่ระบุหมวด':'ไม่ระบุ')?'amber':''}" style="width:${Math.min(100,Math.abs(x.value)/max*100)}%"></div></div></div>`).join('')}</div>`;
+    const grouped=breakdownGroups(items), max=Math.max(...grouped.map(x=>Math.abs(x.value)),1);
+    return `<div class="bars">${grouped.map(x=>`<div class="bar-row"><span class="bar-name">${e(x.name)}</span><span class="amount">${e(R.money(x.value))} <small class="muted">${e(R.percent(x.share))}</small></span><div class="track"><div class="fill ${x.name===(category?'ไม่ระบุหมวด':'ไม่ระบุ')?'amber':''}" style="width:${Math.min(100,Math.abs(x.value)/max*100)}%"></div></div></div>`).join('')}</div>`;
   }
   function rangeLabelOf(activeRange, activePeriod) {
     return activeRange ? R.formatThaiRange(activeRange.start, activeRange.end) : periods[activePeriod];
   }
   const adviceOpen=new Set();
   const adviceMoney=value=>value===null ? '-' : e(R.money(value,0));
-  function adviceSections(report) {
+  function adviceData(report) {
     const stockData=stockState.status==='ready' ? stockState.data : null;
     const {prevMonth,currentMonth}=dailyBase;
     const tips=R.advice(report.current,report.previous,report.pdata,report.date,stockData,{prevMonth,currentMonth},monthlyChannels,stockState.status);
     const plan=R.todayPlan(tips,stockState.status);
+    const target=tips.find(t=>t.id==='monthly-target');
+    const campaign=tips.find(t=>t.id==='campaign');
+    const drop=tips.find(t=>t.id==='channel-drop');
+    const groups=[['bad','ต้องแก้','badge-urgent'],['good','ทำได้ดี','badge-ok'],['todo','ข้อมูลต้องเติม','badge-watch']]
+      .map(([kind,label,cls])=>({kind,label,cls,items:tips.filter(t=>t!==target && t!==campaign && t!==drop && t.kind===kind)}));
+    return {stockData,plan,target,campaign,drop,groups};
+  }
+  function adviceSections(report) {
+    const {stockData,plan,target,campaign,drop,groups}=adviceData(report);
     const date=R.bangkokTodayISO(report.date);
     const today=`<div class="advice-head"><h2>ต้องทำวันนี้</h2><time datetime="${e(date)}">${e(R.formatThaiDate(date))}${stockData?' · สต็อกรวมทุกคลัง':''}</time></div>
       ${plan.stockNote ? `<p class="today-stock-note" role="status">${e(plan.stockNote)}</p>` : ''}
@@ -2107,9 +2140,6 @@
         ${t.sku ? `<div class="code">${e(t.sku)}</div>` : ''}
         <p>${e(t.fact || t.detail)}</p><p class="task-note">${e(t.note || t.action)}</p></section>`).join('')}</div>`
         : '<p class="muted">ยังไม่มีรายการที่ต้องทำวันนี้</p>'}`;
-    const target=tips.find(t=>t.id==='monthly-target');
-    const campaign=tips.find(t=>t.id==='campaign');
-    const drop=tips.find(t=>t.id==='channel-drop');
     const toggle=(id,label,cls)=>`<button type="button" class="advice-toggle ${cls}" data-advice="${id}" aria-controls="advice-${id}" aria-expanded="${adviceOpen.has(id)}">${e(label)}</button>`;
     const rows=(id,body)=>`<div id="advice-${id}"${adviceOpen.has(id)?'':' hidden'}>${body}</div>`;
     const shortage=campaign.items || [];
@@ -2125,18 +2155,22 @@
         <span class="badge badge-urgent">▼ ${e(R.percent(t.drop))}</span><span>หาย ${adviceMoney(t.lost)}</span><div class="drop-action">→ ${e(t.action)}</div></div>`).join('')
       : `<p role="status">${e(drop.detail)}</p>`}</section>` : '';
     const tipBody=t=>`<p>${e(t.detail)}</p>${t.action ? `<p>${e(t.action)}</p>` : ''}`;
-    const groups=[['bad','ต้องแก้','badge-urgent'],['good','ทำได้ดี','badge-ok'],['todo','ข้อมูลต้องเติม','badge-watch']].map(([kind,label,cls])=>{
-      const items=tips.filter(t=>t!==target && t!==campaign && t!==drop && t.kind===kind);
+    const groupMarkup=groups.map(({kind,label,cls,items})=>{
       const body=items.map(t=>`<article><strong>${e(t.title)}</strong>${tipBody(t)}${t.items ?
         `<ul>${t.items.map(item=>`<li><strong>${e(item.title)}</strong>${tipBody(item)}</li>`).join('')}</ul>` : ''}</article>`).join('');
       return [toggle(kind,`${label} (${items.length})`,cls),rows(kind,body || '<p class="muted">ยังไม่มีข้อสรุปตามเกณฑ์จากข้อมูลที่แสดง</p>')];
     });
     return {today,campaign:campaignBody,drop:dropBody,goal:target ? adviceTarget(target) : '',month:target ? adviceTarget(target,true) : '',
-      other:`<div class="advice-pills">${groups.map(g=>g[0]).join('')}</div>${groups.map(g=>g[1]).join('')}`};
+      other:`<div class="advice-pills">${groupMarkup.map(g=>g[0]).join('')}</div>${groupMarkup.map(g=>g[1]).join('')}`};
   }
-  function adviceTarget({month:{sold,target,needed,average,remainingDays},kind,reached,detail,action},compact=false) {
-    const onPace=kind==='good', percent=sold/target*100, progress=Math.max(0,Math.min(100,percent));
-    const status=reached?'ถึงเป้า':onPace?'ตามแผน':'ต้องเร่ง';
+  function targetData({month,kind,reached,detail,action}) {
+    const percent=month.sold/month.target*100;
+    return {...month,kind,detail,action,percent,progress:Math.max(0,Math.min(100,percent)),
+      status:reached?'ถึงเป้า':kind==='good'?'ตามแผน':'ต้องเร่ง'};
+  }
+  function adviceTarget(targetTip,compact=false) {
+    const {sold,target,needed,average,remainingDays,kind,detail,action,percent,progress,status}=targetData(targetTip);
+    const onPace=kind==='good';
     const track=`<div class="track" role="progressbar" aria-label="ความคืบหน้าเป้าเดือนนี้" aria-valuenow="${progress}" aria-valuetext="${e(R.percent(percent))}">
         <div class="fill ${onPace?'':'behind'}" style="width:${progress}%"></div></div>`;
     if(compact) return `<section class="card kpi"><div class="kpi-title">ยอดขายเดือนนี้ (เป้าเดือน)</div><div class="big">${moneyValue(sold,0)}</div>
@@ -2177,29 +2211,33 @@
     for(const slot of slots) slot.innerHTML=sections[slot.dataset.adviceSlot];
     return true;
   }
-  function dailyKpiInner() {
-    const {date,activeRange,storefrontDay}=lastReport;
+  function storefrontKpi({date,activeRange,storefrontDay}) {
     const today=R.bangkokTodayISO(date), iso=activeRange?.end || today;
     const historical=iso!==today, closed=storefrontClosed(iso,date);
     const state=historical ? storefrontDay : dailyBase;
-    const title=`<span class="kpi-head"><span class="kpi-title">${storefrontTitle(iso,date)}</span>${dayBadge(closed,!closed?' · ตัด 20:30':'')}</span>`;
-    const button=body=>`<button type="button" class="storefront-trigger" data-action="open-storefront" aria-haspopup="dialog">${title}${body}<span class="storefront-hint">ดูรายละเอียด</span></button>`;
-    if(!state || state.status==='idle' || state.status==='loading') {
-      return button('<span class="big muted">…</span><span class="kpi-sub">กำลังโหลดยอดขายรายวัน…</span>');
-    }
-    if(state.status==='error') {
-      return button(`<span class="big muted">-</span><span class="change bad">โหลดข้อมูลรายวันไม่สำเร็จ</span><span class="kpi-sub">${e(state.error)}</span>`)+
-        '<button type="button" class="kpi-retry" data-action="retry-daily">ลองใหม่</button>';
-    }
+    const info={date:iso,historical,closed,title:storefrontTitle(iso,date),badge:dayLabel(closed)};
+    if(state?.status!=='ready') return {...info,status:state?.status || 'idle',error:state?.error};
     const t=state.today, dow=t.todayDay.weekdayFull;
     const lwTitle=`เทียบวัน${dow}ที่ ${R.formatThaiDate(t.lastWeekISO)} (${R.money(t.lastWeekSales)})`;
     const pct=t.vsLastWeekPct, arrow=pct>0?'▲ ':pct<0?'▼ ':'';
     const day=R.parseISODate(t.todayISO);
     const previousDays=[...(state.prevMonth?.days || []),...state.currentMonth.days.slice(0,day.day-1)];
     const weekdayAverage=R.sum([7,14,21].map(n=>previousDays.at(-n)?.storefront ?? 0))/3;
-    const {target,basis}=R.storefrontTarget({today:t.todayISO,current:{sales:t.todaySales},weekdayAverage},storefrontLastYear(day),state.currentMonth);
-    const gap=t.todaySales-target;
-    const progress=target>0 ? Math.max(0,Math.min(100,t.todaySales/target*100)) : 0;
+    const target=R.storefrontTarget({today:t.todayISO,current:{sales:t.todaySales},weekdayAverage},storefrontLastYear(day),state.currentMonth);
+    return {...info,status:'ready',t,dow,lwTitle,pct,arrow,...storefrontGoal(t.todaySales,target)};
+  }
+  function dailyKpiInner() {
+    const info=storefrontKpi(lastReport);
+    const {closed,historical,date:iso,t,dow,lwTitle,pct,arrow,target,basis,gap,progress}=info;
+    const title=`<span class="kpi-head"><span class="kpi-title">${info.title}</span>${dayBadge(closed,!closed?' · ตัด 20:30':'')}</span>`;
+    const button=body=>`<button type="button" class="storefront-trigger" data-action="open-storefront" aria-haspopup="dialog">${title}${body}<span class="storefront-hint">ดูรายละเอียด</span></button>`;
+    if(info.status==='idle' || info.status==='loading') {
+      return button('<span class="big muted">…</span><span class="kpi-sub">กำลังโหลดยอดขายรายวัน…</span>');
+    }
+    if(info.status==='error') {
+      return button(`<span class="big muted">-</span><span class="change bad">โหลดข้อมูลรายวันไม่สำเร็จ</span><span class="kpi-sub">${e(info.error)}</span>`)+
+        '<button type="button" class="kpi-retry" data-action="retry-daily">ลองใหม่</button>';
+    }
     return button(`<span class="big">${moneyValue(t.todaySales)}</span>
       <span class="kpi-sub" title="${e(basis)}">เป้า ${moneyValue(target)} · <strong class="${gap>=0?'good':closed?'bad':'neutral'}">${gap>0?'เกิน ':gap<0?(closed?'ขาด ':'เหลืออีก '):''}${gap===0?(target>0?'ถึงเป้าแล้ว':'ฐานเฉลี่ยไม่เป็นบวก'):moneyValue(Math.abs(gap))}</strong></span>
       <span class="track" role="progressbar" aria-label="ความคืบหน้าเป้า${historical?' '+shortDate(iso):'วันนี้'}" aria-valuenow="${progress}"><span class="fill" style="width:${progress}%"></span></span>
@@ -2258,6 +2296,7 @@
     return `<section class="card wide"><div class="daily-head"><div><h2>ยอดขายหน้าร้านรายวัน</h2><p class="sub">${e(sub)}</p></div>${select}</div><div id="bolso-daily-body-slot">${dailyCardBody(report)}</div></section>`;
   }
   function updateDailyUI() {
+    if(headless) return;
     if(!lastReport) return;
     renderStorefront();
     if(storefront.hidden) hideChartLabel();
@@ -2297,6 +2336,7 @@
     }).join('')}</div>`;
   }
   function updateMonthlyChannelsUI() {
+    if(headless) return;
     if(!lastReport) return;
     if(storefront.hidden) hideChartLabel();
     const slot=screen.querySelector('#bolso-monthly-channels-slot');
@@ -2306,9 +2346,7 @@
   }
   function comparisonCard(report) {
     const {pdata,prevCustom,activeRange}=report;
-    const cmp=R.comparePeriods(pdata,prevCustom?.data || {});
-    const curLabel=rangeLabelOf(activeRange,report.activePeriod);
-    const prevLabel=prevCustom && R.formatThaiRange(prevCustom.range.start,prevCustom.range.end);
+    const {comparison:cmp,label:curLabel,previousLabel:prevLabel}=rangeData(report);
     const boxes=[
       ['ยอดขาย',moneyValue(cmp.sales),cmp.salesChange,moneyValue(cmp.prevSales)],
       ['กำไร',prevCustom || pdata.products.length ? moneyValue(cmp.profit) : '-',cmp.profitChange,moneyValue(cmp.prevProfit)],
@@ -2359,6 +2397,7 @@
     return bestCard+deadCard;
   }
   function updateStockUI() {
+    if(headless) return;
     if(!lastReport) return;
     const stockSlot=screen.querySelector('#bolso-stock-slot');
     if(stockSlot && updateAdviceUI()) {
@@ -2368,10 +2407,39 @@
       render(lastReport);
     }
   }
+  function yearData({current,previous,date}) {
+    const s=R.summarize(current,previous,date), year=s.clock.year, months=R.MONTHS.slice(0,s.end);
+    return {s,year,months,cur:current.rows['ยอดขายรวม'].slice(0,s.end),prev:previous.rows['ยอดขายรวม'].slice(0,s.end),
+      online:current.rows['ออนไลน์'],store:current.rows['ขายหน้าร้าน']};
+  }
+  function monthlyTable(current,s,months,cur,prev) {
+    const metrics=['ยอดขายรวม','ออนไลน์','ขายหน้าร้าน','กำไรขั้นต้น','อัตรากำไรขั้นต้น','เทียบปีก่อน',...R.LABELS.filter(name=>!['ยอดขายรวม','ออนไลน์','ขายหน้าร้าน','กำไรขั้นต้น'].includes(name))];
+    const rows=[...months,'รวม'].map((month,i)=>{
+      const total=i===months.length;
+      const delta=s.count ? (total?s.salesChange:R.pct(cur[i],prev[i])) : null;
+      return {month,total,values:metrics.map((name,j)=>j===5 ? delta : j===4
+        ? (total?s.margin:R.ratio(current.rows['กำไรขั้นต้น'][i],cur[i]))
+        : (total?s.total(name):current.rows[name][i]))};
+    });
+    return {metrics,rows};
+  }
+  function breakdownGroups(items) {
+    const total=R.sum(items.map(x=>x.value));
+    return R.topGroups(items).map(x=>({...x,share:R.ratio(x.value,total)}));
+  }
+  function rangeData({pdata,prevCustom,activeRange,activePeriod}) {
+    return {period:activePeriod,selected:activeRange,label:rangeLabelOf(activeRange,activePeriod),
+      previous:prevCustom?.range || null,
+      previousLabel:prevCustom ? R.formatThaiRange(prevCustom.range.start,prevCustom.range.end) : null,
+      comparison:R.comparePeriods(pdata,prevCustom?.data || {}),
+      hasProducts:!!(prevCustom || pdata.products.length),
+      products:[...pdata.products].sort((a,b)=>b.sales-a.sales).slice(0,8),
+      channels:breakdownGroups(pdata.channels),categories:breakdownGroups(pdata.categories)};
+  }
   function render(report) {
     if(storefront.hidden) hideChartLabel();
-    const {current,previous,pdata,date,activeRange,activePeriod}=report;
-    const s=R.summarize(current,previous,date), year=s.clock.year, months=R.MONTHS.slice(0,s.end);
+    const {current,pdata,date}=report;
+    const {s,year,months,cur,prev,online,store}=yearData(report);
     const range=s.count ? `${months[0]}–${months.at(-1)} · เฉพาะเดือนที่จบแล้ว เทียบช่วงเดียวกันปี ${year+542}` : 'ม.ค. เดือนปัจจุบันยังไม่ครบเดือน · ไม่มีการเปรียบเทียบ';
     const recent=`${s.end-s.recentStart} เดือน${s.count?'เต็มล่าสุด':'ปัจจุบัน'} (${R.MONTHS[s.recentStart]}–${months.at(-1)})`;
     const advice=adviceSections(report);
@@ -2379,8 +2447,6 @@
     const yearKpis=`<section class="card kpi"><div class="kpi-title">ยอดขายปีนี้ · ถึง ${e(months.at(-1))}</div><div class="big">${moneyValue(s.sales)}</div>${change(s.salesChange)}</section>
       <section class="card kpi"><div class="kpi-title">กำไรขั้นต้น · อัตรากำไร</div><div class="big">${moneyValue(s.profit)}</div>${change(s.profitChange)}
       <div class="kpi-sub">อัตรา ${e(R.percent(s.margin))}</div>${change(s.marginChange,true)}</section>`;
-    const cur=current.rows['ยอดขายรวม'].slice(0,s.end), prev=previous.rows['ยอดขายรวม'].slice(0,s.end);
-    const online=current.rows['ออนไลน์'], store=current.rows['ขายหน้าร้าน'];
     const max=Math.max(1,...cur.map((_,i)=>Math.abs(online[i])+Math.abs(store[i])),...(s.count?prev.map(Math.abs):[]));
     const height=value=>Math.abs(value)/max*100;
     const chart=card(s.count?'ยอดขายรายเดือน ปีนี้เทียบปีก่อน':'ยอดขายรายเดือน',`<div class="legend"><span><i class="dot"></i>ออนไลน์</span><span><i class="dot weekend"></i>หน้าร้าน</span>${s.count?`<span><i class="dot prev"></i>ปีก่อน (${year+542})</span>`:''}</div>
@@ -2401,8 +2467,7 @@
         return `<div class="split"><div class="kpi-title">${e(name)}</div><strong>${moneyValue(n)}</strong>${change(s.count?R.pct(n,old):null)}<div class="track"><div class="fill ${i?'amber':''}" style="width:${Math.max(0,Math.min(100,share??0))}%"></div></div><div class="muted">${e(R.percent(share))} ของยอดขาย</div></div>`;
       }).join('')}<div class="split"><div class="kpi-title">${e(recent)}</div><strong>${moneyValue(s.recentSales)}</strong>${change(s.recentChange)}</div></div>`,
       'รายปี · '+range+' · ตามคลังที่เลือก', 'yearly-card','sales-year');
-    const label=rangeLabelOf(activeRange,activePeriod);
-    const products=[...pdata.products].sort((a,b)=>b.sales-a.sales).slice(0,8);
+    const {label,products}=rangeData(report);
     const maxProductSales=Math.max(1,...products.map(item=>Math.abs(item.sales)));
     const productBars=products.length ? `<div class="bars">${products.map(p=>
       `<div class="bar-row"><span class="bar-name">${e(p.name)}<span class="code"> · ${e(p.code)}</span></span><span class="amount">${e(R.money(p.sales))}</span>
@@ -2414,14 +2479,11 @@
       <section><h3>หมวดสินค้า</h3><p class="sub">สัดส่วนยอดขาย</p>${bars(pdata.categories,true)}</section></div>
       <p class="note">นับยอดตามวันโอนและออเดอร์ที่ปิดแล้ว ยอดจึงอาจต่างจากตัวเลขรายเดือน</p>`,
       'ช่องทาง สินค้า และหมวดสินค้า · ช่วงวันที่กำหนดเองเทียบช่วงก่อนหน้าที่ยาวเท่ากัน','range-card','sales-range');
-    const metrics=['ยอดขายรวม','ออนไลน์','ขายหน้าร้าน','กำไรขั้นต้น','อัตรากำไรขั้นต้น','เทียบปีก่อน',...R.LABELS.filter(name=>!['ยอดขายรวม','ออนไลน์','ขายหน้าร้าน','กำไรขั้นต้น'].includes(name))];
-    const monthlyRows=[...months,'รวม'].map((month,i)=>{
-      const total=i===months.length;
-      const delta=s.count ? (total?s.salesChange:R.pct(cur[i],prev[i])) : null;
-      return `<tr${total?' class="emphasis"':''}><th scope="row">${e(month)}</th>${metrics.map(name=>{
-        const value=name==='เทียบปีก่อน' ? R.percent(delta) : name==='อัตรากำไรขั้นต้น'
-          ? R.percent(total?s.margin:R.ratio(current.rows['กำไรขั้นต้น'][i],cur[i]))
-          : (total?s.total(name):current.rows[name][i]).toLocaleString('th-TH',{maximumFractionDigits:2});
+    const {metrics,rows}=monthlyTable(current,s,months,cur,prev);
+    const monthlyRows=rows.map(({month,total,values})=>{
+      const delta=values[5];
+      return `<tr${total?' class="emphasis"':''}><th scope="row">${e(month)}</th>${metrics.map((name,j)=>{
+        const value=j===4 || j===5 ? R.percent(values[j]) : values[j].toLocaleString('th-TH',{maximumFractionDigits:2});
         return `<td class="num${name==='เทียบปีก่อน' && delta!==null?(delta>=0?' good':' bad'):''}" data-label="${e(name)}">${e(value)}</td>`;
       }).join('')}</tr>`;
     });
@@ -2446,21 +2508,50 @@
   async function get(path, params, signal) {
     const url=new URL(path,location.origin); Object.entries(params).forEach(([k,v])=>{if(v!=='')url.searchParams.set(k,v);});
     if(url.origin!=='https://www.shipnity.com' || url.origin!==location.origin) throw new Error('ที่อยู่รายงานไม่ถูกต้อง');
-    let response;
-    try { response=await fetch(url.href,{method:'GET',credentials:'same-origin',redirect:'error',cache:'no-store',signal}); }
-    catch (error) { if(error && error.name==='AbortError') throw error; throw new Error('เชื่อมต่อ Shipnity ไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตและการเข้าสู่ระบบ'); }
-    if(!response.ok) throw new Error('โหลดรายงานไม่สำเร็จ (รหัส '+response.status+')');
-    try { return await response.text(); }
-    catch (error) { if(error && error.name==='AbortError') throw error; throw new Error('เชื่อมต่อ Shipnity ไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตและการเข้าสู่ระบบ'); }
+    const timeout=headless ? new AbortController() : null;
+    let expired=false;
+    const abort=()=>timeout.abort();
+    const timer=timeout && setTimeout(()=>{expired=true; timeout.abort();},25_000);
+    if(timeout) {
+      if(signal.aborted) abort();
+      else signal.addEventListener('abort',abort,{once:true});
+    }
+    try {
+      let response;
+      try { response=await fetch(url.href,{method:'GET',credentials:'same-origin',redirect:'error',cache:'no-store',signal:timeout?.signal || signal}); }
+      catch(error) { throw reportFetchError(error,expired); }
+      if(!response.ok) throw new Error('โหลดรายงานไม่สำเร็จ (รหัส '+response.status+')');
+      try { return await response.text(); }
+      catch(error) { throw reportFetchError(error,expired); }
+    } finally {
+      if(timeout) {
+        clearTimeout(timer);
+        signal.removeEventListener('abort',abort);
+      }
+    }
+  }
+  function reportFetchError(error,expired) {
+    if(expired) return new Error('หมดเวลารอข้อมูลจาก Shipnity');
+    if(error?.name==='AbortError') return error;
+    return new Error('เชื่อมต่อ Shipnity ไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตและการเข้าสู่ระบบ');
+  }
+  function resetMonthlyChannels() {
+    monthlyChannels?.controller?.abort();
+    monthlyChannels?.finish?.();
+    monthlyChannels=null;
   }
   function prepareMonthlyChannels(date) {
     const dateISO=R.bangkokTodayISO(date);
     if(monthlyChannels?.dateISO===dateISO) return;
-    monthlyChannels?.controller?.abort();
+    resetMonthlyChannels();
     const months=R.monthlyChannelRanges(date), cached=monthlyChannelCache.get(warehouse);
     monthlyChannels=cached?.dateISO===dateISO
       ? {months,status:'ready',...cached}
       : {dateISO,months,status:'loading',controller:new AbortController(),next:0,done:0,results:[]};
+    if(headless && monthlyChannels.status==='loading') {
+      const state=monthlyChannels;
+      state.promise=new Promise(resolve=>{state.finish=resolve;});
+    }
   }
   function pumpMonthlyChannels() {
     const state=monthlyChannels;
@@ -2480,6 +2571,7 @@
         state.data=R.summarizeMonthlyChannels(state.results);
         state.drops=R.monthlyChannelDrops(state.results);
         state.status='ready';
+        state.finish?.();
         monthlyChannelCache.set(stock,{dateISO:state.dateISO,data:state.data,drops:state.drops});
       }
       updateMonthlyChannelsUI();
@@ -2488,13 +2580,14 @@
       state.status='error';
       state.error=err.message;
       state.controller.abort();
+      state.finish?.();
       updateMonthlyChannelsUI();
     } finally {
       monthlyChannelActive--;
       pumpMonthlyChannels();
     }
   }
-  async function loadStock() {
+  async function loadStock(date=new Date()) {
     const token=++stockVersion;
     stockController?.abort();
     stockController=new AbortController();
@@ -2502,7 +2595,7 @@
     stockState={status:'loading',data:null,error:null};
     if(!wasIdle) updateStockUI();
     try {
-      const data=await gqlClient.loadStockData(stockController.signal,new Date());
+      const data=await gqlClient.loadStockData(stockController.signal,date);
       if(token!==stockVersion) return;
       stockState={status:'ready',data,error:null};
       updateStockUI();
@@ -2513,7 +2606,7 @@
     }
   }
   function loadDailyBase() {
-    dailyBaseLoad=fetchDailyBase();
+    return dailyBaseLoad=fetchDailyBase();
   }
   async function fetchDailyBase() {
     const token=++dailyBaseVersion;
@@ -2648,9 +2741,9 @@
       } else {
         loadDailyBase();
       }
-      return;
+      return dailyBaseLoad;
     }
-    loadDailyView(key);
+    return loadDailyView(key);
   }
   function retryDaily() {
     const date=lastReport ? lastReport.date : new Date();
@@ -2664,15 +2757,16 @@
       loadDailyView(selectedDailyMonth);
     }
   }
-  async function load(refresh=false) {
-    closeStorefront();
-    hideChartLabel();
+  async function load(refresh=false, date=new Date()) {
+    if(!headless) {
+      closeStorefront();
+      hideChartLabel();
+    }
     const token=++version; controller?.abort(); controller=new AbortController();
     lastReport=null;
-    const date=new Date(), year=R.bangkokDate(date).year;
+    const year=R.bangkokDate(date).year;
     if(refresh) {
-      monthlyChannels?.controller?.abort();
-      monthlyChannels=null;
+      resetMonthlyChannels();
       monthlyChannelCache.delete(warehouse);
       stockVersion++;
       stockController?.abort();
@@ -2685,9 +2779,11 @@
     }
     const activeRange=customRange ? {...customRange} : null;
     const activePeriod=activeRange ? null : period;
-    screen.innerHTML=`<div class="wrap">${header(date)}<section class="card pending-range" data-view="sales-range">${rangeControls(date)}</section><div class="loading" role="status">กำลังโหลดรายงาน กรุณารอสักครู่…</div></div>${tabBar()}`;
-    syncViews();
-    screen.setAttribute('aria-busy','true');
+    if(!headless) {
+      screen.innerHTML=`<div class="wrap">${header(date)}<section class="card pending-range" data-view="sales-range">${rangeControls(date)}</section><div class="loading" role="status">กำลังโหลดรายงาน กรุณารอสักครู่…</div></div>${tabBar()}`;
+      syncViews();
+      screen.setAttribute('aria-busy','true');
+    }
     try {
       const reqs=[
         get('/reports/table_report',{year,stock_id:warehouse},controller.signal),
@@ -2716,24 +2812,125 @@
       }
       if(!selectedDailyMonth) selectedDailyMonth=defaultKey;
       prepareMonthlyChannels(date);
-      render(lastReport);
+      if(!headless) render(lastReport);
       pumpMonthlyChannels();
-      if(stockState.status==='idle') loadStock();
+      if(stockState.status==='idle') stockLoad=loadStock(headless ? date : undefined);
       if(dailyBase.status==='idle') {
         loadDailyBase();
         if(selectedDailyMonth!==currentKey && selectedDailyMonth!==prevKey && dailyView.status==='idle') {
-          loadDailyView(selectedDailyMonth);
+          dailyViewLoad=loadDailyView(selectedDailyMonth);
         }
       }
-      loadSelectedStorefront(lastReport,controller.signal);
+      const selected=loadSelectedStorefront(lastReport,controller.signal);
+      if(headless) {
+        await Promise.all([stockLoad,dailyBaseLoad,dailyViewLoad,selected,monthlyChannels.promise]);
+        if(token===version) return reportData();
+      }
     } catch(err) {
-      if(token!==version || err.name==='AbortError') return;
+      if(token!==version) return;
+      if(err.name==='AbortError' && !headless) return;
       lastReport=null;
+      if(headless) throw err;
       screen.innerHTML=`<div class="wrap">${header(date)}<section class="card pending-range" data-view="sales-range">${rangeControls(date)}</section><section class="card error" role="alert"><h2>ยังแสดงรายงานไม่ได้</h2><p>${e(err.message)}</p><p>ข้อมูลอาจโหลดไม่ครบ หรือรูปแบบหน้า Shipnity เปลี่ยนไป กรุณาตรวจการเข้าสู่ระบบแล้วลองอีกครั้ง</p><button class="retry" data-action="retry">ลองใหม่</button><button class="original" data-action="close">ดูหน้าเดิม</button></section></div>${tabBar()}`;
       syncViews();
-    } finally {if(token===version) screen.removeAttribute('aria-busy');}
+    } finally {if(!headless && token===version) screen.removeAttribute('aria-busy');}
   }
-  open(); load();
+  function reportData() {
+    const report=lastReport, {date,current}=report;
+    const {s,year,months,cur,prev,online,store}=yearData(report);
+    const {plan,target,campaign,drop,groups}=adviceData(report);
+    const {data:daily,error:dailyError,status:dailyStatus}=dailyView;
+    return {
+      header:{date:R.bangkokTodayISO(date),updatedAt:date.toISOString(),localTime:timeFormat.format(date),
+        warehouses:warehouseOptions(),selected:warehouse},
+      todayPlan:plan.items, stockNote:plan.stockNote,
+      kpis:{storefront:storefrontKpi(report),monthTarget:target ? targetData(target) : null,
+        year:{sales:s.sales,change:s.salesChange,through:months.at(-1)},
+        profit:{sales:s.profit,change:s.profitChange,margin:s.margin,marginChange:s.marginChange}},
+      campaign,fallingChannels:drop || null,
+      yearly:{year,months:R.MONTHS.map((label,i)=>({label,online:i<s.end ? online[i] : null,
+        storefront:i<s.end ? store[i] : null,lastYear:s.count && i<s.end ? prev[i] : null})),
+        total:s.sales,change:s.salesChange},
+      monthlyTable:monthlyTable(current,s,months,cur,prev),
+      daily:{months:R.last12Months(date),selected:selectedDailyMonth,status:dailyStatus,error:dailyError,data:daily},
+      channels:{months:monthlyChannels.months,items:monthlyChannels.data || [],error:monthlyChannels.error || null},
+      bestsellers:stockState.data?.bestsellers || [], deadStock:stockState.data?.deadStock || null,
+      stockError:stockState.error, range:rangeData(report), advice:groups.map(({kind,label,items})=>({kind,label,items})),
+    };
+  }
+
+  async function loadData({warehouse:wh='',date=new Date(),range='year',dailyMonth='',refresh=false,section}={}) {
+    date=new Date(date);
+    if(!Number.isFinite(+date)) throw new Error('รูปแบบวันที่ไม่ถูกต้อง');
+    let chosenRange=null;
+    if(range && typeof range==='object') {
+      const check=R.validateDateRange(range.start,range.end,date);
+      if(!check.ok) throw new Error(check.error);
+      const {start,end,days}=check;
+      chosenRange={start,end,days};
+    } else if(!Object.hasOwn(periods,range)) throw new Error('ช่วงเวลาไม่ถูกต้อง');
+    const chosenMonth=R.last12Months(date).some(m=>m.key===dailyMonth) ? dailyMonth : '';
+    const sameDate=lastReport && R.bangkokTodayISO(date)===R.bangkokTodayISO(lastReport.date)
+      && R.dayClosed(date)===R.dayClosed(lastReport.date);
+    const sameRange=JSON.stringify(chosenRange)===JSON.stringify(customRange) && (chosenRange || range===period);
+    if(!refresh && section && sameDate && sameRange && wh===warehouse) {
+      const token=version;
+      if(section==='stock') await (stockLoad=loadStock(date));
+      if(section==='channels') {
+        resetMonthlyChannels();
+        monthlyChannelCache.delete(warehouse);
+        prepareMonthlyChannels(lastReport.date);
+        pumpMonthlyChannels();
+        await monthlyChannels.promise;
+      }
+      if(section==='daily' || section==='storefront') {
+        const switching=chosenMonth && chosenMonth!==selectedDailyMonth;
+        if(switching) {
+          selectedDailyMonth=chosenMonth;
+          userSelectedDailyMonth=true;
+          const {currentKey,prevKey}=baseMonthKeys(date);
+          if(chosenMonth===currentKey || chosenMonth===prevKey) await selectDailyMonth(chosenMonth);
+          else await (dailyViewLoad=loadDailyView(chosenMonth));
+          if(token!==version) return null;
+        }
+        if(dailyBase.status==='error') await loadDailyBase();
+        if(dailyView.status==='error' && ![dailyBase.currentKey,dailyBase.prevKey].includes(selectedDailyMonth) && !switching && section==='daily') {
+          await (dailyViewLoad=loadDailyView(selectedDailyMonth));
+        }
+        if(lastReport?.storefrontDay?.status==='error') await loadSelectedStorefront(lastReport,controller.signal);
+      }
+      return token===version ? reportData() : null;
+    }
+    if(wh!==warehouse) {
+      resetMonthlyChannels();
+      resetDaily();
+    }
+    warehouse=wh;
+    customRange=chosenRange;
+    if(!chosenRange) period=range;
+    if(selectedDailyMonth!==chosenMonth && chosenMonth && dailyView.status!=='idle') resetDaily();
+    if(chosenMonth) selectedDailyMonth=chosenMonth;
+    userSelectedDailyMonth=!!chosenMonth;
+    return load(refresh,date);
+  }
+
+  async function storefrontDataForDate({date,warehouse:wh,refresh=false}={}) {
+    const report=lastReport;
+    if(!report || wh!==warehouse || !R.parseISODate(date) || date>R.bangkokTodayISO(report.date)) {
+      throw new Error('กรุณาโหลดรายงานของวันที่และคลังที่เลือกใหม่');
+    }
+    const now=new Date(), key=dailyCacheKey(wh,date), cached=storefrontCache.get(key);
+    const closed=storefrontClosed(date,now);
+    const dates=R.storefrontWindow(now,date);
+    const details=!refresh && cached && now-cached.at<5*60e3 && storefrontClosed(date,cached.at)===closed
+      ? cached.details : await fetchStorefront(dates,wh,controller.signal);
+    if(report!==lastReport) return null;
+    storefrontCache.set(key,{at:now,details});
+    return {...details,date,title:storefrontTitle(date,now),closed,badge:dayLabel(closed),localTime:timeFormat.format(now),
+      ...storefrontGoal(details.current.sales,popupTarget(details,wh))};
+  }
+  if(headless) win.BolsoReportData={load:loadData,storefront:storefrontDataForDate};
+  else { mount(); wirePage(); open(); load(); }
 })();
 
 ;
