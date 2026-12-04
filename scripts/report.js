@@ -1,7 +1,7 @@
 (function () {
   if (window.__bolsoApp_report) return;
   window.__bolsoApp_report = true;
-  var chrome = window.BolsoShim.make("report", "0.7.1");
+  var chrome = window.BolsoShim.make("report", "0.8.1");
 // ---- report.js
 (function (root, factory) {
   const api = factory();
@@ -367,10 +367,8 @@
     }
     return map;
   }
-  function summarizeTodayStorefront(currentMonthData, prevMonthData = null, date = new Date()) {
-    const today = bangkokDate(date);
-    const todayISO = bangkokTodayISO(date);
-    const todayUTC = Date.UTC(today.year, today.month - 1, today.day);
+  function summarizeTodayStorefront(currentMonthData, prevMonthData = null, date = new Date(), todayISO = bangkokTodayISO(date)) {
+    const todayUTC = parseISODate(todayISO).utc;
     const yesterdayISO = formatISODateUTC(todayUTC - 86400e3);
     const lastWeekISO = formatISODateUTC(todayUTC - 7 * 86400e3);
     const map = dailyLookup([currentMonthData, prevMonthData]);
@@ -394,11 +392,10 @@
       lastWeekDay,
       lastWeekSales,
       vsLastWeekPct: pct(todaySales, lastWeekSales),
-      isPartial: !dayClosed(date),
+      isPartial: todayISO === bangkokTodayISO(date) && !dayClosed(date),
     };
   }
-  function storefrontWindow(date) {
-    const today = bangkokTodayISO(date);
+  function storefrontWindow(date, today = bangkokTodayISO(date)) {
     const utc = parseISODate(today).utc;
     const days = Array.from({length:28}, (_, i) => formatISODateUTC(utc - (27 - i) * 86400e3));
     return {today, days, start:days[0]+'T00:00:00+07:00', end:today+'T23:59:59.999+07:00'};
@@ -460,7 +457,9 @@
       .sort((a,b) => Number(b.refill) - Number(a.refill) || b.quantity - a.quantity);
     const chart = days.slice(-7).map((day,i) => {
       const previousDay = days.at(i-14);
-      return {day,sales:daily.get(day).sales,previousDay,previousSales:daily.get(previousDay).sales};
+      const {sales,bills} = daily.get(day);
+      const {sales:previousSales,bills:previousBills} = daily.get(previousDay);
+      return {day,sales,bills,previousDay,previousSales,previousBills};
     });
     const topHours = hours.filter(h => h.bills).sort((a,b) => b.sales-a.sales || b.bills-a.bills || a.hour-b.hour).slice(0,3);
     const withAverage = ({sales,bills}) => ({sales,bills,average:bills ? sales/bills : null});
@@ -1256,76 +1255,356 @@
   const R=globalThis.BolsoReport, S=globalThis.BolsoStock, e=R.escapeHTML;
   const win=typeof window!=='undefined' ? window : globalThis;
   const OVERLAY_Z=1000, MENU_ID='wc-navbar-container';
+  const PHONE_QUERY='(width < 700px)';
+  const phone=win.matchMedia?.(PHONE_QUERY);
+  const timeFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const icons={
+    today:'M3 11l9-7 9 7v9h-6v-6H9v6H3z',
+    sales:'M4 20V10M10 20V4M16 20v-7M22 20H2',
+    stock:'M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10',
+    advice:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z',
+    reload:'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+    close:'M6 6l12 12M18 6L6 18',
+  };
+  const icon=name=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"></path></svg>`;
+  const tabs={today:'วันนี้',sales:'ยอดขาย',stock:'สินค้า',advice:'แนะนำ'};
+  let tab='today', salesView='year', stockView='best', stockFilter='';
+  const showAllStock={best:false,dead:false};
   const host=document.createElement('div'); host.id='bolso-sales-report-root';
-  const shadow=host.attachShadow({mode:'open'});
+  let shadow=host.attachShadow({mode:'open'});
+  if(win.__bolsoApp_report) {
+    // Older Android bundles still append their mobile CSS and enhancer to the outer shadow root.
+    const reportMount=document.createElement('div');
+    reportMount.id='bolso-report-layout';
+    shadow.append(reportMount);
+    shadow=reportMount.attachShadow({mode:'open'});
+  }
   const style=document.createElement('style');
   style.textContent=`
-    *{box-sizing:border-box}button,select,input{font:inherit;color:inherit}button,select,input[type=date]{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2454df;outline-offset:3px}
-    .screen,.float,.storefront-backdrop{font-family:Thonburi,Tahoma,"Leelawadee UI","Noto Sans Thai",sans-serif;font-size:15px;line-height:1.55;color-scheme:light}
-    .screen{position:fixed;top:0;right:0;bottom:0;left:0;z-index:${OVERLAY_Z};background:#f5f5f2;color:#18191b;overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding:30px 40px 36px}.wrap{max-width:1600px;margin:auto}.float{position:fixed;right:24px;bottom:24px;z-index:${OVERLAY_Z};background:#18191b;color:white;border:0;border-radius:28px;padding:13px 24px;box-shadow:0 4px 20px #0003;pointer-events:auto}
-    [hidden]{display:none!important}.top{display:flex;gap:18px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}h1{font-size:30px;letter-spacing:-.6px;margin:0;font-weight:700}h2{font-size:17px;margin:0 0 3px}h3{font-size:15px;margin:0 0 12px}.sub,.muted{color:#737985;font-size:12px}.sub{margin:3px 0 15px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end}.controls button,.controls select,.retry,.original{border:0;background:white;border-radius:24px;padding:10px 18px}.controls button[aria-pressed=true]{background:#18191b;color:#fff}.original{border:1px solid #ddd;font-size:12px}.control-label{font-size:12px;color:#737985;width:100%;text-align:right}.custom-range{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;justify-content:flex-end}.custom-range input[type=date]{border:1px solid #dedfdb;background:white;border-radius:24px;padding:8px 14px;font-size:13px}.range-error{color:#cf3027;font-size:12px;width:100%;text-align:right}
-    .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:16px 0}.kpis .big{font-size:30px}.kpi-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.kpi-sub{font-size:12px;color:#737985;margin-top:4px;font-variant-numeric:tabular-nums}.kpi-retry{border:1px solid #dedfdb;background:#fff;border-radius:16px;padding:4px 12px;font-size:12px;margin-top:8px}.card{background:#fff;border:1px solid #dedfdb;border-radius:15px;padding:22px 23px;min-width:0}.kpi-title{color:#737985;font-size:13px}.big{font-size:34px;font-weight:600;letter-spacing:-.7px;margin-top:8px;line-height:1.25;font-variant-numeric:tabular-nums}.change{font-size:13px;font-weight:600;margin-top:4px}.good{color:#008346}.bad{color:#cf3027}.neutral{color:#737985}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.wide{grid-column:1/-1}.chart-row{display:grid;grid-template-columns:2.23fr 1fr;gap:16px}.legend{display:flex;gap:20px;justify-content:flex-end;flex-wrap:wrap;color:#737985;font-size:12px}.dot{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:#2454df}.dot.prev{background:#c9cdd5}.dot.weekend{background:#e3a521}.dot.partial{background:repeating-linear-gradient(-45deg,#8aa8f4,#8aa8f4 2px,#dbe5fd 2px,#dbe5fd 4px);border:1px dashed #2454df}
-    .compare-grid,.mini-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 6px}.daily-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:10px 0 18px}.daily-kpis.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.daily-head .sub{margin-bottom:10px}.daily-select{border:1px solid #dedfdb;background:#fff;border-radius:24px;padding:8px 16px;font-size:13px}.compare-box,.mini-kpi{background:#f5f5f2;border-radius:12px;padding:16px 18px}.compare-box .big{font-size:28px;margin-top:6px}.mini-kpi .big{font-size:24px;margin-top:6px}.compare-prev,.cost-note{font-size:12px;color:#737985;margin-top:4px}.cost-note{font-size:12px}
-    .stock-grid{display:grid;gap:16px}.stock-loading{padding:24px 0;color:#737985;font-size:13px}.stock-error p{margin:6px 0 12px}.stock-error .retry{border:1px solid #dedfdb;margin-top:4px}.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}.badge-out{background:#fadbd8;color:#b72821}.badge-urgent{background:#fff0ed;color:#cf3027}.badge-watch{background:#fff4d6;color:#9a6500}.badge-ok{background:#e6f5ed;color:#008346}.badge-partial{background:#eef2ff;color:#2454df}
-    .chart-scroll{overflow-x:auto}.chart{height:290px;display:flex;gap:12px;align-items:stretch;margin:22px 0 0;padding:12px 5px 0 0;min-width:500px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#eee calc(25% - 1px),#eee 25%);border-bottom:1px solid #ddd}.month{flex:1;min-width:0;display:flex;gap:3px;align-items:flex-end;justify-content:center;position:relative}.bar{width:38%;max-width:28px;border-radius:3px 3px 0 0;min-height:0;background:#2454df;position:relative}.bar.prev{background:#c9cdd5}.bar.negative{background:#cf3027}.bar span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap}.chart-labels{display:flex;gap:12px;min-width:500px;padding-right:5px}.chart-labels span{flex:1;text-align:center;font-size:12px;color:#737985;padding-top:9px}.daily-chart{height:230px;display:flex;gap:4px;align-items:stretch;margin:14px 0 0;padding:18px 24px 0;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#eee calc(25% - 1px),#eee 25%);border-bottom:1px solid #ddd}.daily-col{flex:1;min-width:24px;display:flex;align-items:flex-end;justify-content:center;position:relative;border-radius:4px 4px 0 0}.daily-col.weekend{background:#faf6ea}.daily-bar{width:76%;max-width:26px;border-radius:3px 3px 0 0;min-height:0;background:#2454df;position:relative}.daily-bar.weekend{background:#e3a521}.daily-bar.partial{background:repeating-linear-gradient(-45deg,#8aa8f4,#8aa8f4 4px,#dbe5fd 4px,#dbe5fd 8px);border:1.5px dashed #2454df;border-bottom:0}.daily-bar.negative{background:#cf3027}.daily-partial-tag{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;color:#2454df;white-space:nowrap;padding-bottom:2px;font-weight:600}.daily-labels{display:flex;gap:4px;padding:6px 24px 0}.daily-label{flex:1;min-width:24px;text-align:center;line-height:1.25;border-radius:4px;padding:3px 0}.daily-label.weekend{background:#faf6ea;color:#9a6500}.daily-label.today{color:#2454df;font-weight:700}.daily-day{display:block;font-size:12px;font-variant-numeric:tabular-nums}.daily-dow{display:block;font-size:12px;color:#737985}.daily-label.weekend .daily-dow{color:#9a6500}.daily-label.today .daily-dow{color:#2454df}.daily-subhead{margin:20px 0 10px}.weekend-row{background:#fcfaf4}.scale{font-size:12px;color:#737985;margin:5px 0}.split{margin-top:21px}.split .big{font-size:30px}.split-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.track{height:10px;border-radius:6px;background:#f3f3f1;overflow:hidden;margin:8px 0}.fill{height:100%;background:#2454df;border-radius:6px}.fill.black{background:#18191b}.bars{display:grid;gap:16px;margin-top:18px}.bar-row{display:grid;grid-template-columns:140px minmax(40px,1fr) 100px 48px;gap:10px;align-items:center;font-size:12px}.bar-row .track{height:14px;margin:0;border-radius:4px;background:transparent}.bar-row .fill{border-radius:4px}.amber{background:#e3a521}.amount,.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.note{font-size:12px;color:#737985;border-top:1px solid #eee;margin-top:18px;padding-top:12px}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th{font-weight:400;color:#737985;text-align:left}td,th{padding:10px 7px;border-bottom:1px solid #e0e1dd}td:first-child,th:first-child{padding-left:0}tbody tr:last-child td{border-bottom:0}.code{font-size:12px;color:#737985;overflow-wrap:anywhere}.monthly{min-width:850px}.monthly th,.monthly td{white-space:nowrap}.monthly .emphasis{font-weight:700}.empty{padding:25px 0;color:#737985}.error{max-width:700px;margin:12vh auto;padding:35px}.error h2{color:#b72821}.error button{margin:15px 8px 0 0}.loading{padding:70px 0;text-align:center;color:#737985}.status{font-size:12px;color:#737985}.product-name{overflow-wrap:anywhere;max-width:260px}
-    .monthly-channel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
-    .monthly-channel-panel{min-width:0;padding-inline:12px;font-size:12px;overflow-wrap:anywhere}.monthly-channel-panel h3{margin:0 0 4px}
-    .monthly-channel-chart{display:flex;margin:8px 0}.monthly-channel-month{flex:1;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
-    .monthly-channel-plot{height:100px;position:relative;border-bottom:1px solid #dedfdb}
-    .monthly-channel-bar{position:absolute;bottom:0;left:25%;width:50%;height:calc(var(--height) * .8);background:#2454df;border-radius:3px 3px 0 0}
-    .monthly-channel-bar.negative{background:#cf3027}.monthly-channel-value{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:200%;padding-inline:2px;line-height:1.1;color:#18191b}
-    .monthly-channel-month.partial,.monthly-channel-partial{color:#2454df;font-weight:600}
-    .monthly-channel-month.partial .monthly-channel-bar{background:repeating-linear-gradient(-45deg,#8aa8f4,#8aa8f4 4px,#dbe5fd 4px,#dbe5fd 8px)}
-    .monthly-channel-month.partial .negative{background:repeating-linear-gradient(-45deg,#cf3027,#cf3027 4px,#fadbd8 4px,#fadbd8 8px)}
-    .monthly-channel-note{font-size:12px}
-    .advice{display:grid;gap:16px;margin-bottom:16px;overflow-wrap:anywhere}
-    .advice h2{font-size:28px;margin:0}.advice h3{font-size:20px;margin:0 0 12px}.advice p{margin:6px 0}
-    .advice-head{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:14px}.advice-head time{color:#606875;font-size:14px}
-    .advice .advice-panel{border:0;border-radius:16px;padding:18px 20px}
-    .advice-top,.advice-pair{display:grid;gap:16px}.advice-top{grid-template-columns:repeat(3,minmax(0,1fr))}.advice-pair{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-    .advice .today-task{border-top:6px solid #738494;padding-top:14px;min-height:230px}.advice .today-task.urgent{border-color:#cf3027}.advice .today-task.soon{border-color:#e3a521}
-    .task-kind{font-size:14px;font-weight:700;color:#526273}.urgent .task-kind{color:#b72821}.soon .task-kind{color:#8b5600}
-    .today-task h3{margin:7px 0 0}.today-task .advice-figure+p{margin-top:16px;color:#49515d}.advice .code{font-size:13px}.advice .advice-figure{display:block;font-size:38px;font-weight:700;line-height:1.2;margin:8px 0 14px;font-variant-numeric:tabular-nums}
-    .today-task .task-note{font-size:14px;color:#606875;margin:10px 0 4px}
-    .goal-head,.goal-total,.campaign-lead{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
-    .goal-total,.campaign-lead{justify-content:flex-start}.goal-total span,.goal-stats span{color:#606875}
-    .advice .track{height:14px;background:#eceeea;margin:2px 0 18px}.advice .fill{background:#008346}.advice .fill.behind{background:#cf3027}
-    .goal-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.goal-stats span{font-size:13px}.goal-stats strong{display:block;font-size:24px;line-height:1.35}
-    .advice-campaign{background:#18191B;color:#fff}.advice-campaign .advice-figure{color:#ffd66f}.campaign-lead p{color:#e0e1e3}
-    .campaign-row{display:flex;justify-content:space-between;gap:8px 16px;background:#2a2b2e;border-radius:10px;padding:9px 14px;margin-top:8px}.campaign-row strong{color:#ff998e;white-space:nowrap}
-    .drop-row{display:grid;grid-template-columns:minmax(105px,1fr) minmax(72px,.65fr) minmax(105px,1.25fr) minmax(0,4fr);align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #dedfdb}.drop-row:last-child{border:0;padding-bottom:4px}.drop-row .badge{justify-self:start;font-size:14px}.drop-row span{color:#49515d}.drop-row .badge{color:#b72821}
-    .advice-pills{display:flex;flex-wrap:wrap;gap:12px}.advice-toggle{border:0;border-radius:24px;padding:8px 18px;font-size:15px;font-weight:700}.advice-toggle[aria-expanded=true]{box-shadow:inset 0 0 0 2px currentColor}.advice-toggle::after{content:" ▾"}.advice-toggle[aria-expanded=true]::after{content:" ▴"}
-    .campaign-toggle{background:#2a2b2e;color:#fff;margin-top:10px}.campaign-toggle:focus-visible{outline-color:#ffd66f}
-    .advice article{border-top:1px solid #dedfdb;padding:10px 0}.advice article:first-child{margin-top:14px}.advice article p{line-height:1.6}.advice ul{padding-inline-start:24px;margin:10px 0}
-    .kpis .storefront-kpi{display:flex;flex-direction:column;padding:0}
-    .storefront-trigger{display:block;flex:1;width:100%;padding:22px 23px;border:0;border-radius:inherit;background:none;text-align:left}
-    .storefront-kpi .kpi-retry{align-self:flex-start;margin:-14px 23px 14px}
-    .storefront-trigger .big,.storefront-trigger .kpi-sub,.storefront-trigger .change{display:block}
-    .storefront-trigger .badge,.storefront-hint{font-size:12px}.storefront-hint{display:block;color:#2454df;text-decoration:underline;margin-top:8px}
-    .storefront-backdrop{position:fixed;right:0;bottom:0;left:0;z-index:${OVERLAY_Z};display:flex;justify-content:center;align-items:center;padding:14px;background:#18191b66;pointer-events:auto;color:#18191b}
-    .storefront-dialog{width:min(100%,900px);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:0 22px 22px;overflow-wrap:anywhere}
-    .storefront-head{position:sticky;top:0;z-index:1;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 4px;border-bottom:1px solid #dedfdb}
-    .storefront-head h2{font-size:22px}.storefront-head .original,.storefront-dialog .retry{font-size:15px;border:1px solid #dedfdb;padding:6px 12px}
-    .storefront-dialog section{margin:12px 0}.storefront-dialog h3{font-size:16px;margin:0 0 5px}.storefront-dialog p{margin:4px 0}.storefront-dialog table{font-size:14px}.storefront-dialog td,.storefront-dialog th{padding-block:6px}.storefront-dialog .badge,.storefront-dialog .code{font-size:12px}
-    .storefront-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.storefront-pair section,.payment-box{background:#f5f5f2;border-radius:12px;padding:10px 12px}.storefront-dialog .storefront-pair section{margin:8px 0 0}
-    .payment-box strong{display:block}.storefront-dialog progress{width:100%;height:12px;accent-color:#2454df}.storefront-more{margin-top:6px}
-    .storefront-legend{justify-content:flex-start;gap:8px 16px}.storefront-legend .dot.prev{background:#a5afbf}
-    .storefront-plot{display:flex;gap:4px;padding-top:6px;font-size:12px}.storefront-col{flex:1;min-width:36px;text-align:center;white-space:nowrap}
-    .storefront-bars{height:86px;position:relative;display:flex;justify-content:center;gap:3px;background:linear-gradient(to top,#dedfdb 1px,transparent 1px)}
-    .storefront-bars.signed{background:linear-gradient(to top,transparent calc(50% - 1px),#dedfdb calc(50% - 1px),#dedfdb 50%,transparent 50%)}
-    .storefront-bar-slot{width:40%;max-width:26px;position:relative}.storefront-col time{display:block;padding-top:3px}
-    .storefront-bar{position:absolute;bottom:0;width:100%;border-radius:3px 3px 0 0;background:#2454df}
-    .signed .storefront-bar{bottom:50%}.signed .storefront-bar.negative{bottom:auto;top:50%;border-radius:0 0 3px 3px}
-    .storefront-bar.prev,.storefront-bar.hour{background:#a5afbf}.storefront-bar.peak{background:#2454df}.storefront-bar.negative{background:#cf3027}.storefront-bar.negative.peak{background:#a51e18;outline:1px solid #18191b}
-    .storefront-bar.partial{background:repeating-linear-gradient(-45deg,#7193ee,#7193ee 3px,#dbe5fd 3px,#dbe5fd 6px);border:1px dashed #2454df}
-    .storefront-bar.partial.negative{background:repeating-linear-gradient(-45deg,#cf3027,#cf3027 3px,#fadbd8 3px,#fadbd8 6px);border-color:#cf3027}
-    .storefront-col.peak time{color:#2454df;font-weight:700}
-    @media(max-width:480px){.storefront-summary{grid-template-columns:1fr}}
-    @media(max-width:1320px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    @media(width < 1300px){.monthly-channel-grid{grid-template-columns:1fr}}
-    @media(max-width:1150px){.screen{padding:24px}.layout,.chart-row{grid-template-columns:1fr}.kpis,.daily-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.big{font-size:30px}.wide{grid-column:auto}.controls,.custom-range{justify-content:flex-start}.control-label,.range-error{text-align:left}}
-    @media(width < 900px){.advice-top,.advice-pair{grid-template-columns:1fr;grid-auto-flow:row}}
-    @media(max-width:600px){.screen{padding:14px}.kpis,.compare-grid,.mini-kpis,.daily-kpis,.daily-kpis.cols-2{grid-template-columns:1fr}.card{padding:18px}.drop-row{grid-template-columns:minmax(0,1fr) auto auto}.drop-action{grid-column:1/-1}.goal-stats strong{font-size:19px}.storefront-trigger{padding:18px}.card.storefront-dialog{padding:0 14px 14px}h1{font-size:24px}.bar-row{grid-template-columns:90px minmax(30px,1fr) 85px 40px;gap:5px}.controls button{padding:8px 12px}}
+    :host{--bg:#F5F7FA;--card:#FFFFFF;--ink:#14213D;--muted:#5A6478;--body:#4A5568;--line:#E3E8EF;--light:#EEF1F5;--border:#CBD5E1;--primary:#2563EB;--hero:#1E3A8A;--amber:#F59E0B;--partial:#93C5FD;--good:#15803D;--bad:#C2410C;--bad-bg:#FFF1E7;--bad-strong:#9A3412;--warn-bg:#FEF3C7;--warn:#92400E;--info-bg:#E0ECFF;--info:#1D4E89;--ok-bg:#DCFCE7;--box:#F1F4F9;--track:#E8EEF8}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    button,select,input{font:inherit;color:inherit}
+    button,select,input[type=date]{cursor:pointer}
+    :focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+    .screen,.float,.storefront-backdrop{font-family:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;font-size:15px;line-height:1.45;color:var(--ink);color-scheme:light}
+    .screen{position:fixed;top:0;right:0;bottom:0;left:0;z-index:${OVERLAY_Z};background:var(--bg);overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding:24px 24px 64px}
+    .wrap{max-width:1360px;margin:auto;display:flex;flex-direction:column;gap:20px}
+    .float{position:fixed;right:24px;bottom:24px;z-index:${OVERLAY_Z};background:var(--ink);color:white;border:0;border-radius:28px;padding:13px 24px;box-shadow:0 4px 20px #0003;pointer-events:auto}
+    .phone-only,.money-compact{display:none}
+    .top,.daily-head,.advice-head,.goal-head,.drop-row,.storefront-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+    .top{align-items:flex-end;gap:16px}
+    h1{font-size:30px;letter-spacing:-.01em;margin:4px 0 2px}
+    h2{font-size:18px;margin:0}
+    h3{font-size:15px;margin:0 0 6px}
+    .muted,.sub,.field,.kpi-title{color:var(--muted);font-size:13px}
+    .sub{margin:2px 0 10px}
+    .field{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .top select{min-width:170px;max-width:280px}
+    .controls,.range-controls,.custom-range{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+    .controls button,select,.original,.retry,.kpi-retry,input[type=date],.custom-range button{min-height:40px;border:1px solid var(--border);background:var(--card);border-radius:10px;padding:0 12px}
+    .controls button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    [data-action="reload"] svg,#storefront-meta:empty{display:none}
+    .custom-range [data-action="custom-range"]{background:var(--primary);border-color:var(--primary);color:white;font-weight:600}
+    .periods,.segments{display:flex;gap:2px;flex-wrap:wrap;background:var(--light);border-radius:10px;padding:3px}
+    .periods button,.segments button{border:0;background:transparent;border-radius:8px;padding:0 12px;min-height:36px}
+    .periods button[aria-pressed=true],.segments button[aria-pressed=true]{background:var(--card);font-weight:600}
+    .range-error{color:var(--bad-strong);font-size:13px;margin-top:6px}
+    .card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+    .today-plan,.advice,.chart-side,.year-summary{min-width:0;overflow-wrap:anywhere}
+    .advice-head{justify-content:flex-start;align-items:baseline;gap:12px;margin-bottom:12px}
+    .advice-head h2{font-size:20px}
+    .advice-head time,.today-stock-note{color:var(--muted);font-size:13px}
+    .advice-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
+    .today-task{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px 20px 18px}
+    .today-task h3{font-size:17px;margin:0}
+    .today-task p{margin:0;color:var(--body);font-size:14px}
+    .task-kind,.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--info-bg);color:var(--info)}
+    .badge{white-space:nowrap}
+    .urgent .task-kind,.badge-urgent,.badge-out{background:var(--bad-bg);color:var(--bad-strong)}
+    .soon .task-kind,.badge-watch,.badge-partial{background:var(--warn-bg);color:var(--warn)}
+    .badge-ok{background:var(--ok-bg);color:var(--good)}
+    .today-task .task-note{width:100%;margin-top:auto;padding-top:10px;border-top:1px solid var(--light);font-weight:600;color:var(--primary)}
+    .advice-figure,.big{font-size:34px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
+    .kpis .big{font-size:32px}
+    .kpi-chips,.month-kpi{display:contents}
+    .kpi{display:flex;flex-direction:column;gap:4px}
+    .kpi-head{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .kpi-sub,.change{font-size:13px;color:var(--body)}
+    .change{font-weight:600}
+    .good{color:var(--good)}.bad{color:var(--bad)}.neutral{color:var(--muted)}
+    .storefront-kpi{padding:0;border:2px solid var(--primary);display:flex;flex-direction:column}
+    .storefront-trigger{display:flex;flex:1;flex-direction:column;gap:4px;width:100%;min-width:0;text-align:left;background:none;border:0;border-radius:inherit;padding:18px 20px}
+    .storefront-trigger .track{width:100%}
+    .storefront-hint{font-size:13px;color:var(--primary);font-weight:600;margin-top:4px}
+    .storefront-hint::after{content:" →"}
+    .storefront-kpi .kpi-retry{align-self:flex-start;margin:0 20px 12px}
+    .track{display:block;background:var(--track);height:6px;border-radius:6px;overflow:hidden;margin:4px 0}
+    .fill{display:block;height:100%;background:var(--primary);border-radius:6px}
+    .fill.amber{background:var(--amber)}
+    .fill.behind{background:var(--bad)}
+    .chart-row{display:grid;grid-template-columns:2fr minmax(265px,1fr);gap:14px}
+    .chart-side{display:grid;align-content:start;gap:14px}
+    .chart-side>div:empty,.goal-slot:empty{display:none}
+    .advice-campaign{background:var(--ink);color:#E9EEF2;border-color:var(--ink)}
+    .advice-campaign h3{font-size:13px;font-weight:500;color:#C9D2DC}
+    .advice-campaign .advice-figure{color:white}
+    .campaign-lead p{margin:8px 0 4px;font-size:14px}
+    .campaign-row{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:14px}
+    .campaign-row strong{white-space:nowrap;color:#FCD34D}
+    .drop-row{padding:8px 0;border-bottom:1px solid var(--light);font-size:14px;justify-content:flex-start}
+    .drop-row:last-child{border:0}
+    .drop-row .badge{margin-left:auto}
+    .drop-action{width:100%;font-size:13px;color:var(--body)}
+    .advice-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .advice-toggle{border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+    .advice-toggle[aria-expanded=true]{box-shadow:inset 0 0 0 2px currentColor}
+    .advice-toggle::after{content:" ▾"}.advice-toggle[aria-expanded=true]::after{content:" ▴"}
+    .campaign-toggle{background:#31415D;color:white;margin-top:10px}
+    .advice article{border-top:1px solid var(--light);padding:10px 0}
+    .advice article:first-child{margin-top:12px}
+    .advice article p{margin:4px 0}
+    .goal-slot{margin-top:14px}
+    .goal-slot .card{background:var(--box);padding:12px 14px}
+    .goal-total{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+    .goal-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13px;color:var(--body)}
+    .goal-stats strong{display:block;font-size:19px}
+    .chart-scroll,.table-scroll{overflow:auto}
+    .chart,.chart-labels,.daily-chart,.daily-labels{display:flex;gap:6px;min-width:600px}
+    .chart,.daily-chart{height:220px;align-items:stretch;border-bottom:1px solid var(--line);margin-top:16px}
+    .month,.daily-col{flex:1;min-width:0;display:flex;gap:3px;align-items:flex-end}
+    .chart-hit{border:0;padding:0;background:transparent}
+    .chart-hit:focus-visible{outline-offset:-2px}
+    .chart-label{position:fixed;z-index:${OVERLAY_Z+1};pointer-events:none;transform:translate(-50%,-100%);max-width:calc(100vw - 16px);padding:5px 8px;border-radius:6px;background:var(--ink);color:white;text-align:center;font:12px/1.45 "IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;box-shadow:0 2px 8px #0003}
+    .stack{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+    .bar,.daily-bar{flex:1;background:var(--primary);border-radius:3px 3px 0 0}
+    .bar.chart-hit{min-height:4px}
+    .stack .bar{flex:none;border-radius:0}
+    .stack .bar:first-child{border-radius:3px 3px 0 0}
+    .bar.prev,.dot.prev{background:var(--border)}
+    .bar.store,.daily-bar.weekend,.dot.weekend{background:var(--amber)}
+    .bar.negative,.daily-bar.negative,.monthly-channel-bar.negative{background:var(--bad)}
+    .chart-labels span,.daily-label{flex:1;text-align:center;font-size:12px;color:var(--muted);padding-top:4px}
+    .daily-chart,.daily-labels{min-width:var(--chart-width)}
+    .daily-chart{height:150px;padding:16px 0 0}
+    .daily-col{position:relative}
+    .daily-bar.partial,.dot.partial{background:var(--partial);border:1px dashed var(--primary)}
+    .daily-bar.partial.negative{background:var(--bad-bg);border-color:var(--bad)}
+    .daily-partial-tag{position:absolute;bottom:100%;right:0;min-width:max-content;color:var(--primary);font-size:11px;font-weight:600}
+    .daily-dow{display:block;font-size:11px}
+    .daily-label.weekend,.weekend-row th{color:var(--warn)}
+    .daily-label.today{color:var(--primary);font-weight:700}
+    .daily-subhead{margin-top:14px}
+    .legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--body);margin-top:8px}
+    .dot{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px;background:var(--primary)}
+    .scale,.note,.compare-prev,.cost-note,.code{color:var(--muted);font-size:12px}
+    .note{border-top:1px solid var(--light);margin:12px 0 0;padding-top:8px}
+    .split strong{font-size:18px;font-variant-numeric:tabular-nums}
+    .year-summary,.compare-grid,.mini-kpis,.daily-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+    .daily-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .daily-kpis.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .compare-box,.mini-kpi,.split{background:var(--box);border-radius:10px;padding:12px;min-width:0;overflow-wrap:anywhere}
+    .compare-box .big,.mini-kpi .big{font-size:22px}
+    .monthly-channel-grid,.breakdown-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin-top:14px}
+    .monthly-channel-panel{min-width:0;background:white;border:1px solid var(--light);padding:12px 14px;font-size:12px;overflow-wrap:anywhere}
+    .monthly-channel-panel h3{font-size:14px;margin:0 0 4px}
+    .monthly-channel-chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:6px 0}
+    .monthly-channel-month{text-align:center;font-size:10px}
+    .monthly-channel-plot{display:block;width:100%;height:56px;position:relative;border-bottom:1px solid var(--line)}
+    .monthly-channel-bar{position:absolute;bottom:0;left:0;width:100%;height:var(--height);background:var(--partial);border-radius:2px}
+    .monthly-channel-month.partial,.monthly-channel-partial{color:var(--primary);font-weight:600}
+    .monthly-channel-month.partial .monthly-channel-bar{background:repeating-linear-gradient(-45deg,var(--partial) 0 3px,var(--info-bg) 3px 6px)}
+    .monthly-channel-month.partial .negative{background:repeating-linear-gradient(-45deg,var(--bad) 0 3px,var(--bad-bg) 3px 6px)}
+    .range-comparison{margin-top:14px}
+    .bar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:5px 0;font-size:13px}
+    .bar-name,.code{overflow-wrap:anywhere}
+    .bar-row .track,.product-metrics{grid-column:1/-1;margin:0}
+    .amount,.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .stock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .stock-grid>section:only-child{grid-column:1/-1}
+    .stock-grid .table-scroll{margin-top:10px}
+    [data-action="more-best"],[data-action="more-dead"]{margin-top:10px}
+    .dead-table:not(.show-all) tbody tr:nth-child(n+6){display:none}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line)}
+    td{padding:9px 10px;border-bottom:1px solid var(--light)}
+    td:first-child,th:first-child{padding-left:0}
+    .product-name{overflow-wrap:anywhere;min-width:100px}
+    td .cost-note{white-space:normal}
+    .monthly{min-width:760px}
+    .monthly th,.monthly td{white-space:nowrap}
+    .monthly .emphasis{font-weight:700}
+    .empty,.stock-loading{padding:18px 0;color:var(--muted);font-size:13px}
+    .loading{text-align:center;padding:52px 0;color:var(--muted)}
+    .error{max-width:700px;margin:8vh auto}
+    .error h2{color:var(--bad-strong)}
+    .error button{margin-right:8px}
+    .storefront-backdrop{position:fixed;right:0;bottom:0;left:0;z-index:${OVERLAY_Z};display:flex;justify-content:center;align-items:center;padding:14px;background:#14213D80;pointer-events:auto}
+    .storefront-dialog{width:min(100%,960px);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:0 24px 24px;overflow-wrap:anywhere;border-radius:16px}
+    .storefront-head{position:sticky;top:0;z-index:1;background:white;padding:18px 24px;margin-inline:-24px;border-bottom:1px solid var(--line)}
+    .storefront-head h2{font-size:22px}
+    .storefront-head>.controls{flex-wrap:nowrap}
+    .storefront-head svg{width:18px;height:18px}
+    .storefront-head [data-action="close-storefront"]{width:40px;padding:0}
+    .storefront-dialog section{margin:12px 0}
+    .storefront-dialog h3{font-size:16px;margin:0 0 5px}
+    .storefront-dialog p{margin:4px 0}
+    .storefront-dialog td,.storefront-dialog th{padding-block:6px}
+    .storefront-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .storefront-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 16px}
+    .storefront-summary section{background:var(--box);border-radius:12px;padding:14px;margin-bottom:0}
+    .storefront-summary .storefront-goal{background:#EFF5FF}
+    .storefront-summary h3,.payment-box small{color:var(--muted);font-size:13px;font-weight:500}
+    .storefront-summary .big{display:block;font-size:30px}
+    .payment-box strong,.payment-box small{display:block}
+    .storefront-dialog progress{display:block;appearance:none;width:100%;height:6px;overflow:hidden;border:0;border-radius:6px;background:var(--track);margin:8px 0}
+    .storefront-dialog progress::-webkit-progress-bar{background:var(--track)}
+    .storefront-dialog progress::-webkit-progress-value{background:var(--primary);border-radius:6px}
+    .storefront-driver{grid-column:1/-1;color:var(--body);font-size:13px}
+    .storefront-items .badge{margin-left:4px}
+    .storefront-more{margin-top:8px}
+    .storefront-charts section{border:1px solid var(--light);border-radius:12px;padding:12px}
+    .storefront-legend{gap:4px 10px}
+    .storefront-plot{display:flex;gap:4px;padding-top:6px;font-size:12px}
+    .storefront-col{flex:1;min-width:36px;text-align:center;white-space:nowrap}
+    .storefront-bars{height:140px;position:relative;display:flex;justify-content:center;gap:3px;background:linear-gradient(to top,var(--line) 1px,transparent 1px)}
+    .storefront-bars.signed{background:linear-gradient(to top,transparent calc(50% - 1px),var(--line) calc(50% - 1px),var(--line) 50%,transparent 50%)}
+    .storefront-bar-slot{width:40%;max-width:26px;position:relative}
+    .storefront-col time{display:block;padding-top:3px}
+    .storefront-bar{position:absolute;bottom:0;left:0;width:100%;border-radius:3px 3px 0 0;background:var(--primary)}
+    .signed .storefront-bar{bottom:50%}
+    .signed .storefront-bar.negative{bottom:auto;top:50%;border-radius:0 0 3px 3px}
+    .storefront-bar.prev,.storefront-bar.hour{background:var(--border)}
+    .storefront-bar.peak{background:var(--primary)}
+    .storefront-bar.negative{background:var(--bad)}
+    .storefront-bar.negative.peak{background:var(--bad-strong);outline:1px solid var(--ink)}
+    .storefront-bar.partial{background:var(--partial);border:1px dashed var(--primary)}
+    .storefront-bar.partial.negative{background:var(--bad-bg);border-color:var(--bad)}
+    .storefront-col.peak time{color:var(--primary);font-weight:700}
+
+    @media(width >= 700px){
+      .best-table:not(.show-all) tr:nth-child(n+6){display:none}
+    }
+    @media(700px <= width < 1050px){
+      .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .stock-grid{grid-template-columns:1fr}
+    }
+    @media ${PHONE_QUERY}{
+      .phone-only{display:block}
+      .desktop-only{display:none}
+      .money,.big,.year-summary strong,.goal-stats strong,.storefront-summary strong{white-space:nowrap}
+      .money-full{display:none}
+      .money-compact{display:inline}
+      .screen{padding:14px 16px calc(84px + env(safe-area-inset-bottom, 0px))}
+      .wrap{gap:12px}
+      .top{gap:8px}
+      .top h1{font-size:22px}
+      .top .controls{width:100%}
+      .top .field{flex:1}
+      .top select{min-width:0;max-width:none;width:100%}
+      .top [data-action="reload"] svg{display:block;width:18px;height:18px}
+      .top [data-action="reload"] span{display:none}
+      .controls button,select,.original,.retry,.kpi-retry,input[type=date],.custom-range button,.periods button,.advice-toggle{min-height:44px}
+      .card{padding:12px 14px}
+      .phone-tabs{position:fixed;left:0;right:0;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:white;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom, 0px)}
+      .phone-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px;border:0;background:none;color:var(--muted);font-size:12px}
+      .phone-tabs [aria-selected=true]{color:var(--primary);font-weight:600}
+      .phone-tabs :focus-visible,.kpi-chips :focus-visible{outline-offset:-3px}
+      .segments{display:flex;flex-wrap:nowrap;background:#E6EBF2;border-radius:12px}
+      .segments button{flex:1;min-height:44px;border-radius:10px;font-size:14px;padding:0 4px}
+      .kpis{display:flex;flex-direction:column;gap:10px;order:-2}
+      .top{order:-3}
+      .kpi-chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:2px}
+      .kpi-chips .kpi{flex:0 0 154px;padding:10px;scroll-snap-align:start}
+      .kpi-chips .big{font-size:20px}
+      .kpi-chips .kpi-sub,.kpi-chips .change,.kpi-chips .kpi-title{font-size:12px}
+      .storefront-kpi{padding:0;background:var(--hero);border:0;border-radius:18px;color:white}
+      .storefront-trigger{padding:16px}
+      .storefront-trigger .kpi-title,.storefront-trigger .kpi-sub,.storefront-trigger .neutral{color:#E0ECFF}
+      .storefront-trigger .good{color:#BBF7D0}
+      .storefront-trigger .bad{color:#FED7AA}
+      .storefront-trigger .track{background:#4862A0}
+      .storefront-trigger .big{font-size:38px}
+      .storefront-trigger .fill{background:#FCD34D}
+      .storefront-hint{color:white}
+      .storefront-kpi .kpi-retry{color:var(--ink)}
+      .today-plan{order:-1}
+      .advice-head h2{font-size:17px}
+      .advice-top{grid-template-columns:1fr;gap:8px}
+      .today-task{position:relative;padding:10px 12px 10px 48px;gap:4px}
+      .task-number{position:absolute;top:12px;left:12px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--info-bg);color:var(--info);font-weight:700;font-size:13px}
+      .today-task h3{font-size:15px}
+      .today-task .advice-figure{font-size:18px}
+      .today-task p,.today-task .task-note{font-size:13px;padding-top:2px;border:0}
+      .chart-row,.chart-side,.stock-grid{display:contents}
+      .campaign-slot .advice-figure{font-size:28px}
+      .drop-slot{order:1}
+      .go-advice{font-weight:600;color:var(--primary)}
+      .chart,.chart-labels{min-width:0;gap:4px}
+      .chart{height:134px}
+      .chart-labels span{font-size:9px}
+      .daily-chart{height:135px}
+      .daily-kpis,.daily-kpis.cols-2,.year-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .compare-grid{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+      .daily-select{width:auto}
+      .compare-box .big,.mini-kpi .big{font-size:16px}
+      .mini-kpi,.compare-box{padding:9px}
+      .periods{gap:4px;background:none;padding:0}
+      .periods button,.stock-filters button{flex:0 0 auto;border:1px solid var(--border);background:white;border-radius:999px;font-size:13px;padding:0 9px}
+      .periods button[aria-pressed=true],.stock-filters button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:white}
+      .range-controls{gap:8px}
+      .custom-range input{max-width:100%;padding:0 5px}
+      .custom-range .field{flex:1 1 110px}
+      .stock-filters{display:flex;gap:6px;overflow-x:auto;padding:3px 2px}
+      .stock-filters button{min-height:44px;padding:0 12px}
+      .stock-filters :focus-visible{outline-offset:-3px}
+      .stock-filters:has(~ .table-scroll tr[data-stock-status]:not([hidden]))~.no-filter-results{display:none}
+      .card-rows{display:block;min-width:0}
+      .card-rows thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      .card-rows tbody{display:grid;gap:8px}
+      .card-rows tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:1px solid var(--line);background:white;border-radius:12px;padding:10px 12px}
+      .card-rows td,.card-rows th{min-width:0;border:0;padding:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+      .card-rows td:first-child,.card-rows th[scope=row]{grid-column:1/-1;font-size:15px;font-weight:600}
+      .card-rows td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;font-weight:400}
+      .card-rows .stock-status{grid-row:1;grid-column:3;justify-self:end}
+      .card-rows .product-name{grid-column:1/3}
+      .best-table .restock{grid-column:1/-1;color:var(--warn);font-size:13px;font-weight:600}
+      .best-table .restock::before{display:inline;margin-right:4px;color:inherit;font-size:inherit}
+      .best-table .restock::after{content:" ชิ้น"}
+      .best-table .restock-none{display:none}
+      .dead-card .mini-kpis,.dead-card .mini-kpi{background:var(--ink);color:white}
+      .dead-card .mini-kpis{border-radius:12px;gap:0}
+      .dead-card .mini-kpi :is(.kpi-title,.cost-note){color:#C9D2DC}
+      .dead-card .mini-kpi:last-child{grid-row:1;grid-column:1/-1}
+      .dead-card .mini-kpi:last-child .big{font-size:28px}
+      .dead-table td:last-child{grid-row:1;grid-column:3;text-align:right}
+      .weekday-table td:first-child{font-weight:600}
+      .monthly-card .table-scroll{margin-top:10px}
+      .storefront-backdrop{align-items:flex-end;padding:0}
+      .storefront-dialog{width:100%;max-height:calc(100% - 56px);border-radius:22px 22px 0 0;padding:0 16px calc(20px + env(safe-area-inset-bottom, 0px))}
+      .storefront-head{padding:24px 16px 10px;margin-inline:-16px;flex-wrap:nowrap}
+      .storefront-head::before{content:"";position:absolute;top:8px;left:calc(50% - 20px);width:40px;height:5px;background:var(--border);border-radius:3px}
+      .storefront-head h2{font-size:20px}
+      .storefront-head .muted{font-size:12px}
+      .storefront-head .controls button{width:44px;min-width:44px;height:44px;padding:0;border-radius:12px}
+      .storefront-head [data-action="refresh-storefront"] span{display:none}
+      .storefront-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+      .storefront-summary section,.storefront-summary .payment-box{padding:10px;margin-top:0}
+      .storefront-summary .storefront-goal{grid-column:1/-1;padding:14px}
+      .storefront-summary .storefront-bills h3,.storefront-summary .payment-box>span{font-size:12px;color:var(--muted)}
+      .storefront-summary .storefront-bills .big,.storefront-summary .payment-box strong{font-size:18px}
+      .storefront-summary .payment-box .money-compact{font-size:14px}
+      .storefront-summary .storefront-payment,.storefront-summary .storefront-payment>.storefront-pair{display:contents}
+      .storefront-payment h3{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      .storefront-payment p{grid-column:1/-1}
+      .storefront-summary .payment-box{background:var(--box);border-radius:12px}
+      .storefront-items td:nth-child(2),.storefront-items td:nth-child(3){font-size:13px}
+      .storefront-items .badge{display:block;margin:2px 0 0}
+      .storefront-charts{grid-template-columns:1fr;gap:0}
+      .storefront-bars{height:100px}
+      .storefront-dialog .storefront-more{width:100%;color:var(--primary);border-color:var(--line)}
+    }
   `;
   const screen=document.createElement('section'); screen.className='screen'; screen.setAttribute('aria-label','รายงานยอดขายใหม่');
   const reopen=document.createElement('button'); reopen.className='float'; reopen.textContent='รายงานใหม่'; reopen.hidden=true;
@@ -1333,12 +1612,16 @@
   const dialog=document.createElement('div'); dialog.className='card storefront-dialog';
   dialog.setAttribute('role','dialog'); dialog.setAttribute('aria-modal','true'); dialog.setAttribute('aria-labelledby','storefront-title');
   const dialogHead=document.createElement('header'); dialogHead.className='storefront-head';
-  dialogHead.innerHTML='<h2 id="storefront-title">หน้าร้านวันนี้</h2><div class="controls"><button type="button" class="original" data-action="refresh-storefront">รีเฟรช</button><button type="button" class="original" data-action="close-storefront" aria-label="ปิดหน้าร้านวันนี้">✕</button></div>';
+  dialogHead.innerHTML=`<div><h2 id="storefront-title">หน้าร้านวันนี้</h2><div class="muted" id="storefront-meta"></div></div><div class="controls"><button type="button" class="original" data-action="refresh-storefront" aria-label="รีเฟรช">${icon('reload')}<span>รีเฟรช</span></button><button type="button" class="original" data-action="close-storefront" aria-label="ปิดหน้าร้าน">${icon('close')}</button></div>`;
   const dialogBody=document.createElement('div');
   dialog.append(dialogHead,dialogBody);
   dialog.setAttribute('tabindex','0');
   storefront.append(dialog);
-  shadow.append(style,screen,reopen,storefront);
+  const chartLabel=document.createElement('div');
+  chartLabel.className='chart-label';
+  chartLabel.hidden=true;
+  chartLabel.setAttribute('aria-hidden','true');
+  shadow.append(style,screen,reopen,storefront,chartLabel);
   let currentTop=-1, observedMenu=null, opened=false;
   function applyOffset(top) {
     const safeTop=Number.isFinite(top) && top>0 ? top : 0;
@@ -1381,7 +1664,7 @@
   let storefrontRequest=null, storefrontData=null, storefrontItemsOpen=false;
   let saved=[],savedScroll={x:0,y:0},version=0,controller=null,warehouses=[];
   let stockVersion=0,stockController=null,stockState={status:'idle',data:null,error:null};
-  let dailyBaseVersion=0,dailyBaseController=null,dailyViewVersion=0,dailyViewController=null;
+  let dailyBaseVersion=0,dailyBaseController=null,dailyBaseLoad=null,dailyViewVersion=0,dailyViewController=null;
   const dailyCache=new Map();
   let selectedDailyMonth='',userSelectedDailyMonth=false;
   let dailyBase={status:'idle',today:null,prevMonth:null,currentKey:'',prevKey:'',dateISO:'',error:null};
@@ -1393,6 +1676,83 @@
   const initial=new URL(location.href);
   let warehouse=initial.searchParams.get('stock_id') || initial.searchParams.get('stock') || '', period='year';
   let customRange=null, draftStart='', draftEnd='', rangeError='';
+
+  function storefrontTitle(iso,date) {
+    return iso===R.bangkokTodayISO(date) ? 'หน้าร้านวันนี้' : 'หน้าร้าน '+shortDate(iso);
+  }
+  function shortDate(iso) {
+    const {day,month}=R.parseISODate(iso);
+    return day+' '+R.MONTHS[month-1];
+  }
+  function chartButton(cls,label,body='',styles='') {
+    return `<button type="button" class="chart-hit ${cls}" aria-label="${e(label)}" title="${e(label)}"${styles ? ` style="${styles}"` : ''}>${body}</button>`;
+  }
+  let labeledBar=null;
+  function hideChartLabel() {
+    const wasVisible=!chartLabel.hidden;
+    labeledBar=null;
+    chartLabel.hidden=true;
+    return wasVisible;
+  }
+  function showChartLabel(ev) {
+    const bar=ev.target.closest?.('.chart-hit');
+    if(!bar) { hideChartLabel(); return; }
+    labeledBar=bar;
+    chartLabel.textContent=bar.getAttribute('aria-label');
+    chartLabel.hidden=false;
+    positionChartLabel();
+  }
+  function positionChartLabel() {
+    if(!labeledBar) return;
+    const bar=labeledBar.querySelector('.storefront-bar, .daily-bar, .monthly-channel-bar') || labeledBar;
+    const rect=bar.getBoundingClientRect();
+    const half=chartLabel.offsetWidth/2;
+    const x=Math.max(half+8,Math.min(win.innerWidth-half-8,(rect.left+rect.right)/2));
+    chartLabel.style.setProperty('left',x+'px');
+    chartLabel.style.setProperty('top',Math.max(chartLabel.offsetHeight+8,rect.top-6)+'px');
+  }
+  for(const surface of [screen,storefront]) {
+    surface.addEventListener('focusin',showChartLabel);
+    surface.addEventListener('scroll',positionChartLabel,true);
+  }
+
+  function syncViews() {
+    const mobile=Boolean(phone?.matches);
+    const subview=tab==='sales' ? `sales-${salesView}` : tab==='stock' ? `stock-${stockView}` : '';
+    for(const panel of screen.querySelectorAll('[data-view]')) {
+      panel.hidden=mobile && panel.dataset.view!==tab && panel.dataset.view!==subview;
+    }
+    for(const button of screen.querySelectorAll('[data-tab]')) {
+      const selected=button.dataset.tab===tab;
+      button.setAttribute('aria-selected',String(selected));
+      button.tabIndex=selected ? 0 : -1;
+    }
+    for(const button of screen.querySelectorAll('[data-sales-view], [data-stock-view], [data-stock-filter]')) {
+      const {salesView:sales,stockView:stock,stockFilter:filter}=button.dataset;
+      button.setAttribute('aria-pressed',String(sales===salesView || stock===stockView || filter===stockFilter));
+    }
+    const heading=screen.querySelector('.phone-heading');
+    if(heading && heading.textContent!==tabs[tab]) heading.textContent=tabs[tab];
+    for(const row of screen.querySelectorAll('[data-stock-status]')) {
+      row.hidden=mobile && !!stockFilter && row.dataset.stockStatus!==stockFilter;
+    }
+  }
+  phone?.addEventListener('change',syncViews);
+
+  function switchTab(next,focus=false) {
+    tab=next;
+    syncViews();
+    screen.scrollTop=0;
+    if(focus) screen.querySelector(`[data-tab="${tab}"]`)?.focus({preventScroll:true});
+  }
+  function tabBar() {
+    return `<nav class="phone-tabs phone-only" role="tablist" aria-label="ส่วนของรายงาน">${Object.entries(tabs).map(([id,label])=>
+      `<button type="button" role="tab" data-tab="${id}" aria-selected="${id===tab}" tabindex="${id===tab?0:-1}">${icon(id)}${label}</button>`).join('')}</nav>`;
+  }
+  function segments(key,active,choices) {
+    return `<div class="segments phone-only" role="group" aria-label="${key==='sales'?'มุมมองยอดขาย':'มุมมองสินค้า'}">${choices.map(([id,label])=>
+      `<button type="button" data-${key}-view="${id}" aria-pressed="${id===active}">${label}</button>`).join('')}</div>`;
+  }
 
   function readScroll() {
     const x=Number.isFinite(win.scrollX) ? win.scrollX : (Number.isFinite(win.pageXOffset) ? win.pageXOffset : (document.documentElement?.scrollLeft || 0));
@@ -1411,6 +1771,7 @@
   function close() {
     if(!opened) return; opened=false;
     closeStorefront();
+    hideChartLabel();
     saved.forEach(({el,value,priority})=>value ? el.style.setProperty('overflow',value,priority) : el.style.removeProperty('overflow'));
     screen.hidden=true;reopen.hidden=false;
     if(typeof win.scrollTo==='function') win.scrollTo(savedScroll.x,savedScroll.y);
@@ -1431,13 +1792,31 @@
     const check=R.validateDateRange(startVal,endVal,new Date());
     if(!check.ok) { showRangeError(check.error); return; }
     rangeError='';
-    period=null;
     customRange={start:check.start,end:check.end,days:check.days};
     load();
   }
   reopen.addEventListener('click',()=>{open();screen.querySelector('button')?.focus();});
   screen.addEventListener('click',ev=>{
+    showChartLabel(ev);
     const button=ev.target.closest('button'); if(!button) return;
+    const {tab:next,salesView:sales,stockView:stock,stockFilter:filter}=button.dataset;
+    if(next) switchTab(next);
+    if(sales || stock || filter!==undefined) {
+      if(sales) salesView=sales;
+      if(stock) stockView=stock;
+      if(filter!==undefined) stockFilter=filter;
+      syncViews();
+    }
+    if(button.dataset.action==='go-advice') switchTab('advice',true);
+    if(button.dataset.action==='more-best' || button.dataset.action==='more-dead') {
+      const table=button.dataset.action==='more-best'?'best':'dead';
+      const expanded=showAllStock[table]=!showAllStock[table];
+      const total=table==='best'?20:stockState.data.deadStock.items.length;
+      screen.querySelector('#'+table+'-table')?.classList.toggle('show-all',expanded);
+      button.setAttribute('aria-expanded',String(expanded));
+      button.textContent=expanded?'ดู 5 อันดับแรก':`ดูทั้ง ${total} อันดับ`;
+    }
+    if(button.dataset.action==='reload') load(true);
     if(button.dataset.advice) {
       const id=button.dataset.advice;
       const panel=screen.querySelector('#advice-'+id);
@@ -1459,8 +1838,9 @@
       pumpMonthlyChannels();
     }
     if(button.dataset.action==='custom-range') applyCustomRange();
-    if(button.dataset.period && (customRange || button.dataset.period!==period)) {
-      customRange=null; rangeError=''; period=button.dataset.period; load();
+    if(button.dataset.action==='clear-range' || button.dataset.period && (customRange || button.dataset.period!==period)) {
+      if(button.dataset.action==='clear-range') draftStart=draftEnd='';
+      customRange=null; rangeError=''; period=button.dataset.period || period; load();
     }
   });
   function onDateInput(ev) {
@@ -1479,16 +1859,26 @@
     }
     if(ev.target.id==='daily-month'){selectDailyMonth(ev.target.value);}
   });
-  screen.addEventListener('keydown',ev=>{if(ev.key==='Escape' && storefront.hidden) close();});
+  screen.addEventListener('keydown',ev=>{
+    if(ev.key==='Escape' && storefront.hidden && !hideChartLabel()) close();
+    if(!ev.target.dataset?.tab) return;
+    const ids=Object.keys(tabs), index=ids.indexOf(tab);
+    const next={ArrowLeft:ids.at(index-1),ArrowRight:ids[(index+1)%ids.length],Home:ids[0],End:ids.at(-1)}[ev.key];
+    if(next) {
+      ev.preventDefault();
+      switchTab(next,true);
+    }
+  });
   function storefrontEscape(ev) {
     if(ev.key==='Escape' && !storefront.hidden) {
       ev.preventDefault();
       ev.stopPropagation();
-      closeStorefront();
+      if(!hideChartLabel()) closeStorefront();
     }
   }
   if(typeof win.addEventListener==='function') win.addEventListener('keydown',storefrontEscape,true);
   storefront.addEventListener('click',ev=>{
+    showChartLabel(ev);
     if(ev.target===storefront) {
       closeStorefront();
       return;
@@ -1533,19 +1923,27 @@
   }
   function closeStorefront() {
     if(storefront.hidden) return;
+    hideChartLabel();
     storefront.hidden=true;
     screen.inert=false;
     storefrontRequest?.abort();
     storefrontRequest=null;
     storefrontData=null;
-    if(opened) screen.querySelector('[data-action="open-storefront"]')?.focus({preventScroll:true});
+    if(opened) {
+      const trigger=screen.querySelector('[data-action="open-storefront"]');
+      const focusTarget=phone?.matches && tab!=='today' ? screen.querySelector(`[data-tab="${tab}"]`) : trigger;
+      focusTarget?.focus({preventScroll:true});
+    }
   }
   async function loadStorefront(refresh=false) {
-    const wh=warehouse, now=new Date(), dates=R.storefrontWindow(now);
-    const cached=storefrontCache.get(wh);
+    const wh=warehouse, now=new Date(), dates=R.storefrontWindow(now,customRange?.end);
+    const key=dailyCacheKey(wh,dates.today), cached=storefrontCache.get(key);
+    const title=dialogHead.querySelector('#storefront-title');
+    if(title) title.textContent=storefrontTitle(dates.today,now);
+    hideChartLabel();
     storefrontRequest?.abort();
     storefrontRequest=null;
-    if(!refresh && cached?.details.today===dates.today && now-cached.at<5*60e3 && R.dayClosed(cached.at)===R.dayClosed(now)) {
+    if(!refresh && cached && now-cached.at<5*60e3 && storefrontClosed(dates.today,cached.at)===storefrontClosed(dates.today,now)) {
       storefrontData=cached;
       renderStorefront();
       return;
@@ -1553,17 +1951,19 @@
     const request=new AbortController();
     storefrontRequest=request;
     storefrontData=null;
-    storefrontCache.delete(wh);
+    storefrontCache.delete(key);
+    const meta=dialogHead.querySelector('#storefront-meta');
+    if(meta) meta.textContent='';
     dialogBody.innerHTML='<p class="loading" role="status">กำลังโหลดรายละเอียดหน้าร้าน…</p>';
     try {
       const orders=await gqlClient.fetchAllPages(S.STOREFRONT_QUERY,{s:dates.start,e:dates.end},'orderList',request.signal);
       if(request!==storefrontRequest || wh!==warehouse) return;
-      if(R.bangkokTodayISO()!==dates.today) {
+      if(!customRange && R.bangkokTodayISO()!==dates.today) {
         loadStorefront();
         return;
       }
       storefrontData={at:now,details:R.storefrontDetails(orders,dates,wh)};
-      storefrontCache.set(wh,storefrontData);
+      storefrontCache.set(key,storefrontData);
       renderStorefront();
     } catch(err) {
       if(request!==storefrontRequest || wh!==warehouse) return;
@@ -1573,24 +1973,37 @@
       if(request===storefrontRequest) storefrontRequest=null;
     }
   }
+  const storefrontClosed=(iso,at)=>iso<R.bangkokTodayISO(at) || R.dayClosed(at);
+  function storefrontLastYear(date) {
+    const year=R.bangkokDate(lastReport.date).year;
+    return date.year===year ? lastReport.previous.rows['ขายหน้าร้าน'][date.month-1] : null;
+  }
   const dayLabel=closed=>closed?'ปิดยอดแล้ว':'ยังไม่จบวัน';
-  const dayBadge=closed=>`<span class="badge ${closed?'badge-ok':'badge-partial'}">${dayLabel(closed)}</span>`;
+  const dayBadge=(closed,suffix='')=>`<span class="badge ${closed?'badge-ok':'badge-partial'}">${dayLabel(closed)}${suffix}</span>`;
+  function moneyValue(value,digits=2) {
+    if(value==null) return '-';
+    const full=e(R.money(value,digits)), magnitude=Math.abs(value);
+    if(magnitude<1000) return full;
+    const compact=magnitude>=1e6 ? (value/1e6).toFixed(2)+' ล้าน' : R.compactSales(value);
+    return `<span class="money" title="${e(R.money(value))}"><span class="money-full">${full}</span><span class="money-compact">฿${e(compact)}</span></span>`;
+  }
   function renderStorefront() {
     if(!storefrontData) return;
     const {at,details}=storefrontData;
-    const closed=R.dayClosed(at);
     const {today,current,previous,driver,items,payments,chart,hours,topHours}=details;
-    const {year,month}=R.parseISODate(today);
-    const lastYear=lastReport && R.bangkokDate(lastReport.date).year===year ? lastReport.previous.rows['ขายหน้าร้าน'][month-1] : null;
-    const {target,basis}=R.storefrontTarget(details,lastYear,dailyBase.currentMonth);
-    const money=value=>value===null ? '-' : e(R.money(value));
+    const isToday=today===R.bangkokTodayISO();
+    const closed=!isToday || R.dayClosed(at);
+    const dayText=isToday?'วันนี้':shortDate(today);
+    const date=R.parseISODate(today);
+    const daily=dailyCache.get(dailyCacheKey(warehouse,R.monthKey(date.year,date.month))) || dailyBase.currentMonth;
+    const {target,basis}=R.storefrontTarget(details,storefrontLastYear(date),daily);
     const gap=target-current.sales;
-    const targetStatus=gap>0 ? (closed?'ขาดเป้า ':'เหลืออีก ')+money(gap)
-      : gap<0 ? (closed?'ถึงเป้าแล้ว · ':'')+'เกินเป้า '+money(-gap)
+    const targetStatus=gap>0 ? (closed?'ขาดเป้า ':'เหลืออีก ')+moneyValue(gap)
+      : gap<0 ? (closed?'ถึงเป้าแล้ว · ':'')+'เกินเป้า '+moneyValue(-gap)
       : target>0 || closed ? 'ถึงเป้าแล้ว' : 'ฐานเฉลี่ยไม่เป็นบวก';
     const num=value=>value===null ? '-' : e(value.toLocaleString('th-TH'));
     const hourLabel=hour=>String(hour).padStart(2,'0')+':00 น.';
-    const atTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(at);
+    const atTime=timeFormat.format(at);
     const peak=new Set(topHours.map(h=>h.hour));
     const firstHour=hours.findIndex(h=>h.bills);
     const visibleHours=firstHour<0 ? [] : hours.slice(firstHour,hours.findLastIndex(h=>h.bills)+1);
@@ -1599,16 +2012,16 @@
       const max=Math.max(1,...amounts.map(Math.abs)), signed=amounts.some(x=>x<0);
       return `<div class="chart-scroll" tabindex="0" role="region" aria-label="${e(label)}"><div class="storefront-plot">${columns.map(c=>
         `<div class="storefront-col ${c.peak?'peak':''}"><div class="storefront-bars ${signed?'signed':''}">
-          ${c.bars.map(b=>`<div class="storefront-bar-slot" role="img" aria-label="${e(b.tooltip)}" title="${e(b.tooltip)}">
-            <div class="storefront-bar ${b.cls} ${b.sales<0?'negative':''}" style="height:${Math.abs(b.sales)/max*(signed?50:100)}%"></div></div>`).join('')}
+          ${c.bars.map(b=>chartButton('storefront-bar-slot',b.tooltip,
+            `<span class="storefront-bar ${b.cls} ${b.sales<0?'negative':''}" style="height:${Math.abs(b.sales)/max*(signed?50:100)}%"></span>`)).join('')}
           </div><time>${e(c.label)}</time></div>`).join('')}</div></div>`;
     };
     const weekChart=plot('ยอดขาย 7 วันเทียบสัปดาห์ก่อน',chart.map(d=>{
       const day=R.parseISODate(d.day);
-      const isToday=d.day===today;
+      const isEnd=d.day===today;
       return {label:day.day+' '+R.MONTHS[day.month-1],bars:[
-        {sales:d.sales,cls:isToday && !closed?'partial':'',tooltip:R.formatThaiDate(d.day)+' · '+R.money(d.sales)+(isToday?' · '+dayLabel(closed):'')},
-        {sales:d.previousSales,cls:'prev',tooltip:R.formatThaiDate(d.previousDay)+' · '+R.money(d.previousSales)},
+        {sales:d.sales,cls:isEnd && !closed?'partial':'',tooltip:R.formatThaiDate(d.day)+' · '+R.money(d.sales)+' · '+d.bills+' บิล'+(isEnd?' · '+dayLabel(closed):'')},
+        {sales:d.previousSales,cls:'prev',tooltip:R.formatThaiDate(d.previousDay)+' · '+R.money(d.previousSales)+' · '+d.previousBills+' บิล'},
       ]};
     }));
     const hourChart=visibleHours.length ? plot('ยอดขายสะสมแยกตามชั่วโมง',visibleHours.map(h=>{
@@ -1623,63 +2036,77 @@
       ? `<tbody id="storefront-extra-items"${storefrontItemsOpen?'':' hidden'}>${itemRows(items.slice(6))}</tbody>` : '';
     const [cash,transfer,unknown]=payments;
     const whName=warehouse ? warehouses.find(w=>w.id===warehouse)?.name || ('คลังที่เลือก ('+warehouse+')') : 'ทุกคลัง';
+    const meta=dialogHead.querySelector('#storefront-meta');
+    const stamp=`${whName} · ข้อมูล ณ ${atTime} · ${dayLabel(closed)}${closed?'':' (ตัด 20:30)'}`;
+    if(meta) meta.textContent=stamp;
+    const paymentCells=[cash,transfer].map(p=>
+      `<div class="payment-box"><span>${e(p.name)}</span><strong>${moneyValue(p.sales)}</strong><small>${num(p.bills)} บิล</small></div>`).join('');
+    hideChartLabel();
     dialogBody.innerHTML=`
-      <p class="muted">${e(whName)} · ข้อมูล ณ ${e(atTime)} · ${dayLabel(closed)}</p>
-      ${current.bills?'':'<p>วันนี้ยังไม่มีบิลหน้าร้าน</p>'}
-      <div class="storefront-pair storefront-summary"><section><h3>เป้าวันนี้</h3><p>ขายแล้ว <strong>${money(current.sales)}</strong> · เป้า ${money(target)}</p>
-        <progress aria-label="ความคืบหน้าเป้าวันนี้" max="100" value="${target>0?Math.max(0,Math.min(100,current.sales/target*100)):0}"></progress>
+      ${current.bills?'':`<p>${dayText}ยังไม่มีบิลหน้าร้าน</p>`}
+      <div class="storefront-pair storefront-summary"><section class="storefront-goal"><h3>เป้า${isToday?'':' '}${dayText}</h3><p>ขายแล้ว <strong class="big">${moneyValue(current.sales)}</strong> · เป้า ${moneyValue(target)}</p>
+        <progress aria-label="ความคืบหน้าเป้า${isToday?'':' '}${dayText}" max="100" value="${target>0?Math.max(0,Math.min(100,current.sales/target*100)):0}"></progress>
         <p>${targetStatus} · ${e(basis)}</p></section>
-      <section><h3>จำนวนบิลและยอดเฉลี่ยต่อบิล</h3>
-        <p>วันนี้ <strong>${num(current.bills)} บิล</strong> · เฉลี่ย <strong>${money(current.average)}</strong></p>
-        <p>วันเดียวกันสัปดาห์ก่อน ${num(previous.bills)} บิล · เฉลี่ย ${money(previous.average)}</p><p>${e(driver)}</p></section></div>
-      <section><h3>ของที่ขายวันนี้</h3>${items.length ? `<div class="table-scroll"><table><thead><tr>
+      <section class="storefront-bills"><h3>จำนวนบิลและยอดเฉลี่ยต่อบิล</h3>
+        <p><strong class="big">${num(current.bills)} บิล</strong><span>เฉลี่ย <strong>${moneyValue(current.average)}</strong></span></p></section>
+      <section class="storefront-payment"><h3>ช่องทางชำระเงิน</h3><div class="storefront-pair">${paymentCells}</div>
+        ${unknown.bills ? `<p>ไม่ระบุ · ${moneyValue(unknown.sales)} · ${num(unknown.bills)} บิล</p>` : ''}</section>
+      <div class="storefront-driver">วันเดียวกันสัปดาห์ก่อน ${num(previous.bills)} บิล · เฉลี่ย ${moneyValue(previous.average)}<br>${e(driver)}</div></div>
+      <section><h3>ของที่ขาย${isToday?'':' '}${dayText}</h3>${items.length ? `<div class="table-scroll"><table class="storefront-items"><thead><tr>
         <th scope="col">สินค้า / รหัส</th><th scope="col" class="num">ขาย (ชิ้น)</th><th scope="col" class="num">คงเหลือ</th>
         </tr></thead><tbody>${itemRows(items.slice(0,6))}</tbody>${extraItems}</table></div>
         ${extraItems ? `<button type="button" class="kpi-retry storefront-more" data-action="more-storefront-items" aria-controls="storefront-extra-items" aria-expanded="${storefrontItemsOpen}">${storefrontItemsOpen?'ดูน้อยลง':`ดูทั้งหมด (${items.length})`}</button>` : ''}`
-        : '<p>วันนี้ยังไม่มีรายการสินค้าที่ขาย</p>'}</section>
-      <section><h3>ช่องทางชำระเงิน</h3><div class="storefront-pair">${[cash,transfer].map(p=>
-        `<div class="payment-box">${e(p.name)}<strong>${money(p.sales)}</strong><span>${num(p.bills)} บิล</span></div>`).join('')}</div>
-        ${unknown.bills ? `<p>ไม่ระบุ · ${money(unknown.sales)} · ${num(unknown.bills)} บิล</p>` : ''}</section>
-      <section><h3>กราฟ 7 วันล่าสุด</h3><div class="legend storefront-legend"><span><i class="dot"></i>7 วันล่าสุด</span>
-        <span><i class="dot prev"></i>วันเดียวกันสัปดาห์ก่อน</span><span><i class="dot${closed?'':' partial'}"></i>วันนี้${dayLabel(closed)}</span></div>${weekChart}</section>
+        : `<p>${dayText}ยังไม่มีรายการสินค้าที่ขาย</p>`}</section>
+      <div class="storefront-pair storefront-charts"><section><h3>กราฟ 7 วันล่าสุด</h3><div class="legend storefront-legend"><span><i class="dot"></i>7 วันล่าสุด</span>
+        <span><i class="dot prev"></i>วันเดียวกันสัปดาห์ก่อน</span><span><i class="dot${closed?'':' partial'}"></i>${dayText} · ${dayLabel(closed)}</span></div>${weekChart}</section>
       <section><h3>ช่วงเวลาที่ขายดี</h3><p>ยอดสะสม 28 วันตามเวลาไทย</p>
         <p>${topHours.length ? 'แนะนำให้จัดพนักงานเพิ่มช่วง '+e(topHours.map(h=>hourLabel(h.hour)).join(', ')) : 'ยังไม่มีบิลหน้าร้านในช่วง 28 วันนี้'}</p>
-        ${hourChart}</section>`;
+        ${hourChart}</section></div>`;
 
   }
 
-  function header(year, date) {
-    const todayISO=R.bangkokTodayISO(date || new Date());
+  function header(date) {
     const opts=[{id:'',name:'ทุกคลัง'},...warehouses.filter(w=>w.id!=='')];
     if(warehouse && !opts.some(w=>w.id===warehouse)) opts.push({id:warehouse,name:'คลังที่เลือก ('+warehouse+')'});
-    return `<header class="top"><div><h1>BOLSO · รายงานยอดขาย ${year+543}</h1><div class="muted">ข้อมูลจาก Shipnity · วันที่ ${e(new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium'}).format(date || new Date()))}</div></div><div class="controls"><span class="control-label">ช่วงข้อมูลช่องทาง สินค้า และหมวดสินค้า</span>${Object.entries(periods).map(([k,v])=>`<button data-period="${k}" aria-pressed="${!customRange && k===period}">${v}</button>`).join('')}<select id="warehouse" aria-label="เลือกคลังสินค้า">${opts.map(w=>`<option value="${e(w.id)}" ${w.id===warehouse?'selected':''}>${e(w.name)}</option>`).join('')}</select><button class="original" data-action="close">ดูหน้าเดิม</button><div class="custom-range"><input type="date" id="custom-start" value="${e(draftStart)}" max="${e(todayISO)}" aria-label="วันเริ่มต้น"><span class="muted">ถึง</span><input type="date" id="custom-end" value="${e(draftEnd)}" max="${e(todayISO)}" aria-label="วันสิ้นสุด"><button type="button" data-action="custom-range" aria-pressed="${Boolean(customRange)}">ดูช่วงนี้</button></div><div class="range-error" id="range-error" role="alert" ${rangeError?'':'hidden'}>${e(rangeError)}</div></div></header>`;
+    const day=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(date);
+    return `<header class="top"><div><div class="muted">BOLSO · ข้อมูลจาก Shipnity · อัปเดต ${e(timeFormat.format(date))} น.</div><h1 class="desktop-only">วันนี้ร้านไปได้ดีแค่ไหน</h1><h1 class="phone-heading phone-only">${tabs[tab]}</h1><div class="muted">${e(day)}</div></div>
+      <div class="controls"><label class="field">คลังสินค้า<select id="warehouse" aria-label="เลือกคลังสินค้า">${opts.map(w=>`<option value="${e(w.id)}" ${w.id===warehouse?'selected':''}>${e(w.name)}</option>`).join('')}</select></label>
+      <button type="button" data-action="reload" aria-label="โหลดใหม่">${icon('reload')}<span>โหลดใหม่</span></button><button class="original" data-action="close">ดูหน้าเดิม</button></div></header>`;
+  }
+  function rangeControls(date) {
+    const todayISO=R.bangkokTodayISO(date);
+    return `<div class="range-controls"><div class="periods" role="group" aria-label="ช่วงเวลา">${Object.entries(periods).map(([k,v])=>
+      `<button type="button" data-period="${k}" aria-pressed="${!customRange && k===period}">${v}</button>`).join('')}</div>
+      <div class="custom-range"><label class="field">ตั้งแต่<input type="date" id="custom-start" value="${e(draftStart)}" max="${e(todayISO)}" aria-label="วันเริ่มต้น"></label><label class="field">ถึง<input type="date" id="custom-end" value="${e(draftEnd)}" max="${e(todayISO)}" aria-label="วันสิ้นสุด"></label><button type="button" data-action="custom-range" aria-pressed="${Boolean(customRange)}">ดูช่วงนี้</button>${customRange?'<button type="button" data-action="clear-range">ล้างช่วงวันที่</button>':''}</div></div>
+      <div class="range-error" id="range-error" role="alert" ${rangeError?'':'hidden'}>${e(rangeError)}</div>`;
   }
   function change(n,points=false) {return `<div class="change ${n===null?'neutral':n>=0?'good':'bad'}">${n===null?'-':(n>=0?'▲ ':'▼ ')+e(points ? Math.abs(n).toFixed(1)+' จุด' : R.percent(Math.abs(n)))}${n===null?' ไม่มีฐานเปรียบเทียบ':' จากปีก่อน'}</div>`;}
   function periodChange(n) {return n===null ? '<div class="change neutral">-</div>' : `<div class="change ${n>=0?'good':'bad'}">${n>=0?'▲ ':'▼ '}${e(R.percent(Math.abs(n)))} จากช่วงก่อนหน้า</div>`;}
-  function card(title,body,sub='',cls='') {return `<section class="card ${cls}"><h2>${e(title)}</h2>${sub?`<p class="sub">${e(sub)}</p>`:''}${body}</section>`;}
+  function card(title,body,sub='',cls='',view='') {return `<section class="card ${cls}"${view?` data-view="${view}"`: ''}><h2>${e(title)}</h2>${sub?`<p class="sub">${e(sub)}</p>`:''}${body}</section>`;}
   function bars(items,category=false) {
     if(!items.length) return '<p class="empty">ไม่มีข้อมูลในช่วงที่เลือก</p>';
     const grouped=R.topGroups(items), total=R.sum(items.map(x=>x.value)), max=Math.max(...grouped.map(x=>Math.abs(x.value)),1);
-    return `<div class="bars">${grouped.map(x=>`<div class="bar-row"><span>${e(x.name)}</span><div class="track"><div class="fill ${x.name===(category?'ไม่ระบุหมวด':'ไม่ระบุ')?'amber':''}" style="width:${Math.min(100,Math.abs(x.value)/max*100)}%"></div></div><span class="amount">${e(R.money(x.value))}</span><span class="amount muted">${e(R.percent(R.ratio(x.value,total)))}</span></div>`).join('')}</div>`;
+    return `<div class="bars">${grouped.map(x=>`<div class="bar-row"><span class="bar-name">${e(x.name)}</span><span class="amount">${e(R.money(x.value))} <small class="muted">${e(R.percent(R.ratio(x.value,total)))}</small></span><div class="track"><div class="fill ${x.name===(category?'ไม่ระบุหมวด':'ไม่ระบุ')?'amber':''}" style="width:${Math.min(100,Math.abs(x.value)/max*100)}%"></div></div></div>`).join('')}</div>`;
   }
   function rangeLabelOf(activeRange, activePeriod) {
     return activeRange ? R.formatThaiRange(activeRange.start, activeRange.end) : periods[activePeriod];
   }
   const adviceOpen=new Set();
   const adviceMoney=value=>value===null ? '-' : e(R.money(value,0));
-  function adviceCard(report) {
+  function adviceSections(report) {
     const stockData=stockState.status==='ready' ? stockState.data : null;
     const {prevMonth,currentMonth}=dailyBase;
     const tips=R.advice(report.current,report.previous,report.pdata,report.date,stockData,{prevMonth,currentMonth},monthlyChannels,stockState.status);
     const plan=R.todayPlan(tips,stockState.status);
     const date=R.bangkokTodayISO(report.date);
-    const today=`<section><div class="advice-head"><h2>ทำวันนี้ 3 ข้อ</h2><time datetime="${e(date)}">${e(R.formatThaiDate(date))}${stockData?' · สต็อกรวมทุกคลัง':''}</time></div>
+    const today=`<div class="advice-head"><h2>ต้องทำวันนี้</h2><time datetime="${e(date)}">${e(R.formatThaiDate(date))}${stockData?' · สต็อกรวมทุกคลัง':''}</time></div>
       ${plan.stockNote ? `<p class="today-stock-note" role="status">${e(plan.stockNote)}</p>` : ''}
-      ${plan.items.length ? `<div class="advice-top">${plan.items.map((t,i)=>`<section class="card advice-panel today-task ${e(t.tone)}">
-        <div class="task-kind">${i+1} · ${e(t.label)}</div><h3>${e(t.title)}</h3>
-        ${t.sku ? `<div class="code">${e(t.sku)}</div>` : ''}<strong class="advice-figure">${e(t.headline)}</strong>
+      ${plan.items.length ? `<div class="advice-top">${plan.items.map((t,i)=>`<section class="card today-task ${e(t.tone)}">
+        <span class="task-number phone-only" aria-hidden="true">${i+1}</span><span class="task-kind">${e(t.label)}</span>
+        <strong class="advice-figure">${e(t.headline)}</strong><h3>${e(t.title)}</h3>
+        ${t.sku ? `<div class="code">${e(t.sku)}</div>` : ''}
         <p>${e(t.fact || t.detail)}</p><p class="task-note">${e(t.note || t.action)}</p></section>`).join('')}</div>`
-        : '<p class="muted">ยังไม่มีรายการที่ต้องทำวันนี้</p>'}</section>`;
+        : '<p class="muted">ยังไม่มีรายการที่ต้องทำวันนี้</p>'}`;
     const target=tips.find(t=>t.id==='monthly-target');
     const campaign=tips.find(t=>t.id==='campaign');
     const drop=tips.find(t=>t.id==='channel-drop');
@@ -1704,18 +2131,23 @@
         `<ul>${t.items.map(item=>`<li><strong>${e(item.title)}</strong>${tipBody(item)}</li>`).join('')}</ul>` : ''}</article>`).join('');
       return [toggle(kind,`${label} (${items.length})`,cls),rows(kind,body || '<p class="muted">ยังไม่มีข้อสรุปตามเกณฑ์จากข้อมูลที่แสดง</p>')];
     });
-    return `<section class="advice">${today}<div class="advice-pair">${target ? adviceTarget(target) : ''}${campaignBody}</div>${dropBody}
-      <section class="card advice-panel"><h3>คำแนะนำอื่น (กดเพื่อดู)</h3><div class="advice-pills">${groups.map(g=>g[0]).join('')}</div>${groups.map(g=>g[1]).join('')}</section></section>`;
+    return {today,campaign:campaignBody,drop:dropBody,goal:target ? adviceTarget(target) : '',month:target ? adviceTarget(target,true) : '',
+      other:`<div class="advice-pills">${groups.map(g=>g[0]).join('')}</div>${groups.map(g=>g[1]).join('')}`};
   }
-  function adviceTarget({month:{sold,target,needed,average,remainingDays},kind,reached,detail,action}) {
+  function adviceTarget({month:{sold,target,needed,average,remainingDays},kind,reached,detail,action},compact=false) {
     const onPace=kind==='good', percent=sold/target*100, progress=Math.max(0,Math.min(100,percent));
+    const status=reached?'ถึงเป้า':onPace?'ตามแผน':'ต้องเร่ง';
+    const track=`<div class="track" role="progressbar" aria-label="ความคืบหน้าเป้าเดือนนี้" aria-valuenow="${progress}" aria-valuetext="${e(R.percent(percent))}">
+        <div class="fill ${onPace?'':'behind'}" style="width:${progress}%"></div></div>`;
+    if(compact) return `<section class="card kpi"><div class="kpi-title">ยอดขายเดือนนี้ (เป้าเดือน)</div><div class="big">${moneyValue(sold,0)}</div>
+      <div class="kpi-sub">จากเป้า ${moneyValue(target,0)} · <strong class="${onPace?'good':'bad'}">${status}</strong></div>${track}
+      <div class="kpi-sub">ต้องขาย ${moneyValue(needed,0)}/วัน · ทำได้เฉลี่ย ${moneyValue(average,0)}</div></section>`;
     return `<section class="card advice-panel" title="${e(detail+' · '+action)}"><div class="goal-head"><h3>เป้าเดือนนี้</h3>
-      <span class="badge ${onPace?'badge-ok':'badge-urgent'}">${reached?'ถึงเป้า':onPace?'ตามแผน':'ต้องเร่ง'}</span></div>
-      <div class="goal-total"><strong class="advice-figure">${adviceMoney(sold)}</strong><span>จาก ${adviceMoney(target)} (${e(R.percent(percent))})</span></div>
-      <div class="track" role="progressbar" aria-label="ความคืบหน้าเป้าเดือนนี้" aria-valuenow="${progress}" aria-valuetext="${e(R.percent(percent))}">
-        <div class="fill ${onPace?'':'behind'}" style="width:${progress}%"></div></div>
-      <div class="goal-stats"><div><span>ต้องขายวันละ</span><strong>${adviceMoney(needed)}</strong></div>
-        <div><span>ตอนนี้เฉลี่ยวันละ</span><strong class="${onPace && average!==null?'good':''}">${adviceMoney(average)}</strong></div>
+      <span class="badge ${onPace?'badge-ok':'badge-urgent'}">${status}</span></div>
+      <div class="goal-total"><strong class="advice-figure">${moneyValue(sold,0)}</strong><span>จาก ${moneyValue(target,0)} (${e(R.percent(percent))})</span></div>
+      ${track}
+      <div class="goal-stats"><div><span>ต้องขายวันละ</span><strong>${moneyValue(needed,0)}</strong></div>
+        <div><span>ตอนนี้เฉลี่ยวันละ</span><strong class="${onPace && average!==null?'good':''}">${moneyValue(average,0)}</strong></div>
         <div><span>เหลือ</span><strong>${remainingDays} วัน</strong></div></div></section>`;
   }
   function baseMonthKeys(date=new Date()) {
@@ -1738,21 +2170,40 @@
     dailyBase={status:'idle',today:null,prevMonth:null,currentKey:'',prevKey:'',dateISO:'',error:null};
     dailyView={status:'idle',key:selectedDailyMonth,data:null,error:null};
   }
+  function updateAdviceUI() {
+    const slots=[...screen.querySelectorAll('[data-advice-slot]')];
+    if(!slots.length) return false;
+    const sections=adviceSections(lastReport);
+    for(const slot of slots) slot.innerHTML=sections[slot.dataset.adviceSlot];
+    return true;
+  }
   function dailyKpiInner() {
-    const closed=dailyBase.closed ?? R.dayClosed(lastReport.date);
-    const title=`<span class="kpi-head"><span class="kpi-title">หน้าร้านวันนี้</span>${dayBadge(closed)}</span>`;
+    const {date,activeRange,storefrontDay}=lastReport;
+    const today=R.bangkokTodayISO(date), iso=activeRange?.end || today;
+    const historical=iso!==today, closed=storefrontClosed(iso,date);
+    const state=historical ? storefrontDay : dailyBase;
+    const title=`<span class="kpi-head"><span class="kpi-title">${storefrontTitle(iso,date)}</span>${dayBadge(closed,!closed?' · ตัด 20:30':'')}</span>`;
     const button=body=>`<button type="button" class="storefront-trigger" data-action="open-storefront" aria-haspopup="dialog">${title}${body}<span class="storefront-hint">ดูรายละเอียด</span></button>`;
-    if(dailyBase.status==='idle' || dailyBase.status==='loading') {
+    if(!state || state.status==='idle' || state.status==='loading') {
       return button('<span class="big muted">…</span><span class="kpi-sub">กำลังโหลดยอดขายรายวัน…</span>');
     }
-    if(dailyBase.status==='error') {
-      return button(`<span class="big muted">-</span><span class="change bad">โหลดข้อมูลรายวันไม่สำเร็จ</span><span class="kpi-sub">${e(dailyBase.error)}</span>`)+
+    if(state.status==='error') {
+      return button(`<span class="big muted">-</span><span class="change bad">โหลดข้อมูลรายวันไม่สำเร็จ</span><span class="kpi-sub">${e(state.error)}</span>`)+
         '<button type="button" class="kpi-retry" data-action="retry-daily">ลองใหม่</button>';
     }
-    const t=dailyBase.today, dow=t.todayDay.weekdayFull;
+    const t=state.today, dow=t.todayDay.weekdayFull;
     const lwTitle=`เทียบวัน${dow}ที่ ${R.formatThaiDate(t.lastWeekISO)} (${R.money(t.lastWeekSales)})`;
     const pct=t.vsLastWeekPct, arrow=pct>0?'▲ ':pct<0?'▼ ':'';
-    return button(`<span class="big">${e(R.money(t.todaySales))}</span><span class="kpi-sub">เมื่อวาน ${e(R.money(t.yesterdaySales))}</span>
+    const day=R.parseISODate(t.todayISO);
+    const previousDays=[...(state.prevMonth?.days || []),...state.currentMonth.days.slice(0,day.day-1)];
+    const weekdayAverage=R.sum([7,14,21].map(n=>previousDays.at(-n)?.storefront ?? 0))/3;
+    const {target,basis}=R.storefrontTarget({today:t.todayISO,current:{sales:t.todaySales},weekdayAverage},storefrontLastYear(day),state.currentMonth);
+    const gap=t.todaySales-target;
+    const progress=target>0 ? Math.max(0,Math.min(100,t.todaySales/target*100)) : 0;
+    return button(`<span class="big">${moneyValue(t.todaySales)}</span>
+      <span class="kpi-sub" title="${e(basis)}">เป้า ${moneyValue(target)} · <strong class="${gap>=0?'good':closed?'bad':'neutral'}">${gap>0?'เกิน ':gap<0?(closed?'ขาด ':'เหลืออีก '):''}${gap===0?(target>0?'ถึงเป้าแล้ว':'ฐานเฉลี่ยไม่เป็นบวก'):moneyValue(Math.abs(gap))}</strong></span>
+      <span class="track" role="progressbar" aria-label="ความคืบหน้าเป้า${historical?' '+shortDate(iso):'วันนี้'}" aria-valuenow="${progress}"><span class="fill" style="width:${progress}%"></span></span>
+      <span class="kpi-sub">${historical?shortDate(t.yesterdayISO):'เมื่อวาน'} ${moneyValue(t.yesterdaySales)}</span>
       <span class="change ${pct>0?'good':pct<0 && !t.isPartial?'bad':'neutral'}" title="${e(lwTitle)}">${arrow}${e(R.percent(pct===null?null:Math.abs(pct)))} เทียบวัน${e(dow)}สัปดาห์ก่อน</span>`);
   }
   function dailyCardBody(report) {
@@ -1771,31 +2222,32 @@
     const closed=d.todayDay?.isComplete;
     const boxes=[];
     if(d.isCurrentMonth) {
-      boxes.push(`<div class="mini-kpi"><div class="kpi-head"><div class="kpi-title">วันนี้</div>${dayBadge(closed)}</div><div class="big">${d.todayDay?e(R.money(d.todayDay.storefront)):'-'}</div><div class="compare-prev">${d.todayDay?e(R.formatThaiDate(d.todayDay.iso))+' (วัน'+e(d.todayDay.weekdayFull)+')':'-'}</div></div>`);
-      boxes.push(`<div class="mini-kpi"><div class="kpi-title">เมื่อวาน</div><div class="big">${d.yesterdayDay?e(R.money(d.yesterdayDay.storefront)):'-'}</div><div class="compare-prev">${d.yesterdayDay?e(R.formatThaiDate(d.yesterdayDay.iso))+' (วัน'+e(d.yesterdayDay.weekdayFull)+')':'-'}</div></div>`);
+      boxes.push(`<div class="mini-kpi"><div class="kpi-head"><div class="kpi-title">วันนี้</div>${dayBadge(closed)}</div><div class="big">${moneyValue(d.todayDay?.storefront)}</div><div class="compare-prev">${d.todayDay?e(R.formatThaiDate(d.todayDay.iso))+' (วัน'+e(d.todayDay.weekdayFull)+')':'-'}</div></div>`);
+      boxes.push(`<div class="mini-kpi"><div class="kpi-title">เมื่อวาน</div><div class="big">${moneyValue(d.yesterdayDay?.storefront)}</div><div class="compare-prev">${d.yesterdayDay?e(R.formatThaiDate(d.yesterdayDay.iso))+' (วัน'+e(d.yesterdayDay.weekdayFull)+')':'-'}</div></div>`);
     }
-    boxes.push(`<div class="mini-kpi"><div class="kpi-title">เฉลี่ยต่อวัน</div><div class="big">${d.averagePerDay===null?'-':e(R.money(d.averagePerDay))}</div><div class="compare-prev">${d.completeCount?'จาก '+d.completeCount+' วันที่จบแล้ว':'ยังไม่มีวันที่จบแล้วในเดือนนี้'}</div></div>`);
-    boxes.push(`<div class="mini-kpi"><div class="kpi-title">วันที่ขายดีที่สุด</div><div class="big">${d.bestDay?e(R.money(d.bestDay.storefront)):'-'}</div><div class="compare-prev">${d.bestDay?e(R.formatThaiDate(d.bestDay.iso))+' (วัน'+e(d.bestDay.weekdayFull)+')':'ยังไม่มีวันที่จบแล้วในเดือนนี้'}</div></div>`);
+    boxes.push(`<div class="mini-kpi"><div class="kpi-title">เฉลี่ยต่อวัน</div><div class="big">${moneyValue(d.averagePerDay)}</div><div class="compare-prev">${d.completeCount?'จาก '+d.completeCount+' วันที่จบแล้ว':'ยังไม่มีวันที่จบแล้วในเดือนนี้'}</div></div>`);
+    boxes.push(`<div class="mini-kpi"><div class="kpi-title">วันที่ขายดีที่สุด</div><div class="big">${moneyValue(d.bestDay?.storefront)}</div><div class="compare-prev">${d.bestDay?e(R.formatThaiDate(d.bestDay.iso))+' (วัน'+e(d.bestDay.weekdayFull)+')':'ยังไม่มีวันที่จบแล้วในเดือนนี้'}</div></div>`);
     const summaryHtml=`<div class="daily-kpis ${d.isCurrentMonth?'':'cols-2'}">${boxes.join('')}</div>`;
     const max=d.scaleMax, minW=Math.max(320,d.visibleDays.length*28);
     const legendHtml=`<div class="legend"><span><i class="dot"></i>จันทร์–ศุกร์</span><span><i class="dot weekend"></i>เสาร์–อาทิตย์</span>${d.isCurrentMonth?`<span><i class="dot${closed?(d.todayDay.isWeekend?' weekend':''):' partial'}"></i>วันนี้ (${dayLabel(closed)})</span>`:''}</div>`;
-    const scaleHtml=`<div class="scale">ขนาดแท่งตามมูลค่า · สูงสุด ${e(R.money(max))} · ชี้ที่แท่งเพื่อดูยอดขาย${d.isCurrentMonth?' · แสดงเฉพาะวันที่จบแล้วและวันนี้ (ไม่แสดงวันในอนาคต)':''}</div>`;
+    const scaleHtml=`<div class="scale">ขนาดแท่งตามมูลค่า · สูงสุด ${e(R.money(max))} · กดที่แท่งเพื่อดูยอดขาย${d.isCurrentMonth?' · แสดงเฉพาะวันที่จบแล้วและวันนี้ (ไม่แสดงวันในอนาคต)':''}</div>`;
     const barsHtml=d.visibleDays.length
-      ? `<div class="chart-scroll"><div class="daily-chart" style="min-width:${minW}px" role="img" aria-label="กราฟยอดขายหน้าร้านรายวัน ${e(d.label)}">${d.visibleDays.map(day=>{
+      ? `<div class="chart-scroll" tabindex="0" role="region" aria-label="กราฟรายวันแบบเลื่อน"><div class="daily-chart" style="--chart-width:${minW}px" role="group" aria-label="กราฟยอดขายหน้าร้านรายวัน ${e(d.label)}">${d.visibleDays.map(day=>{
           const pctH=Math.abs(day.storefront)/max*90;
           const partial=day.status==='partial';
           const hStyle=partial ? `height:${Math.max(4,pctH)}%` : (day.storefront===0 ? 'height:0%' : `height:${pctH}%;min-height:2px`);
           const barCls=`daily-bar${day.isWeekend?' weekend':''}${partial?' partial':''}${day.storefront<0?' negative':''}`;
           const tip=`${R.formatThaiDate(day.iso)} (วัน${day.weekdayFull}) · ${R.money(day.storefront)}${day.isToday?' · '+dayLabel(closed):''}`;
-          return `<div class="daily-col${day.isWeekend?' weekend':''}${day.isToday?' today':''}" title="${e(tip)}"><div class="${barCls}" style="${hStyle}" title="${e(tip)}">${partial?`<span class="daily-partial-tag">${dayLabel(false)}</span>`:''}</div></div>`;
-        }).join('')}</div><div class="daily-labels" style="min-width:${minW}px">${d.visibleDays.map(day=>`<div class="daily-label${day.isWeekend?' weekend':''}${day.isToday?' today':''}"><span class="daily-day">${day.day}</span><span class="daily-dow">${e(day.weekdayShort)}</span></div>`).join('')}</div></div>`
+          return chartButton(`daily-col${day.isWeekend?' weekend':''}${day.isToday?' today':''}`,tip,
+            `<span class="${barCls}" style="${hStyle}">${partial?`<span class="daily-partial-tag">${dayLabel(false)}</span>`:''}</span>`);
+        }).join('')}</div><div class="daily-labels" style="--chart-width:${minW}px">${d.visibleDays.map(day=>`<div class="daily-label${day.isWeekend?' weekend':''}${day.isToday?' today':''}"><span class="daily-day">${day.day}</span><span class="daily-dow">${e(day.weekdayShort)}</span></div>`).join('')}</div></div>`
       : '<p class="empty">ไม่มีข้อมูลรายวันในเดือนที่เลือก</p>';
     const weekdayRows=d.weekdayStats.map(w=>{
       const mark=w.isBest ? '<span class="badge badge-ok">สูงสุด</span>' : (w.isWeakest ? '<span class="badge badge-urgent">ต่ำสุด</span>' : '<span class="muted">-</span>');
-      return `<tr class="${w.isWeekend?'weekend-row':''}"><td>วัน${e(w.name)}</td><td class="num">${w.count} วัน</td><td class="num">${w.average===null?'-':e(R.money(w.average))}</td><td>${mark}</td></tr>`;
+      return `<tr class="${w.isWeekend?'weekend-row':''}"><td>วัน${e(w.name)}</td><td class="num" data-label="จำนวนวันที่จบแล้ว">${w.count} วัน</td><td class="num" data-label="เฉลี่ยต่อวัน">${w.average===null?'-':e(R.money(w.average))}</td><td>${mark}</td></tr>`;
     }).join('');
-    const weekdayHtml=`<h3 class="daily-subhead">เฉลี่ยยอดขายหน้าร้านตามวันในสัปดาห์</h3><div class="table-scroll"><table class="weekday-table"><thead><tr><th>วัน</th><th class="num">จำนวนวันที่จบแล้ว</th><th class="num">เฉลี่ยต่อวัน</th><th>อันดับ</th></tr></thead><tbody>${weekdayRows}</tbody></table></div>`;
-    return summaryHtml+legendHtml+scaleHtml+barsHtml+weekdayHtml;
+    const weekdayHtml=`<h3 class="daily-subhead">เฉลี่ยยอดขายหน้าร้านตามวันในสัปดาห์</h3><div class="table-scroll"><table class="weekday-table card-rows"><thead><tr><th>วัน</th><th class="num">จำนวนวันที่จบแล้ว</th><th class="num">เฉลี่ยต่อวัน</th><th>อันดับ</th></tr></thead><tbody>${weekdayRows}</tbody></table></div>`;
+    return summaryHtml+barsHtml+legendHtml+scaleHtml+weekdayHtml;
   }
   function dailyCard(report) {
     const months=R.last12Months(report.date);
@@ -1808,14 +2260,13 @@
   function updateDailyUI() {
     if(!lastReport) return;
     renderStorefront();
+    if(storefront.hidden) hideChartLabel();
     const kpiSlot=screen.querySelector('#bolso-daily-kpi-slot');
-    const adviceSlot=screen.querySelector('#bolso-advice-slot');
     const dailyBodySlot=screen.querySelector('#bolso-daily-body-slot');
-    if(kpiSlot && adviceSlot && dailyBodySlot) {
+    if(kpiSlot && dailyBodySlot && updateAdviceUI()) {
       const hadFocus=shadow.activeElement?.dataset.action==='open-storefront';
       kpiSlot.innerHTML=dailyKpiInner();
       if(hadFocus) kpiSlot.querySelector('[data-action="open-storefront"]')?.focus({preventScroll:true});
-      adviceSlot.innerHTML=adviceCard(lastReport);
       dailyBodySlot.innerHTML=dailyCardBody(lastReport);
     } else {
       render(lastReport);
@@ -1831,109 +2282,166 @@
     }
     const current=months.at(-1), latest=months.at(-2), before=months.at(-3);
     return `<div class="monthly-channel-grid">${data.map(panel=>{
-      const bars=months.map(({label,partial},i)=>{
+      const bars=R.MONTHS.map((label,i)=>{
+        const month=months[i];
+        if(!month) return `<div class="monthly-channel-month"><div class="monthly-channel-plot"></div>${e(label)}</div>`;
+        const {partial}=month;
         const value=panel.values[i];
         const tip=`${label} ${R.money(value)}${partial?' · ยังไม่จบเดือน':''}`;
-        return `<div class="monthly-channel-month${partial?' partial':''}" title="${e(tip)}" role="img" aria-label="${e(tip)}"><div class="monthly-channel-plot"><div class="monthly-channel-bar${value<0?' negative':''}" style="--height:${panel.heights[i]}%"><span class="monthly-channel-value">${e(R.compactSales(value))}</span></div></div>${e(label)}</div>`;
+        return `<div class="monthly-channel-month${partial?' partial':''}">${chartButton('monthly-channel-plot',tip,
+          `<span class="monthly-channel-bar${value<0?' negative':''}" style="--height:${panel.heights[i]}%"></span>`)}${e(label)}</div>`;
       }).join('');
       const comparison=before ? `${latest.label} เทียบ ${before.label}` : 'เทียบสองเดือนเต็มล่าสุด';
       const change=panel.change;
-      return `<article class="mini-kpi monthly-channel-panel"><h3>${e(panel.name)}</h3><div><strong>${e(R.money(panel.total))}</strong> สะสมปีนี้ · ${e(R.percent(panel.share))} ของทุกช่องทาง</div><div class="chart-scroll" tabindex="0" role="group" aria-label="กราฟรายเดือน ${e(panel.name)}"><div class="monthly-channel-chart">${bars}</div></div><div class="monthly-channel-partial">${e(current.label)} ยังไม่จบเดือน</div><div class="change ${change===null?'neutral':change<0?'bad':'good'}">${e(comparison)} · ${change>0?'+':''}${e(R.percent(change))}</div></article>`;
+      return `<article class="mini-kpi monthly-channel-panel"><h3>${e(panel.name)}</h3><div><strong>${moneyValue(panel.total)}</strong> สะสมปีนี้ · ${e(R.percent(panel.share))} ของทุกช่องทาง</div><div class="monthly-channel-chart" role="group" aria-label="กราฟรายเดือน ${e(panel.name)}">${bars}</div><div class="monthly-channel-partial">${e(current.label)} ยังไม่จบเดือน</div><div class="change ${change===null?'neutral':change<0?'bad':'good'}">${e(comparison)} · ${change>0?'+':''}${e(R.percent(change))}</div></article>`;
     }).join('')}</div>`;
   }
   function updateMonthlyChannelsUI() {
     if(!lastReport) return;
+    if(storefront.hidden) hideChartLabel();
     const slot=screen.querySelector('#bolso-monthly-channels-slot');
-    const adviceSlot=screen.querySelector('#bolso-advice-slot');
-    if(slot && adviceSlot) {
+    if(slot && updateAdviceUI()) {
       slot.innerHTML=monthlyChannelBody();
-      adviceSlot.innerHTML=adviceCard(lastReport);
     } else render(lastReport);
   }
   function comparisonCard(report) {
-    if(!report.activeRange || !report.prevCustom) return '';
-    const cmp=R.comparePeriods(report.pdata,report.prevCustom.data);
-    const curLabel=R.formatThaiRange(report.activeRange.start,report.activeRange.end);
-    const prevLabel=R.formatThaiRange(report.prevCustom.range.start,report.prevCustom.range.end);
+    const {pdata,prevCustom,activeRange}=report;
+    const cmp=R.comparePeriods(pdata,prevCustom?.data || {});
+    const curLabel=rangeLabelOf(activeRange,report.activePeriod);
+    const prevLabel=prevCustom && R.formatThaiRange(prevCustom.range.start,prevCustom.range.end);
     const boxes=[
-      ['ยอดขาย',R.money(cmp.sales),cmp.salesChange,'ช่วงก่อนหน้า '+R.money(cmp.prevSales)],
-      ['กำไร',R.money(cmp.profit),cmp.profitChange,'ช่วงก่อนหน้า '+R.money(cmp.prevProfit)],
-      ['จำนวนชิ้น',cmp.pieces.toLocaleString('th-TH')+' ชิ้น',cmp.piecesChange,'ช่วงก่อนหน้า '+cmp.prevPieces.toLocaleString('th-TH')+' ชิ้น'],
+      ['ยอดขาย',moneyValue(cmp.sales),cmp.salesChange,moneyValue(cmp.prevSales)],
+      ['กำไร',prevCustom || pdata.products.length ? moneyValue(cmp.profit) : '-',cmp.profitChange,moneyValue(cmp.prevProfit)],
+      ['จำนวนชิ้น',prevCustom || pdata.products.length ? e(cmp.pieces.toLocaleString('th-TH'))+' ชิ้น' : '-',cmp.piecesChange,e(cmp.prevPieces.toLocaleString('th-TH'))+' ชิ้น'],
     ];
-    return card('เปรียบเทียบช่วงที่เลือกกับช่วงก่อนหน้า',`<div class="compare-grid">${boxes.map(([title,val,delta,prevText])=>`<div class="compare-box"><div class="kpi-title">${e(title)}</div><div class="big">${e(val)}</div>${periodChange(delta)}<div class="compare-prev">${e(prevText)}</div></div>`).join('')}</div>`,`${curLabel} เทียบช่วงก่อนหน้า ${prevLabel} (${report.activeRange.days} วัน) · ปิดออเดอร์แล้ว นับตามวันโอน`,'wide');
+    const heading=prevCustom ? `<h3>เปรียบเทียบช่วงที่เลือกกับช่วงก่อนหน้า</h3><p class="sub">${e(curLabel)} เทียบช่วงก่อนหน้า ${e(prevLabel)} (${activeRange.days} วัน) · ปิดออเดอร์แล้ว นับตามวันโอน</p>` : '';
+    return `<section class="range-comparison" aria-label="สรุปช่วงที่เลือก">${heading}<div class="compare-grid">${boxes.map(([title,val,delta,prevText])=>
+      `<div class="compare-box"><div class="kpi-title">${e(title)}</div><div class="big">${val}</div>${prevCustom?periodChange(delta)+`<div class="compare-prev">ช่วงก่อนหน้า ${prevText}</div>`:''}</div>`).join('')}</div></section>`;
   }
   function statusBadge(status) {
-    const cls=status==='หมด'?'badge-out':status==='สั่งด่วน'?'badge-urgent':status==='เฝ้าดู'?'badge-watch':'badge-ok';
+    const cls=status==='หมด'?'badge-out':status==='สั่งด่วน'?'badge-watch':status==='เฝ้าดู'?'badge-info':'badge-ok';
     return `<span class="badge ${cls}">${e(status)}</span>`;
   }
   function stockCards() {
     if(stockState.status==='idle' || stockState.status==='loading') {
-      return card('สินค้าขายดี กับสต็อก','<div class="stock-loading" role="status">กำลังโหลดข้อมูลสต็อกและออเดอร์ 30/90 วันจาก Shipnity…</div>','20 อันดับตามจำนวนชิ้นที่ขายได้ใน 30 วันล่าสุด · รวมทุกคลัง · ไม่เปลี่ยนตามช่วงวันที่หรือคลังที่เลือก')
-        + card('สินค้าไม่ขยับ','<div class="stock-loading" role="status">กำลังโหลดข้อมูลสต็อกและออเดอร์ 90 วันจาก Shipnity…</div>','สินค้าที่มีสต็อกแต่ไม่มียอดขายใน 90 วันล่าสุด · รวมทุกคลัง · ไม่เปลี่ยนตามช่วงวันที่หรือคลังที่เลือก');
+      return card('สินค้าขายดี กับสต็อก','<div class="stock-loading" role="status">กำลังโหลดข้อมูลสต็อกและออเดอร์ 30/90 วันจาก Shipnity…</div>','20 อันดับตามจำนวนชิ้นที่ขายได้ใน 30 วันล่าสุด · รวมทุกคลัง · ไม่เปลี่ยนตามช่วงวันที่หรือคลังที่เลือก','','stock-best')
+        + card('สินค้าไม่ขยับ 90 วัน','<div class="stock-loading" role="status">กำลังโหลดข้อมูลสต็อกและออเดอร์ 90 วันจาก Shipnity…</div>','สินค้าที่มีสต็อกแต่ไม่มียอดขายใน 90 วันล่าสุด · รวมทุกคลัง · ไม่เปลี่ยนตามช่วงวันที่หรือคลังที่เลือก','','stock-dead');
     }
     if(stockState.status==='error') {
-      return card('สินค้าขายดี กับสต็อก · สินค้าไม่ขยับ',`<div class="stock-error" role="alert"><p class="bad">โหลดข้อมูลสต็อกไม่สำเร็จ: ${e(stockState.error)}</p><p class="muted">รายงานยอดขายด้านบนยังใช้งานได้ตามปกติ · ไม่แสดงตารางสินค้าเพื่อป้องกันข้อมูลคลาดเคลื่อน</p><button type="button" class="retry" data-action="retry-stock">ลองใหม่</button></div>`,'รวมทุกคลัง · ข้อมูลคงที่ 30 และ 90 วันล่าสุด · ไม่เปลี่ยนตามช่วงวันที่หรือคลังที่เลือก');
+      return card('สินค้าขายดี กับสต็อก · สินค้าไม่ขยับ',`<div class="stock-error" role="alert"><p class="bad">โหลดข้อมูลสต็อกไม่สำเร็จ: ${e(stockState.error)}</p><p class="muted">รายงานยอดขายด้านบนยังใช้งานได้ตามปกติ · ไม่แสดงตารางสินค้าเพื่อป้องกันข้อมูลคลาดเคลื่อน</p><button type="button" class="retry" data-action="retry-stock">ลองใหม่</button></div>`,'รวมทุกคลัง · ข้อมูลคงที่ 30 และ 90 วันล่าสุด · ไม่เปลี่ยนตามช่วงวันที่หรือคลังที่เลือก','','stock');
     }
     const {bestsellers, deadStock}=stockState.data;
+    const {best:showAllBest,dead:showAllDead}=showAllStock;
+    const statuses=['','หมด','สั่งด่วน','เฝ้าดู','พอ'];
+    const filters=`<div class="stock-filters phone-only" role="group" aria-label="กรองสถานะสต็อก">${statuses.map(status=>
+      `<button type="button" data-stock-filter="${status}" aria-pressed="${status===stockFilter}">${status || 'ทั้งหมด'} ${status?bestsellers.filter(it=>it.status===status).length:bestsellers.length}</button>`).join('')}</div>`;
     const bestBody=bestsellers.length
-      ? `<div class="table-scroll"><table><thead><tr><th>สินค้า / รหัส</th><th class="num">ขาย 30 วัน</th><th class="num">สต็อกรวม</th><th class="num">พอขาย (วัน)</th><th>สถานะ</th><th class="num">ควรเติม</th></tr></thead><tbody>${bestsellers.map(it=>`<tr><td class="product-name">${e(it.name)}<div class="code">${e(it.codeLabel)}</div></td><td class="num">${e(it.sold30.toLocaleString('th-TH'))}</td><td class="num">${e(it.available.toLocaleString('th-TH'))}</td><td class="num">${e(it.daysLeft.toLocaleString('th-TH',{maximumFractionDigits:1}))}</td><td>${statusBadge(it.status)}</td><td class="num">${it.restock>0?e(it.restock.toLocaleString('th-TH')):'-'}</td></tr>`).join('')}</tbody></table></div>`
+      ? filters+`<div class="table-scroll"><table id="best-table" class="best-table card-rows${showAllBest?' show-all':''}"><thead><tr><th>สินค้า / รหัส</th><th class="num">ขาย 30 วัน</th><th class="num">คงเหลือ</th><th class="num">พอขาย (วัน)</th><th>สถานะ</th><th class="num">ควรเติม</th></tr></thead><tbody>${bestsellers.map(it=>`<tr data-stock-status="${e(it.status)}"><td class="product-name">${e(it.name)}<div class="code">${e(it.codeLabel)}</div></td><td class="num" data-label="ขาย 30 วัน">${e(it.sold30.toLocaleString('th-TH'))}</td><td class="num" data-label="คงเหลือ">${e(it.available.toLocaleString('th-TH'))}</td><td class="num" data-label="พอขาย (วัน)">${e(it.daysLeft.toLocaleString('th-TH',{maximumFractionDigits:1}))}</td><td class="stock-status">${statusBadge(it.status)}</td><td class="num restock${it.restock>0?'':' restock-none'}" data-label="แนะนำสั่ง">${it.restock>0?e(it.restock.toLocaleString('th-TH')):'-'}</td></tr>`).join('')}</tbody></table></div>
+        <p class="phone-only empty no-filter-results">ไม่มีสินค้าในสถานะที่เลือก</p>
+        ${bestsellers.length>5?`<button class="original desktop-only" type="button" data-action="more-best" aria-controls="best-table" aria-expanded="${showAllBest}">${showAllBest?'ดู 5 อันดับแรก':'ดูทั้ง 20 อันดับ'}</button>`:''}`
       : '<p class="empty">ไม่มียอดขายสินค้าใน 30 วันล่าสุด</p>';
-    const bestCard=card('สินค้าขายดี กับสต็อก',bestBody,'20 อันดับตามจำนวนชิ้นที่ขายได้ใน 30 วันล่าสุด · รวมทุกคลัง · ไม่เปลี่ยนตามช่วงวันที่หรือคลังที่เลือก · ควรเติม = ให้พอขาย 30 วัน');
+    const bestCard=card('สินค้าขายดี 30 วัน กับสต็อก',bestBody,'20 อันดับตามจำนวนชิ้นที่ขายได้ใน 30 วันล่าสุด · รวมทุกคลัง · จับคู่ BL/BFF · ไม่เปลี่ยนตามช่วงวันที่หรือคลังที่เลือก · ควรเติม = ให้พอขาย 30 วัน','','stock-best');
 
     const missingSummary=deadStock.missingCostPieces>0
       ? `ไม่รวม ${deadStock.missingCostPieces.toLocaleString('th-TH')} ชิ้นที่ไม่มีต้นทุนบันทึก`
       : 'บันทึกต้นทุนครบทุกชิ้น (ไม่มีต้นทุน 0 ชิ้น)';
-    const deadSummary=`<div class="mini-kpis"><div class="mini-kpi"><div class="kpi-title">จำนวนรายการ</div><div class="big">${e(deadStock.itemCount.toLocaleString('th-TH'))} รายการ</div></div><div class="mini-kpi"><div class="kpi-title">จำนวนชิ้นรวม</div><div class="big">${e(deadStock.totalPieces.toLocaleString('th-TH'))} ชิ้น</div></div><div class="mini-kpi"><div class="kpi-title">มูลค่าต้นทุนรวม</div><div class="big">${e(R.money(deadStock.totalValue))}</div><div class="cost-note">${e(missingSummary)}</div></div></div>`;
+    const deadSummary=`<div class="mini-kpis"><div class="mini-kpi"><div class="kpi-title">จำนวนรายการ</div><div class="big">${e(deadStock.itemCount.toLocaleString('th-TH'))} รายการ</div></div><div class="mini-kpi"><div class="kpi-title">จำนวนชิ้นรวม</div><div class="big">${e(deadStock.totalPieces.toLocaleString('th-TH'))} ชิ้น</div></div><div class="mini-kpi"><div class="kpi-title">มูลค่าต้นทุนรวม</div><div class="big">${moneyValue(deadStock.totalValue)}</div><div class="cost-note">${e(missingSummary)}</div></div></div>`;
     const deadTable=deadStock.items.length
-      ? `<div class="table-scroll"><table><thead><tr><th>สินค้า / รหัส</th><th class="num">สต็อกรวม</th><th class="num">มูลค่าต้นทุน</th></tr></thead><tbody>${deadStock.items.map(it=>{
+      ? `<div class="table-scroll"><table id="dead-table" class="dead-table card-rows${showAllDead?' show-all':''}"><thead><tr><th>สินค้า / รหัส</th><th class="num">สต็อกรวม</th><th class="num">มูลค่าต้นทุน</th></tr></thead><tbody>${deadStock.items.map(it=>{
           const valCell=it.valuedPieces===0
             ? '<span class="muted">ไม่มีต้นทุน</span>'
             : e(R.money(it.value))+(it.missingCostPieces>0?`<div class="cost-note">ไม่รวม ${e(it.missingCostPieces.toLocaleString('th-TH'))} ชิ้นไม่มีต้นทุน</div>`:'');
-          return `<tr><td class="product-name">${e(it.name)}<div class="code">${e(it.codeLabel)}</div></td><td class="num">${e(it.pieces.toLocaleString('th-TH'))}</td><td class="num">${valCell}</td></tr>`;
-        }).join('')}</tbody></table></div>`
+          return `<tr><td class="product-name">${e(it.name)}<div class="code">${e(it.codeLabel)}</div></td><td class="num" data-label="คงเหลือ">${e(it.pieces.toLocaleString('th-TH'))}</td><td class="num" data-label="ทุนจม">${valCell}</td></tr>`;
+        }).join('')}</tbody></table></div>
+        ${deadStock.items.length>5?`<button class="original" type="button" data-action="more-dead" aria-controls="dead-table" aria-expanded="${showAllDead}">${showAllDead?'ดู 5 อันดับแรก':`ดูทั้ง ${deadStock.items.length} อันดับ`}</button>`:''}`
       : '<p class="empty">ไม่มีสินค้าไม่ขยับใน 90 วันล่าสุด</p>';
-    const deadCard=card('สินค้าไม่ขยับ',deadSummary+deadTable+'<p class="note">หมายเหตุ: สินค้าที่เพิ่งรับเข้าใหม่และยังไม่มียอดขายอาจแสดงอยู่ในรายการนี้ด้วย</p>','สินค้าที่มีสต็อกแต่ไม่มียอดขายใน 90 วันล่าสุด · รวมทุกคลัง · ไม่เปลี่ยนตามช่วงวันที่หรือคลังที่เลือก · แสดง 20 อันดับตามมูลค่าต้นทุน');
+    const deadCard=card('สินค้าไม่ขยับ 90 วัน',deadSummary+deadTable+'<p class="note">หมายเหตุ: สินค้าที่เพิ่งรับเข้าใหม่และยังไม่มียอดขายอาจแสดงอยู่ในรายการนี้ด้วย</p>','สินค้าที่มีสต็อกแต่ไม่มียอดขายใน 90 วันล่าสุด · รวมทุกคลัง · ไม่เปลี่ยนตามช่วงวันที่หรือคลังที่เลือก · แสดง 20 อันดับตามมูลค่าต้นทุน','dead-card','stock-dead');
     return bestCard+deadCard;
   }
   function updateStockUI() {
     if(!lastReport) return;
-    const adviceSlot=screen.querySelector('#bolso-advice-slot');
     const stockSlot=screen.querySelector('#bolso-stock-slot');
-    if(adviceSlot && stockSlot) {
-      adviceSlot.innerHTML=adviceCard(lastReport);
+    if(stockSlot && updateAdviceUI()) {
       stockSlot.innerHTML=stockCards();
+      syncViews();
     } else {
       render(lastReport);
     }
   }
   function render(report) {
+    if(storefront.hidden) hideChartLabel();
     const {current,previous,pdata,date,activeRange,activePeriod}=report;
     const s=R.summarize(current,previous,date), year=s.clock.year, months=R.MONTHS.slice(0,s.end);
-    const range=s.count ? `${months[0]}–${months[months.length-1]} · เฉพาะเดือนที่จบแล้ว เทียบช่วงเดียวกันปี ${year+542}` : 'ม.ค. เดือนปัจจุบันยังไม่ครบเดือน · ไม่มีการเปรียบเทียบ';
-    const recent=`${s.end-s.recentStart} เดือน${s.count?'เต็มล่าสุด':'ปัจจุบัน'} (${R.MONTHS[s.recentStart]}–${R.MONTHS[s.end-1]})`;
-    const kpis=[['ยอดขายรวม',R.money(s.sales),s.salesChange],['กำไรขั้นต้น',R.money(s.profit),s.profitChange],['อัตรากำไรขั้นต้น',R.percent(s.margin),s.marginChange,true],[recent,R.money(s.recentSales),s.recentChange]];
+    const range=s.count ? `${months[0]}–${months.at(-1)} · เฉพาะเดือนที่จบแล้ว เทียบช่วงเดียวกันปี ${year+542}` : 'ม.ค. เดือนปัจจุบันยังไม่ครบเดือน · ไม่มีการเปรียบเทียบ';
+    const recent=`${s.end-s.recentStart} เดือน${s.count?'เต็มล่าสุด':'ปัจจุบัน'} (${R.MONTHS[s.recentStart]}–${months.at(-1)})`;
+    const advice=adviceSections(report);
+    const adviceSlot=(name,cls='',view='')=>`<div class="${cls}" data-advice-slot="${name}"${view?` data-view="${view}"`:''}>${advice[name]}</div>`;
+    const yearKpis=`<section class="card kpi"><div class="kpi-title">ยอดขายปีนี้ · ถึง ${e(months.at(-1))}</div><div class="big">${moneyValue(s.sales)}</div>${change(s.salesChange)}</section>
+      <section class="card kpi"><div class="kpi-title">กำไรขั้นต้น · อัตรากำไร</div><div class="big">${moneyValue(s.profit)}</div>${change(s.profitChange)}
+      <div class="kpi-sub">อัตรา ${e(R.percent(s.margin))}</div>${change(s.marginChange,true)}</section>`;
+    const cur=current.rows['ยอดขายรวม'].slice(0,s.end), prev=previous.rows['ยอดขายรวม'].slice(0,s.end);
+    const online=current.rows['ออนไลน์'], store=current.rows['ขายหน้าร้าน'];
+    const max=Math.max(1,...cur.map((_,i)=>Math.abs(online[i])+Math.abs(store[i])),...(s.count?prev.map(Math.abs):[]));
+    const height=value=>Math.abs(value)/max*100;
+    const chart=card(s.count?'ยอดขายรายเดือน ปีนี้เทียบปีก่อน':'ยอดขายรายเดือน',`<div class="legend"><span><i class="dot"></i>ออนไลน์</span><span><i class="dot weekend"></i>หน้าร้าน</span>${s.count?`<span><i class="dot prev"></i>ปีก่อน (${year+542})</span>`:''}</div>
+      <div class="chart-scroll yearly-scroll" tabindex="0" role="region" aria-label="กราฟยอดขายรายเดือน"><div class="chart">${R.MONTHS.map((month,i)=>{
+        if(i>=s.end) return '<div class="month"></div>';
+        const tip=`${month} ${year+543}`;
+        const oldTip=`${month} ${year+542} · ${R.money(prev[i])}`;
+        const bar=(cls,label,value)=>chartButton(`bar ${cls}${value<0?' negative':''}`,label,'',`height:${height(value)}%`);
+        const total=` · รวม ${R.money(cur[i])}`;
+        return `<div class="month"><div class="stack">
+          ${bar('store',`${tip} · หน้าร้าน ${R.money(store[i])}${total}`,store[i])}
+          ${bar('',`${tip} · ออนไลน์ ${R.money(online[i])}${total}`,online[i])}</div>
+          ${s.count?bar('prev',oldTip,prev[i]):''}</div>`;
+      }).join('')}</div><div class="chart-labels">${R.MONTHS.map(m=>`<span>${e(m)}</span>`).join('')}</div></div>
+      <p class="scale">ขนาดแท่งตามมูลค่า · สูงสุด ${e(R.money(max))} · ตัวเลขติดลบใช้สีแดง</p>
+      <div class="year-summary">${['ออนไลน์','ขายหน้าร้าน'].map((name,i)=>{
+        const n=s.total(name), old=s.total(name,0,s.end,true), share=R.ratio(n,s.sales);
+        return `<div class="split"><div class="kpi-title">${e(name)}</div><strong>${moneyValue(n)}</strong>${change(s.count?R.pct(n,old):null)}<div class="track"><div class="fill ${i?'amber':''}" style="width:${Math.max(0,Math.min(100,share??0))}%"></div></div><div class="muted">${e(R.percent(share))} ของยอดขาย</div></div>`;
+      }).join('')}<div class="split"><div class="kpi-title">${e(recent)}</div><strong>${moneyValue(s.recentSales)}</strong>${change(s.recentChange)}</div></div>`,
+      'รายปี · '+range+' · ตามคลังที่เลือก', 'yearly-card','sales-year');
     const label=rangeLabelOf(activeRange,activePeriod);
-    const advice=`<div id="bolso-advice-slot">${adviceCard(report)}</div>`;
-    const cur=current.rows['ยอดขายรวม'].slice(0,s.end), prev=previous.rows['ยอดขายรวม'].slice(0,s.end), max=Math.max(1,...cur.map(Math.abs),...(s.count?prev.map(Math.abs):[]));
-    const chart=card('ยอดขายรายเดือน',`<div class="legend"><span><i class="dot"></i>${year+543}</span>${s.count?`<span><i class="dot prev"></i>${year+542}</span>`:''}</div><div class="scale">ขนาดแท่งตามมูลค่า · สูงสุด ${e(R.money(max))} · ตัวเลขติดลบใช้สีแดง</div><div class="chart-scroll"><div class="chart" role="img" aria-label="กราฟยอดขายรายเดือน ตัวเลขฉบับเต็มอยู่ในตารางรายเดือนด้านล่าง">${cur.map((n,i)=>`<div class="month">${s.count?`<div class="bar prev ${prev[i]<0?'negative':''}" style="height:${Math.abs(prev[i])/max*90}%" title="${e(months[i]+' '+(year+542)+' '+R.money(prev[i]))}"></div>`:''}<div class="bar ${n<0?'negative':''}" style="height:${Math.abs(n)/max*90}%" title="${e(months[i]+' '+(year+543)+' '+R.money(n))}"><span>${e(new Intl.NumberFormat('th-TH',{notation:'compact',maximumFractionDigits:0}).format(n))}</span></div></div>`).join('')}</div><div class="chart-labels">${months.map(m=>`<span>${m}</span>`).join('')}</div></div>`, 'รายปี · '+range);
-    const split=card('ออนไลน์ / หน้าร้าน',['ออนไลน์','ขายหน้าร้าน'].map((name,i)=>{
-      const n=s.total(name), old=s.total(name,0,s.end,true), share=R.ratio(n,s.sales);
-      return `<div class="split"><div class="muted">${name}</div><div class="split-head"><div class="big">${e(R.money(n))}</div>${change(s.count?R.pct(n,old):null)}</div><div class="track"><div class="fill ${i?'black':''}" style="width:${Math.max(0,Math.min(100,share??0))}%"></div></div><div class="muted">${e(R.percent(share))} ของยอดขาย</div></div>`;
-    }).join(''),'รายปี · '+range);
-    const compare=comparisonCard(report);
-    const channels=card('ช่องทางขาย',bars(pdata.channels)+'<p class="note">หน้านี้นับยอดตามวันโอน / ออเดอร์ที่ปิดแล้ว ยอดจึงอาจต่างจากตัวเลขรายเดือน</p>',label+' · ปิดออเดอร์แล้ว นับตามวันโอน · รวม '+R.money(R.sum(pdata.channels.map(x=>x.value))));
     const products=[...pdata.products].sort((a,b)=>b.sales-a.sales).slice(0,8);
-    const productCard=card('สินค้าขายสูงสุด',products.length?`<div class="table-scroll"><table><thead><tr><th>สินค้า / รหัส</th><th class="num">ชิ้น</th><th class="num">ยอดขาย</th><th class="num">กำไร</th></tr></thead><tbody>${products.map(p=>`<tr><td class="product-name">${e(p.name)}<div class="code">${e(p.code)}</div></td><td class="num">${e(p.qty.toLocaleString('th-TH'))}</td><td class="num">${e(R.money(p.sales))}</td><td class="num ${p.profit<0?'bad':''}">${e(R.money(p.profit))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">ไม่มีสินค้าในช่วงที่เลือก</p>',label+' · 8 อันดับตามยอดขาย แยกตามรหัส');
-    const category=card('หมวดสินค้า',bars(pdata.categories,true),label+' · สัดส่วนยอดขาย','wide');
-    const stockSection=`<div id="bolso-stock-slot" class="wide stock-grid">${stockCards()}</div>`;
-    const monthlyRows=R.LABELS.map(name=>`<tr class="${['ยอดขายรวม','กำไรขั้นต้น'].includes(name)?'emphasis':''}"><td>${name}</td>${current.rows[name].slice(0,s.end).map(n=>`<td class="num">${e(n.toLocaleString('th-TH',{maximumFractionDigits:2}))}</td>`).join('')}<td class="num">${e(s.total(name).toLocaleString('th-TH',{maximumFractionDigits:2}))}</td></tr>`);
-    monthlyRows.splice(3,0,`<tr><td>เทียบปีก่อน</td>${cur.map((n,i)=>{const p=s.count?R.pct(n,prev[i]):null;return `<td class="num ${p===null?'':p>=0?'good':'bad'}">${e(R.percent(p))}</td>`;}).join('')}<td class="num">${e(R.percent(s.salesChange))}</td></tr>`);
-    monthlyRows.push(`<tr><td>อัตรากำไรขั้นต้น</td>${cur.map((n,i)=>`<td class="num">${e(R.percent(R.ratio(current.rows['กำไรขั้นต้น'][i],n)))}</td>`).join('')}<td class="num">${e(R.percent(s.margin))}</td></tr>`);
-    const monthly=card('ตารางรายเดือน '+(year+543),`<div class="table-scroll"><table class="monthly"><thead><tr><th>รายการ</th>${months.map(m=>`<th class="num">${m}</th>`).join('')}<th class="num">รวม</th></tr></thead><tbody>${monthlyRows.join('')}</tbody></table></div>`,'รายปี · '+range,'wide');
+    const maxProductSales=Math.max(1,...products.map(item=>Math.abs(item.sales)));
+    const productBars=products.length ? `<div class="bars">${products.map(p=>
+      `<div class="bar-row"><span class="bar-name">${e(p.name)}<span class="code"> · ${e(p.code)}</span></span><span class="amount">${e(R.money(p.sales))}</span>
+      <div class="track"><div class="fill${p.sales<0?' behind':''}" style="width:${Math.abs(p.sales)/maxProductSales*100}%"></div></div>
+      <div class="muted product-metrics">${e(p.qty.toLocaleString('th-TH'))} ชิ้น · กำไร <span class="${p.profit<0?'bad':''}">${e(R.money(p.profit))}</span></div></div>`).join('')}</div>` : '<p class="empty">ไม่มีสินค้าในช่วงที่เลือก</p>';
+    const breakdown=card('เจาะดูช่วงเวลา',rangeControls(date)+comparisonCard(report)+`<div class="breakdown-grid">
+      <section><h3>ช่องทางขาย</h3><p class="sub">${e(label)} · รวม ${e(R.money(R.sum(pdata.channels.map(x=>x.value))))}</p>${bars(pdata.channels)}</section>
+      <section><h3>สินค้าขายสูงสุด</h3><p class="sub">8 อันดับตามยอดขาย แยกตามรหัส</p>${productBars}</section>
+      <section><h3>หมวดสินค้า</h3><p class="sub">สัดส่วนยอดขาย</p>${bars(pdata.categories,true)}</section></div>
+      <p class="note">นับยอดตามวันโอนและออเดอร์ที่ปิดแล้ว ยอดจึงอาจต่างจากตัวเลขรายเดือน</p>`,
+      'ช่องทาง สินค้า และหมวดสินค้า · ช่วงวันที่กำหนดเองเทียบช่วงก่อนหน้าที่ยาวเท่ากัน','range-card','sales-range');
+    const metrics=['ยอดขายรวม','ออนไลน์','ขายหน้าร้าน','กำไรขั้นต้น','อัตรากำไรขั้นต้น','เทียบปีก่อน',...R.LABELS.filter(name=>!['ยอดขายรวม','ออนไลน์','ขายหน้าร้าน','กำไรขั้นต้น'].includes(name))];
+    const monthlyRows=[...months,'รวม'].map((month,i)=>{
+      const total=i===months.length;
+      const delta=s.count ? (total?s.salesChange:R.pct(cur[i],prev[i])) : null;
+      return `<tr${total?' class="emphasis"':''}><th scope="row">${e(month)}</th>${metrics.map(name=>{
+        const value=name==='เทียบปีก่อน' ? R.percent(delta) : name==='อัตรากำไรขั้นต้น'
+          ? R.percent(total?s.margin:R.ratio(current.rows['กำไรขั้นต้น'][i],cur[i]))
+          : (total?s.total(name):current.rows[name][i]).toLocaleString('th-TH',{maximumFractionDigits:2});
+        return `<td class="num${name==='เทียบปีก่อน' && delta!==null?(delta>=0?' good':' bad'):''}" data-label="${e(name)}">${e(value)}</td>`;
+      }).join('')}</tr>`;
+    });
+    const monthly=card('ตารางรายเดือน '+(year+543),`<div class="table-scroll" tabindex="0" role="region" aria-label="ตารางรายเดือนแบบเลื่อน"><table class="monthly card-rows"><thead><tr><th>เดือน</th>${metrics.map(m=>`<th class="num" scope="col">${e(m)}</th>`).join('')}</tr></thead><tbody>${monthlyRows.join('')}</tbody></table></div>`,'รายปี · '+range,'monthly-card','sales-year');
     const dailyKpi=`<section id="bolso-daily-kpi-slot" class="card storefront-kpi">${dailyKpiInner()}</section>`;
-    const dailySection=`<div id="bolso-daily-card-slot" class="wide">${dailyCard(report)}</div>`;
-    const monthlyChannelsSection=card('ยอดขายรายเดือนแยกช่องทาง',`<div id="bolso-monthly-channels-slot">${monthlyChannelBody()}</div><p class="note monthly-channel-note">แต่ละกราฟใช้ยอดสูงสุดของช่องทางนั้นเป็นสเกล · นับตามวันโอนของออเดอร์ที่ปิดแล้ว ยอดจึงอาจต่างจากตารางรายเดือน</p>`,'ม.ค. ถึงวันนี้ตามเวลาไทย · ตามคลังที่เลือก · ไม่เปลี่ยนตามปุ่มช่วงเวลาหรือช่วงวันที่กำหนดเอง','wide');
-    screen.innerHTML=`<div class="wrap">${header(year,date)}<p class="sub">หน้าร้านวันนี้ใช้ยอดรายวันตามคลังที่เลือก · ตัวชี้วัดรายปี กราฟรายเดือน และออนไลน์ / หน้าร้าน: ${e(range)} · ไม่เปลี่ยนตามช่วงวันที่ที่เลือก</p><div class="kpis">${dailyKpi}${kpis.map(([title,value,delta,points])=>`<section class="card"><div class="kpi-title">${e(title)}</div><div class="big">${e(value)}</div>${change(delta,points)}</section>`).join('')}</div>${advice}<div class="layout"><div class="chart-row wide">${chart}${split}</div>${dailySection}${monthlyChannelsSection}${compare}${channels}${productCard}${category}${stockSection}${monthly}</div></div>`;
+    const dailySection=`<div id="bolso-daily-card-slot" data-view="sales-daily">${dailyCard(report)}</div>`;
+    const monthlyChannelsSection=card('ยอดขายรายเดือนแยกช่องทาง',`<div id="bolso-monthly-channels-slot">${monthlyChannelBody()}</div><p class="note monthly-channel-note">แต่ละกราฟใช้ยอดสูงสุดของช่องทางนั้นเป็นสเกล · นับตามวันโอนของออเดอร์ที่ปิดแล้ว ยอดจึงอาจต่างจากตารางรายเดือน</p>`,'ม.ค. ถึงวันนี้ตามเวลาไทย · ตามคลังที่เลือก · ไม่เปลี่ยนตามปุ่มช่วงเวลาหรือช่วงวันที่กำหนดเอง','','sales-channels');
+    screen.innerHTML=`<div class="wrap">${header(date)}
+      <div class="phone-only" data-view="sales">${segments('sales',salesView,[['year','รายปี'],['daily','รายวัน'],['channels','ช่องทาง'],['range','ช่วงเวลา']])}</div>
+      <div class="phone-only" data-view="stock">${segments('stock',stockView,[['best','ขายดี + สต็อก'],['dead','ไม่ขยับ 90 วัน']])}</div>
+      ${adviceSlot('today','today-plan','today')}
+      <div class="kpis" data-view="today">${dailyKpi}<div class="kpi-chips" tabindex="0" role="group" aria-label="ตัวชี้วัดยอดขาย">${adviceSlot('month','month-kpi')}${yearKpis}</div></div>
+      <div class="chart-row">${chart}<aside class="chart-side">${adviceSlot('campaign','campaign-slot','today')}${adviceSlot('drop','drop-slot','advice')}</aside></div>
+      ${dailySection}${monthlyChannelsSection}
+      <div id="bolso-stock-slot" class="stock-grid">${stockCards()}</div>
+      ${breakdown}${monthly}
+      <section class="card advice other-advice" data-view="advice"><h2>คำแนะนำอื่น</h2>${adviceSlot('other')}${adviceSlot('goal','goal-slot')}</section>
+      <button type="button" class="original phone-only go-advice" data-view="today" data-action="go-advice">ดูคำแนะนำทั้งหมด ›</button>
+      </div>${tabBar()}`;
+    syncViews();
   }
   async function get(path, params, signal) {
     const url=new URL(path,location.origin); Object.entries(params).forEach(([k,v])=>{if(v!=='')url.searchParams.set(k,v);});
@@ -2004,7 +2512,10 @@
       updateStockUI();
     }
   }
-  async function loadDailyBase() {
+  function loadDailyBase() {
+    dailyBaseLoad=fetchDailyBase();
+  }
+  async function fetchDailyBase() {
     const token=++dailyBaseVersion;
     dailyBaseController?.abort();
     dailyBaseController=new AbortController();
@@ -2054,6 +2565,36 @@
       }
       updateDailyUI();
     }
+  }
+  async function loadSelectedStorefront(report,signal) {
+    const iso=report.activeRange?.end;
+    if(!iso || iso===R.bangkokTodayISO(report.date)) return;
+    report.storefrontDay={status:'loading'};
+    const wh=warehouse, selected=R.parseISODate(iso);
+    const loadMonth=async ({year,month})=>{
+      const key=R.monthKey(year,month), cacheKey=dailyCacheKey(wh,key);
+      if(dailyBase.status==='loading' && (key===dailyBase.currentKey || key===dailyBase.prevKey)) await dailyBaseLoad;
+      if(signal.aborted) return;
+      if(dailyCache.has(cacheKey)) return dailyCache.get(cacheKey);
+      const html=await get('/reports/table_report',R.dailyReportParams({year,month,stockId:wh}),signal);
+      const parsed=R.parseDaily(html,year,month);
+      if(!signal.aborted) dailyCache.set(cacheKey,parsed);
+      return parsed;
+    };
+    try {
+      const [currentMonth,prevMonth]=await Promise.all([
+        loadMonth(selected),
+        // The target can use sales from the same weekday in each of the last three weeks.
+        selected.day<=21 ? loadMonth(R.prevMonth(selected.year,selected.month)) : null,
+      ]);
+      if(signal.aborted) return;
+      const today=R.summarizeTodayStorefront(currentMonth,prevMonth,report.date,iso);
+      report.storefrontDay={status:'ready',today,currentMonth,prevMonth};
+    } catch(err) {
+      if(signal.aborted) return;
+      report.storefrontDay={status:'error',error:err.message};
+    }
+    updateDailyUI();
   }
   async function loadDailyView(key) {
     const ym=parseMonthKey(key);
@@ -2115,18 +2656,37 @@
     const date=lastReport ? lastReport.date : new Date();
     const {currentKey,prevKey}=baseMonthKeys(date);
     if(dailyBase.status==='error' || dailyBase.status==='idle') loadDailyBase();
+    if(lastReport?.storefrontDay?.status==='error') {
+      loadSelectedStorefront(lastReport,controller.signal);
+      updateDailyUI();
+    }
     if(selectedDailyMonth && selectedDailyMonth!==currentKey && selectedDailyMonth!==prevKey && (dailyView.status==='error' || dailyView.status==='idle')) {
       loadDailyView(selectedDailyMonth);
     }
   }
-  async function load() {
+  async function load(refresh=false) {
     closeStorefront();
+    hideChartLabel();
     const token=++version; controller?.abort(); controller=new AbortController();
     lastReport=null;
     const date=new Date(), year=R.bangkokDate(date).year;
+    if(refresh) {
+      monthlyChannels?.controller?.abort();
+      monthlyChannels=null;
+      monthlyChannelCache.delete(warehouse);
+      stockVersion++;
+      stockController?.abort();
+      stockState={status:'idle',data:null,error:null};
+      resetDaily();
+      if(!userSelectedDailyMonth || !R.last12Months(date).some(m=>m.key===selectedDailyMonth)) {
+        selectedDailyMonth='';
+        userSelectedDailyMonth=false;
+      }
+    }
     const activeRange=customRange ? {...customRange} : null;
-    const activePeriod=period;
-    screen.innerHTML=`<div class="wrap">${header(year,date)}<div class="loading" role="status">กำลังโหลดรายงาน กรุณารอสักครู่…</div></div>`;
+    const activePeriod=activeRange ? null : period;
+    screen.innerHTML=`<div class="wrap">${header(date)}<section class="card pending-range" data-view="sales-range">${rangeControls(date)}</section><div class="loading" role="status">กำลังโหลดรายงาน กรุณารอสักครู่…</div></div>${tabBar()}`;
+    syncViews();
     screen.setAttribute('aria-busy','true');
     try {
       const reqs=[
@@ -2165,10 +2725,12 @@
           loadDailyView(selectedDailyMonth);
         }
       }
+      loadSelectedStorefront(lastReport,controller.signal);
     } catch(err) {
       if(token!==version || err.name==='AbortError') return;
       lastReport=null;
-      screen.innerHTML=`<div class="wrap">${header(year,date)}<section class="card error" role="alert"><h2>ยังแสดงรายงานไม่ได้</h2><p>${e(err.message)}</p><p>ข้อมูลอาจโหลดไม่ครบ หรือรูปแบบหน้า Shipnity เปลี่ยนไป กรุณาตรวจการเข้าสู่ระบบแล้วลองอีกครั้ง</p><button class="retry" data-action="retry">ลองใหม่</button><button class="original" data-action="close">ดูหน้าเดิม</button></section></div>`;
+      screen.innerHTML=`<div class="wrap">${header(date)}<section class="card pending-range" data-view="sales-range">${rangeControls(date)}</section><section class="card error" role="alert"><h2>ยังแสดงรายงานไม่ได้</h2><p>${e(err.message)}</p><p>ข้อมูลอาจโหลดไม่ครบ หรือรูปแบบหน้า Shipnity เปลี่ยนไป กรุณาตรวจการเข้าสู่ระบบแล้วลองอีกครั้ง</p><button class="retry" data-action="retry">ลองใหม่</button><button class="original" data-action="close">ดูหน้าเดิม</button></section></div>${tabBar()}`;
+      syncViews();
     } finally {if(token===version) screen.removeAttribute('aria-busy');}
   }
   open(); load();
@@ -2178,249 +2740,22 @@
   const shadow = document.getElementById("bolso-sales-report-root")?.shadowRoot;
   if (shadow) {
     const style = document.createElement("style");
-    style.textContent = ":host {\n  --report-bg: #f2f4f7;\n  --report-border: #e6e8ec;\n  --report-line: #eceef1;\n  --report-text: #1d2129;\n  --report-muted: #5b6270;\n}\n\n:host :is(.screen, .storefront-dialog) {\n  color: var(--report-text);\n  font-size: 15px;\n  line-height: 1.5;\n  overflow-wrap: break-word;\n  word-break: normal;\n}\n\n:host .screen {\n  --report-page-padding: 16px;\n  padding: 0 var(--report-page-padding) 24px;\n  background: var(--report-bg);\n  overflow-x: hidden;\n}\n\n:host .screen > .wrap { padding-top: 12px; }\n\n:host :is(.kpis, .layout, .chart-row, .compare-grid, .mini-kpis, .daily-kpis, .daily-kpis.cols-2,\n          .monthly-channel-grid, .advice-top, .advice-pair) {\n  grid-template-columns: minmax(0, 1fr);\n  gap: 12px;\n}\n\n:host :is(.stock-grid, .advice) { gap: 12px; }\n:host .advice-pair { grid-auto-flow: row; }\n:host .advice .today-task { min-height: 0; }\n\n:host .card:not(.storefront-kpi, .storefront-dialog) {\n  padding: 16px;\n  border: 1px solid var(--report-border);\n}\n\n:host .storefront-trigger { padding: 16px; }\n:host :is(.storefront-kpi, .storefront-dialog) { border-color: var(--report-border); }\n:host :is(.compare-box, .mini-kpi, .storefront-pair section, .payment-box, .track, .daily-col.weekend,\n          .daily-label.weekend, .weekend-row, .advice .track) { background: var(--report-bg); }\n\n:host .screen h1 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: normal; }\n:host :is(.screen h2, .advice h2, .storefront-head h2) { font-size: 18px; font-weight: 700; margin: 0 0 8px; }\n:host :is(.screen h3, .advice h3, .storefront-dialog h3) { font-size: 16px; font-weight: 600; margin: 0 0 8px; }\n:host :is(h1, h2, h3) { line-height: 1.25; }\n:host :is(.screen .big, .advice .advice-figure) {\n  font-size: 28px;\n  font-weight: 700;\n  line-height: 1.25;\n  letter-spacing: normal;\n  font-variant-numeric: tabular-nums;\n}\n\n:host :is(.sub, .muted, .code, .neutral, .kpi-title, .kpi-sub, .compare-prev, .cost-note, .empty,\n          .note, .legend, .scale, .chart-labels span, .daily-dow, .status, th) {\n  color: var(--report-muted);\n  font-size: 13px;\n}\n\n:host :is(.advice, .monthly-channel-panel, .code, .product-name) {\n  overflow-wrap: break-word;\n  word-break: normal;\n}\n\n:host :is(.screen .sub, .daily-head .sub) { margin: 0 0 12px; }\n:host .screen :is(p.sub, .report-subtitle[aria-expanded=\"false\"] > span) {\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n  overflow: hidden;\n}\n:host .screen .report-subtitle {\n  display: flex;\n  align-items: flex-end;\n  gap: 6px;\n  width: 100%;\n  border: 0;\n  padding: 0;\n  background: none;\n  text-align: start;\n}\n:host .report-subtitle::after {\n  content: \"อ่านต่อ ▾\" / \"\";\n  font-size: 12px;\n  white-space: nowrap;\n}\n:host .report-subtitle[aria-expanded=\"true\"]::after { content: \"ย่อ ▴\" / \"\"; }\n:host .top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }\n:host .top > div:first-child { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; }\n:host .top > div:first-child .muted { white-space: nowrap; }\n\n:host .top .controls {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto auto;\n  gap: 4px;\n  justify-content: stretch;\n}\n\n:host :is(.top .control-label, .custom-range > .muted) { display: none; }\n:host :is(.report-periods, .report-jumps) {\n  display: flex;\n  gap: 4px;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n:host :is(.report-periods, .report-jumps)::-webkit-scrollbar { display: none; }\n:host :is(.report-periods, .top .custom-range, .top .range-error) { grid-column: 1 / -1; }\n:host .top .custom-range {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;\n  gap: 4px;\n}\n:host .top .range-error { text-align: left; }\n:host :is(button, select, input[type=\"date\"], .monthly-channel-panel summary) {\n  min-height: 40px;\n  max-width: 100%;\n}\n:host button { min-width: 40px; }\n:host :is(.top .controls button, .top .controls select, .top input[type=\"date\"], .report-chip, .report-more) {\n  border: 1px solid var(--report-border);\n  padding: 4px 8px;\n  background: #fff;\n  border-radius: 24px;\n  font-size: 13px;\n  line-height: 1.5;\n}\n:host :is(.top .controls button, .report-chip) { white-space: nowrap; }\n:host :is(.report-periods button, .report-chip) { flex: 0 0 auto; }\n:host :is(.top #warehouse, .top input[type=\"date\"]) { width: 100%; min-width: 0; }\n:host .top :is(button[aria-pressed=\"true\"], .report-range-toggle[aria-expanded=\"true\"]),\n:host .report-jumps .report-chip[aria-current] {\n  background: var(--report-text);\n  color: #fff;\n  border-color: var(--report-text);\n}\n:host :is(.top button, .top select, .top input, .report-chip):focus-visible { outline-offset: -3px; }\n\n:host .report-jumps {\n  position: sticky;\n  top: 0;\n  z-index: 2;\n  background: var(--report-bg);\n  margin: 0 calc(-1 * var(--report-page-padding)) 8px;\n  padding: 4px var(--report-page-padding) 8px;\n  border-bottom: 1px solid var(--report-border);\n  box-shadow: 0 2px 6px #1d212912;\n}\n\n:host :is(.chart-scroll, .table-scroll) { max-width: 100%; overflow-x: auto; }\n:host .chart-scroll[data-more-left] { --report-fade-left: transparent; }\n:host .chart-scroll[data-more-right] { --report-fade-right: transparent; }\n:host .chart-scroll:is([data-more-left], [data-more-right]) {\n  mask-image: linear-gradient(to right, var(--report-fade-left, #000), #000 16px,\n    #000 calc(100% - 16px), var(--report-fade-right, #000));\n}\n\n:host .monthly-channel-panel { padding: 0 12px; font-size: 13px; }\n:host .monthly-channel-panel details[open] { padding-bottom: 12px; }\n:host .monthly-channel-panel summary {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  cursor: pointer;\n}\n:host .monthly-channel-panel summary::-webkit-details-marker { display: none; }\n:host .monthly-channel-panel summary::before { content: \"▸\" / \"\"; color: var(--report-muted); }\n:host .monthly-channel-panel details[open] summary::before { content: \"▾\" / \"\"; }\n:host .monthly-channel-panel summary h3 {\n  flex: 1;\n  margin: 0;\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  padding-block: 2px;\n}\n:host .monthly-channel-panel summary strong { font-size: 16px; white-space: nowrap; }\n\n:host .bar-row {\n  grid-template-columns: minmax(0, 1fr) minmax(16px, .5fr) auto auto;\n  gap: 8px;\n  font-size: 13px;\n}\n:host .goal-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }\n:host .amount { font-size: 16px; }\n\n:host :is(.screen, .storefront-dialog) :is(th, td) {\n  height: 44px;\n  padding: 8px;\n  border-bottom-color: var(--report-line);\n}\n:host td.num { font-size: 16px; }\n:host table.monthly { border-collapse: separate; border-spacing: 0; }\n:host .monthly :is(th, td):first-child {\n  position: sticky;\n  left: 0;\n  z-index: 1;\n  background: white;\n  box-shadow: 1px 0 var(--report-line);\n  font-size: 13px;\n}\n\n:host .report-products { display: block; position: relative; overflow: visible; }\n:host .report-products thead {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n}\n:host .report-products tbody { display: grid; gap: 10px; }\n:host .report-products tbody tr {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 12px;\n  padding: 14px;\n  border: 1px solid var(--report-line);\n  border-radius: 12px;\n}\n:host .screen .report-products td {\n  min-width: 0;\n  height: auto;\n  padding: 0;\n  border: 0;\n  white-space: normal;\n  text-align: left;\n  font-size: 16px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n}\n:host .report-products td:not(.product-name)::before {\n  content: attr(data-label) / \"\";\n  display: block;\n  font-size: 13px;\n  font-weight: 400;\n  color: var(--report-muted);\n}\n:host .screen .report-products .product-name {\n  grid-column: 1 / -1;\n  max-width: none;\n  font-size: 15px;\n  padding-bottom: 8px;\n  border-bottom: 1px solid var(--report-line);\n}\n:host .report-products .code { font-weight: 400; }\n:host .report-more { margin-top: 12px; width: 100%; }\n";
+    style.textContent = "/* Keep Android WebView text autosizing from changing the report's phone layout. */\n[data-bolso-webview] {\n  -webkit-text-size-adjust: 100%;\n}\n";
     shadow.appendChild(style);
   }
 // ---- app: report-mobile.js
 (() => {
   'use strict';
 
-  function jumpLabel(title) {
-    const label = title.split(' · ')[0].trim();
-    const short = {
-      'ยอดขายรายเดือนแยกช่องทาง': 'รายเดือนแยกช่องทาง',
-      'ยอดขายหน้าร้านรายวัน': 'หน้าร้านรายวัน',
-      'เปรียบเทียบช่วงที่เลือกกับช่วงก่อนหน้า': 'เทียบช่วงก่อนหน้า',
-    };
-    return short[label] || label;
-  }
-
-  const extraRows = (rows) => Array.from(rows).slice(10);
-  const columnLabels = (headers) => Array.from(headers, (header) => header.textContent.trim());
-
-  if (typeof document === 'undefined') {
-    module.exports = { jumpLabel, extraRows, columnLabels };
-    return;
-  }
-
   const root = document.getElementById('bolso-sales-report-root')?.shadowRoot;
-  const screen = root?.querySelector('.screen');
-  if (!screen) return;
+  if (!root) return;
 
-  const storefront = root.querySelector('.storefront-backdrop');
-  const startedCharts = new WeakSet();
-  let jumpBar, activeChip, rangeToggle, rangeOpen, frame, nextSectionId = 0;
-  let sections = [];
-
-  function button(label, className) {
-    const element = document.createElement('button');
-    element.type = 'button';
-    element.className = className;
-    element.textContent = label;
-    return element;
+  function markLayout() {
+    root.getElementById('bolso-report-layout')?.setAttribute('data-bolso-webview', '');
   }
 
-  function enhanceHeader() {
-    const header = screen.querySelector('.top');
-    const range = header?.querySelector('.custom-range');
-    if (!range) return;
-    const error = header.querySelector('#range-error');
-    if (!header.contains(rangeToggle)) {
-      rangeOpen = false;
-      const controls = header.querySelector('.controls');
-      const periods = document.createElement('div');
-      periods.className = 'report-periods';
-      periods.setAttribute('role', 'group');
-      periods.setAttribute('aria-label', controls.querySelector('.control-label').textContent);
-      periods.append(...controls.querySelectorAll('[data-period]'));
-
-      range.id = 'report-custom-dates';
-      rangeToggle = button('📅 กำหนดเอง', 'report-range-toggle');
-      rangeToggle.setAttribute('aria-controls', range.id);
-      rangeToggle.addEventListener('click', () => {
-        rangeOpen = !rangeOpen;
-        enhanceHeader();
-      });
-      controls.prepend(periods);
-      range.before(rangeToggle);
-
-      const date = header.querySelector('.muted');
-      date.title = date.textContent;
-      date.textContent = date.textContent.split(' · วันที่ ').pop();
-      const title = header.querySelector('h1');
-      const year = title.textContent.match(/ \d{4}$/)?.[0];
-      if (year && date.textContent.endsWith(year)) title.textContent = title.textContent.slice(0, -year.length);
-    }
-    const required = range.querySelector('button').getAttribute('aria-pressed') === 'true' || !error.hidden;
-    range.hidden = !(rangeOpen || required);
-    rangeToggle.disabled = required;
-    rangeToggle.setAttribute('aria-expanded', String(!range.hidden));
-  }
-
-  function updateJumpBar() {
-    const headings = [...screen.querySelectorAll('h2')].filter((heading) => heading.getClientRects().length);
-    if (headings.length === sections.length && headings.every((heading, index) => heading === sections[index].heading)) return;
-
-    const oldScroll = jumpBar?.scrollLeft || 0;
-    sections = [];
-    activeChip = null;
-    jumpBar?.remove();
-    jumpBar = null;
-    if (!headings.length) return;
-
-    jumpBar = document.createElement('nav');
-    jumpBar.className = 'report-jumps';
-    jumpBar.setAttribute('aria-label', 'ไปที่ส่วนของรายงาน');
-    sections = headings.map((heading) => {
-      const target = heading.closest('.card') || heading.parentElement;
-      const chip = button(jumpLabel(heading.textContent), 'report-chip');
-      target.id ||= 'report-section-' + nextSectionId++;
-      chip.setAttribute('aria-controls', target.id);
-      chip.addEventListener('click', () => {
-        const top = screen.scrollTop + target.getBoundingClientRect().top - screen.getBoundingClientRect().top;
-        const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-        screen.scrollTo({ top: top - jumpBar.offsetHeight - 8, behavior });
-      });
-      jumpBar.append(chip);
-      return { heading, target, chip };
-    });
-    screen.querySelector('.top').after(jumpBar);
-    jumpBar.scrollLeft = oldScroll;
-  }
-
-  function scheduleHighlight() {
-    if (frame || !sections.length) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      if (!sections.length || screen.hidden) return;
-      const line = jumpBar.getBoundingClientRect().bottom + 9;
-      let current = sections[0];
-      for (const section of sections) {
-        if (section.target.getBoundingClientRect().top > line) break;
-        current = section;
-      }
-      if (screen.scrollTop > 0 && screen.scrollHeight - screen.clientHeight - screen.scrollTop < 2) {
-        current = sections.at(-1);
-      }
-      const chip = current.chip;
-      if (chip === activeChip) return;
-      activeChip?.removeAttribute('aria-current');
-      chip.setAttribute('aria-current', 'location');
-      activeChip = chip;
-      const barBounds = jumpBar.getBoundingClientRect();
-      const chipBounds = chip.getBoundingClientRect();
-      if (chipBounds.left < barBounds.left || chipBounds.right > barBounds.right) {
-        jumpBar.scrollLeft += chipBounds.left - barBounds.left - 16;
-      }
-    });
-  }
-
-  function enhanceProducts() {
-    for (const table of screen.querySelectorAll('.table-scroll table:not(.report-products)')) {
-      if (!table.rows[1]?.cells[0]?.classList.contains('product-name')) continue;
-      const labels = columnLabels(table.tHead.rows[0].cells);
-      const body = table.tBodies[0];
-      table.classList.add('report-products');
-      // Preserve table semantics when CSS changes the native table display.
-      table.setAttribute('role', 'table');
-      body.setAttribute('role', 'rowgroup');
-      for (const row of body.rows) {
-        row.setAttribute('role', 'row');
-        for (const cell of row.cells) {
-          cell.setAttribute('role', 'cell');
-          cell.dataset.label = labels[cell.cellIndex];
-        }
-      }
-
-      const more = extraRows(body.rows);
-      if (!more.length) continue;
-      for (const row of more) row.hidden = true;
-      const reveal = button('ดูเพิ่มอีก ' + more.length.toLocaleString('th-TH') + ' รายการ', 'report-more');
-      reveal.addEventListener('click', () => {
-        for (const row of more) row.hidden = false;
-        more[0].tabIndex = -1;
-        more[0].focus({ preventScroll: true });
-        reveal.remove();
-        scheduleHighlight();
-      });
-      table.parentElement.after(reveal);
-    }
-  }
-
-  function enhanceSubtitles() {
-    for (const subtitle of screen.querySelectorAll('p.sub')) {
-      if (!subtitle.clientHeight || subtitle.scrollHeight <= subtitle.clientHeight + 1) continue;
-      const toggle = button('', 'sub report-subtitle');
-      const label = document.createElement('span');
-      label.textContent = subtitle.textContent;
-      toggle.append(label);
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.addEventListener('click', () => {
-        toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') === 'false'));
-        scheduleHighlight();
-      });
-      subtitle.replaceWith(toggle);
-    }
-  }
-
-  function collapseChannels() {
-    screen.querySelectorAll('.monthly-channel-panel').forEach((panel, index) => {
-      const heading = panel.querySelector(':scope > h3');
-      if (!heading) return;
-      const total = heading.nextElementSibling.querySelector('strong');
-      const details = document.createElement('details');
-      const summary = document.createElement('summary');
-      details.open = index === 0;
-      summary.append(heading, total.cloneNode(true));
-      details.append(summary, ...panel.children);
-      panel.append(details);
-      details.addEventListener('toggle', () => {
-        if (details.open) updateCharts(details);
-        scheduleHighlight();
-      });
-    });
-  }
-
-  function updateChartEdges(chart) {
-    chart.toggleAttribute('data-more-left', chart.scrollLeft > 1);
-    chart.toggleAttribute('data-more-right', chart.scrollWidth - chart.clientWidth - chart.scrollLeft > 1);
-  }
-
-  function updateCharts(container) {
-    for (const chart of container.querySelectorAll('.chart-scroll')) {
-      if (!chart.clientWidth) continue;
-      if (!startedCharts.has(chart)) {
-        startedCharts.add(chart);
-        chart.addEventListener('scroll', () => updateChartEdges(chart), { passive: true });
-        if (!chart.hasAttribute('tabindex')) chart.tabIndex = 0;
-        chart.scrollLeft = chart.scrollWidth;
-      }
-      updateChartEdges(chart);
-    }
-  }
-
-  function enhance() {
-    observer.disconnect();
-    try {
-      enhanceHeader();
-      updateJumpBar();
-      enhanceSubtitles();
-      enhanceProducts();
-      collapseChannels();
-      updateCharts(root);
-      scheduleHighlight();
-    } finally {
-      observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
-    }
-  }
-
-  const observer = new MutationObserver((records) => {
-    if (records.some(({ target, type }) => type === 'childList' || target === screen ||
-      target === storefront || target.id === 'range-error')) enhance();
-  });
-  screen.addEventListener('scroll', scheduleHighlight, { passive: true });
-  window.addEventListener('resize', enhance);
-  enhance();
+  new MutationObserver(markLayout).observe(root, { childList: true });
+  markLayout();
 })();
 
 ;
