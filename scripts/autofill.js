@@ -1,7 +1,7 @@
 (function () {
   if (window.__bolsoApp_autofill) return;
   window.__bolsoApp_autofill = true;
-  var chrome = window.BolsoShim.make("autofill", "1.29.1");
+  var chrome = window.BolsoShim.make("autofill", "1.30.0");
   var style = document.createElement("style");
   style.textContent = "#bolso-autofill {\n  position: fixed;\n  right: 16px;\n  bottom: 84px;\n  z-index: 2147483000;\n  font-family: -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif;\n  font-size: 14px;\n  color: #1f2937;\n}\n#bolso-autofill button { font: inherit; cursor: pointer; }\n#bolso-autofill .ba-fab { border: none; border-radius: 999px; padding: 10px 16px; font-weight: 700; color: #fff; background: #0ea5e9; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2); }\n#bolso-autofill .ba-panel { width: 360px; max-height: 70vh; display: flex; flex-direction: column; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); overflow: hidden; }\n#bolso-autofill .ba-wide { width: 440px; }\n#bolso-autofill .ba-head { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid #f3f4f6; }\n#bolso-autofill .ba-head b { flex: 1; }\n#bolso-autofill .ba-x { border: none; background: #f3f4f6; border-radius: 6px; width: 28px; height: 28px; }\n#bolso-autofill .ba-list { overflow-y: auto; padding: 0 10px 10px; }\n#bolso-autofill .ba-card { display: block; padding: 10px; margin-top: 8px; border: 1px solid #e5e7eb; border-radius: 8px; }\n#bolso-autofill .ba-card.ba-picked { border-color: #0ea5e9; }\n#bolso-autofill .ba-backdrop { display: none; }\n#bolso-autofill .ba-badge { display: inline-block; background: #fff; color: #0284c7; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; margin-left: 4px; }\n#bolso-autofill .ba-toast { margin-bottom: 8px; padding: 8px 12px; border-radius: 8px; background: #0f172a; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2); }\n#bolso-autofill .ba-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px 0; font-size: 12px; color: #374151; }\n#bolso-autofill .ba-all { border: none; background: none; color: #0284c7; font-weight: 600; padding: 0; }\n#bolso-autofill .ba-retry { margin-top: 6px; padding: 3px 10px; border: 1px solid #fca5a5; border-radius: 999px; background: #fff; color: #b91c1c; font-size: 12px; }\n#bolso-autofill .ba-pick { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }\n#bolso-autofill .ba-pick > div { flex: 1; min-width: 0; }\n#bolso-autofill .ba-dim { opacity: 0.6; }\n#bolso-autofill .ba-row { display: flex; justify-content: space-between; gap: 8px; }\n#bolso-autofill .ba-addr { font-size: 13px; color: #4b5563; margin: 4px 0; word-break: break-word; }\n#bolso-autofill .ba-go { border: none; border-radius: 8px; padding: 6px 12px; color: #fff; background: #0ea5e9; font-weight: 600; }\n#bolso-autofill .ba-go:disabled { background: #9ca3af; cursor: default; }\n#bolso-autofill .ba-foot { padding: 8px 12px; border-top: 1px solid #f3f4f6; font-size: 12px; color: #6b7280; display: flex; flex-direction: column; gap: 6px; }\n#bolso-autofill .ba-note { margin: 8px 10px 0; padding: 8px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-size: 13px; }\n#bolso-autofill .ba-empty { padding: 16px 4px; color: #6b7280; text-align: center; }\n#bolso-autofill .ba-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; font-size: 12px; }\n#bolso-autofill .ba-chip { background: #f3f4f6; border-radius: 999px; padding: 2px 8px; cursor: pointer; }\n#bolso-autofill .ba-tag { display: inline-block; font-size: 11px; background: #eef2ff; color: #3730a3; border-radius: 4px; padding: 1px 6px; margin: 2px 4px 0 0; }\n#bolso-autofill .ba-warn { background: #fef3c7; color: #92400e; }\n#bolso-autofill .ba-done { background: #dcfce7; color: #166534; }\n/* LINE: keep clear of the Shipnity side panel on the right */\n#bolso-autofill.ba-line { right: 420px; bottom: 110px; }\n#bolso-autofill .ba-bad { background: #fee2e2; color: #991b1b; font-weight: 600; }\n#bolso-autofill .ba-flash { margin: 4px 0 6px; padding: 6px 8px; border-radius: 6px; font-size: 12px; }\n#bolso-autofill .ba-flash.ba-remote { background: #fee2e2; color: #991b1b; font-weight: 600; }\n#bolso-autofill .ba-flash.ba-tourism { background: #fef3c7; color: #92400e; }\n#bolso-autofill .ba-flash small { font-weight: 400; }\n#bolso-autofill .ba-sec { margin-top: 10px; }\n#bolso-autofill .ba-sec > b { display: block; font-size: 13px; color: #374151; }\n#bolso-autofill .ba-prod { padding: 8px; margin-top: 6px; border: 1px solid #e5e7eb; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }\n#bolso-autofill .ba-said { width: 100%; font-size: 13px; color: #4b5563; }\n#bolso-autofill .ba-prod select { flex: 1; min-width: 0; max-width: 100%; padding: 4px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; font-size: 13px; }\n#bolso-autofill .ba-prod input[type=number] { width: 52px; padding: 4px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bolso-autofill .ba-qty-ask { width: 100%; padding: 6px; border-radius: 6px; background: #fef3c7; color: #92400e; font-size: 12px; }\n#bolso-autofill .ba-qty-ask button { margin: 4px 4px 0 0; padding: 3px 8px; border: 1px solid #d97706; border-radius: 6px; background: #fff; color: #92400e; font: inherit; cursor: pointer; }\n#bolso-autofill .ba-empty-s { font-size: 12px; color: #92400e; }\n#bolso-autofill .ba-sec .ba-go { margin-top: 8px; width: 100%; }\n#bolso-autofill .ba-ok { margin: 8px 10px 0; padding: 8px; border-radius: 8px; background: #dcfce7; color: #166534; font-size: 13px; }\n#bolso-autofill .ba-card-text { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; font-size: 13px; resize: vertical; }\n#bolso-autofill .ba-pay { background: #16a34a; }\n#bolso-autofill .ba-auto { margin: 8px 10px 0; background: #f59e0b; font-size: 15px; padding: 8px 12px; }\n#bolso-autofill .ba-fabs { display: flex; gap: 8px; align-items: center; }\n#bolso-autofill .ba-toggle { border: 1px solid #d1d5db; border-radius: 999px; padding: 6px 12px; background: #fff; color: #6b7280; font-weight: 600; font-size: 13px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }\n#bolso-autofill .ba-toggle.ba-on { background: #f59e0b; border-color: #f59e0b; color: #fff; }\n#bolso-autofill .ba-head .ba-toggle { box-shadow: none; padding: 3px 10px; font-size: 12px; }\n/* ⚡ ออโต้ at the top of the Whalebox page, left of Chat Orders' status pill (right is set by chat.js) */\n#bolso-autofill-top { position: fixed; top: 8px; right: 16px; z-index: 2147483000; font-family: -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n#bolso-autofill-top button { font: inherit; cursor: pointer; border: 1px solid #d1d5db; border-radius: 999px; padding: 3px 12px; background: #fff; color: #6b7280; font-weight: 600; font-size: 12px; }\n#bolso-autofill-top .ba-on { background: #f59e0b; border-color: #f59e0b; color: #fff; }\n\n/* Android app only (added to the autofill bundle by bundle.js): turns booking.js's panel into a phone bottom sheet\n   matching design/shipping-screens.png (390px wide). Chrome on the computer never loads this file. */\n#bolso-autofill {\n  position: fixed;\n  left: 0;\n  right: 0;\n  bottom: 16px;\n  z-index: 2147483000;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  pointer-events: none;\n  font-family: \"Noto Sans Thai\", system-ui, -apple-system, sans-serif;\n  font-size: 14px;\n  color: #0f172a;\n}\n#bolso-autofill > * { pointer-events: auto; }\n\n/* Floating blue pill button at the bottom with a waiting-order count badge (frame 1) */\n#bolso-autofill .ba-fab {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  border: none;\n  border-radius: 999px;\n  padding: 12px 18px;\n  font-size: 15px;\n  font-weight: 700;\n  color: #fff;\n  background: #1d4ed8;\n  box-shadow: 0 8px 24px rgba(29, 78, 216, 0.35);\n}\n#bolso-autofill .ba-badge {\n  display: inline-block;\n  background: #fff;\n  color: #1d4ed8;\n  border-radius: 999px;\n  padding: 2px 10px;\n  font-size: 12px;\n  font-weight: 700;\n  line-height: 1.4;\n}\n\n/* Dark top toast shown right after filling orders into Shippop / iShip (frame 4) */\n#bolso-autofill .ba-toast {\n  position: fixed;\n  top: 14px;\n  left: 14px;\n  right: 14px;\n  max-width: 390px;\n  margin: 0 auto;\n  padding: 12px 16px;\n  border-radius: 14px;\n  background: #0f172a;\n  color: #f8fafc;\n  font-size: 14px;\n  font-weight: 600;\n  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.32);\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n#bolso-autofill .ba-toast::before {\n  content: \"✓\";\n  color: #22c55e;\n  font-weight: 800;\n  font-size: 16px;\n}\n\n/* Bottom sheet + dim backdrop (frames 2–4) */\n#bolso-autofill .ba-backdrop {\n  position: fixed;\n  inset: 0;\n  background: rgba(15, 23, 42, 0.45);\n}\n#bolso-autofill .ba-panel,\n#bolso-autofill .ba-panel.ba-wide {\n  position: fixed;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  width: 100%;\n  max-width: 480px;\n  max-height: 85vh;\n  margin: 0 auto;\n  background: #fff;\n  border: none;\n  border-radius: 22px 22px 0 0;\n  box-shadow: 0 -8px 32px rgba(15, 23, 42, 0.22);\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n}\n#bolso-autofill .ba-panel::before {\n  content: \"\";\n  width: 38px;\n  height: 4px;\n  border-radius: 999px;\n  background: #cbd5e1;\n  margin: 10px auto 2px;\n  flex-shrink: 0;\n}\n#bolso-autofill .ba-head {\n  padding: 10px 16px 8px;\n  border-bottom: none;\n  align-items: center;\n  gap: 8px;\n}\n#bolso-autofill .ba-head b {\n  font-size: 17px;\n  line-height: 1.3;\n  color: #0f172a;\n}\n#bolso-autofill .ba-x {\n  width: 34px;\n  height: 34px;\n  border-radius: 999px;\n  background: #f1f5f9;\n  color: #334155;\n  font-size: 16px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n\n/* Channel filter chips */\n#bolso-autofill .ba-chips {\n  padding: 2px 16px 10px;\n  gap: 8px;\n  border-bottom: 1px solid #f1f5f9;\n}\n#bolso-autofill .ba-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 5px 12px;\n  border-radius: 999px;\n  border: 1px solid #e2e8f0;\n  background: #fff;\n  color: #475569;\n  font-size: 13px;\n  font-weight: 500;\n}\n#bolso-autofill .ba-chip:has(input:checked),\n#bolso-autofill .ba-chip.ba-on {\n  background: #eff6ff;\n  border-color: #93c5fd;\n  color: #1d4ed8;\n  font-weight: 600;\n}\n#bolso-autofill .ba-chip input {\n  accent-color: #1d4ed8;\n  margin: 0;\n}\n\n/* \"เลือกแล้ว N จาก M · เลือกทั้งหมด\" bar (Shippop) */\n#bolso-autofill .ba-bar {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 10px 16px 4px;\n  font-size: 13px;\n  font-weight: 600;\n  color: #0f172a;\n}\n#bolso-autofill .ba-all {\n  border: none;\n  background: none;\n  color: #1d4ed8;\n  font-weight: 700;\n  font-size: 13px;\n  padding: 2px 4px;\n}\n\n/* Order cards */\n#bolso-autofill .ba-list {\n  padding: 4px 16px 14px;\n  background: #f8fafc;\n  flex: 1;\n  overflow-y: auto;\n}\n#bolso-autofill .ba-card {\n  padding: 12px 14px;\n  margin-top: 10px;\n  border: 1.5px solid #e2e8f0;\n  border-radius: 14px;\n  background: #fff;\n}\n#bolso-autofill .ba-card:has(input:checked),\n#bolso-autofill .ba-card.ba-picked {\n  border-color: #1d4ed8;\n  background: #f8faff;\n  box-shadow: 0 0 0 1px rgba(29, 78, 216, 0.12);\n}\n#bolso-autofill .ba-pick input {\n  width: 18px;\n  height: 18px;\n  margin-top: 2px;\n  accent-color: #1d4ed8;\n  flex-shrink: 0;\n}\n#bolso-autofill .ba-row b {\n  font-size: 15px;\n  color: #0f172a;\n}\n#bolso-autofill .ba-row span {\n  font-size: 13px;\n  color: #475569;\n  font-variant-numeric: tabular-nums;\n}\n#bolso-autofill .ba-addr {\n  font-size: 13px;\n  color: #334155;\n  margin: 4px 0 6px;\n}\n#bolso-autofill .ba-tag {\n  font-size: 12px;\n  padding: 2px 8px;\n  border-radius: 6px;\n  background: #f1f5f9;\n  color: #334155;\n  font-weight: 500;\n}\n#bolso-autofill .ba-tag.ba-warn {\n  background: #fef3c7;\n  color: #b45309;\n  font-weight: 600;\n}\n#bolso-autofill .ba-tag.ba-bad {\n  background: #fee2e2;\n  color: #b91c1c;\n  font-weight: 600;\n}\n#bolso-autofill .ba-tag.ba-done {\n  background: #dcfce7;\n  color: #15803d;\n  font-weight: 600;\n}\n\n/* Error note + retry button */\n#bolso-autofill .ba-note {\n  margin: 10px 16px 0;\n  padding: 12px 14px;\n  border-radius: 12px;\n  border: 1px solid #fecaca;\n  background: #fef2f2;\n  color: #991b1b;\n  font-size: 13px;\n  line-height: 1.45;\n}\n#bolso-autofill .ba-retry {\n  margin-top: 8px;\n  padding: 6px 12px;\n  border-radius: 999px;\n  border: 1px solid #fca5a5;\n  background: #fff;\n  color: #b91c1c;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n/* Sticky footer + primary blue action button */\n#bolso-autofill .ba-foot {\n  padding: 12px 16px 16px;\n  border-top: 1px solid #e2e8f0;\n  background: #fff;\n  gap: 8px;\n  align-items: center;\n  text-align: center;\n}\n#bolso-autofill .ba-go {\n  width: 100%;\n  padding: 14px 16px;\n  border-radius: 14px;\n  background: #1d4ed8;\n  color: #fff;\n  font-size: 16px;\n  font-weight: 700;\n}\n#bolso-autofill .ba-go:disabled {\n  background: #c7d2fe;\n  color: #fff;\n}\n";
   (document.head || document.documentElement).appendChild(style);
@@ -231,6 +231,132 @@
   const api = { READY, isCod, isSpx, isEms, wants, products, flash, isDefault, readyLists };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BoReady = api;
+})(typeof self !== 'undefined' ? self : this);
+
+;
+// ---- shippop-view.js
+// Shared Shippop list parsing for the content script, service worker and Node tests.
+(function (root) {
+  const entities = { amp: '&', nbsp: ' ', ensp: ' ', emsp: ' ', thinsp: ' ', lt: '<', gt: '>', quot: '"',
+    apos: "'", period: '.', comma: ',', hyphen: '-', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’' };
+  const text = (s) => s.replace(/\s+/g, ' ').trim();
+  function cellText(html) {
+    return text(html.replace(/<br\b[^>]*>/gi, ' ').replace(/<[^>]*>/g, '')
+      .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity, key) => {
+        if (key[0] !== '#') return Object.hasOwn(entities, key) ? entities[key] : entity;
+        const value = /^#x/i.test(key) ? parseInt(key.slice(2), 16) : Number(key.slice(1));
+        return value > 0 && value <= 0x10ffff ? String.fromCodePoint(value) : entity;
+      }));
+  }
+
+  function* tables(html) {
+    let doc;
+    if (typeof DOMParser !== 'undefined') {
+      try {
+        doc = new DOMParser().parseFromString(html, 'text/html');
+      } catch (e) {
+        // The page may enforce Trusted Types for DOMParser.
+      }
+    }
+    if (doc) {
+      for (const table of doc.querySelectorAll('table')) {
+        yield Array.from(table.rows)
+          .filter((row) => row.parentElement.tagName !== 'TFOOT')
+          .map((row) => ({
+            heading: row.parentElement.tagName === 'THEAD' || Array.from(row.cells).some((cell) => cell.tagName === 'TH'),
+            cells: Array.from(row.cells, (cell) => text(cell.textContent)),
+          }));
+      }
+      return;
+    }
+    // shortcut: reads ordinary list tables without a full HTML parser, extend when a live fixture needs more markup.
+    const clean = html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+    for (const [, table] of clean.matchAll(/<table\b[^>]*>((?:(?!<table\b)[\s\S])*?)<\/table\s*>/gi)) {
+      const body = table.replace(/<tfoot\b[^>]*>[\s\S]*?<\/tfoot\s*>/gi, '');
+      const headerEnd = body.search(/<\/thead\s*>/i);
+      yield Array.from(body.matchAll(/<tr\b[^>]*>([\s\S]*?)(?=<\/tr\s*>|<tr\b|$)/gi), (match) => ({
+        heading: match.index < headerEnd || /<th\b/i.test(match[1]),
+        cells: Array.from(match[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)(?=<\/t[dh]\s*>|<t[dh]\b|$)/gi), ([, cell]) => cellText(cell)),
+      }));
+    }
+  }
+
+  function parseRows(html) {
+    if (typeof html !== 'string') return [];
+    for (const rows of tables(html)) {
+      const header = rows.findIndex(({ heading, cells }, i) => (heading || i === 0) && cells.some((cell) => /ชื่อผู้รับ/.test(cell)));
+      if (header < 0) continue;
+      const columns = rows[header].cells;
+      const name = columns.findIndex((cell) => /ชื่อผู้รับ/.test(cell));
+      const track = columns.findIndex((cell) => /เลขพัสดุ|tracking/i.test(cell));
+      const date = columns.findIndex((cell) => /วันที่/.test(cell));
+      return rows.slice(header + 1).filter(({ cells }) => cells.length > name)
+        .map(({ cells }) => ({ name: cells[name], track: cells[track] || '', date: cells[date] || '' }));
+    }
+    return [];
+  }
+
+  function normName(s) {
+    return String(s || '').normalize('NFC').trim().replace(/^(?:k(?:\s*\.|\s+|$)|คุณ)/i, '')
+      .replace(/[\s\p{P}\u200b-\u200d]/gu, '').toLowerCase();
+  }
+
+  const months = ['มค มกราคม', 'กพ กุมภาพันธ์', 'มีค มีนาคม', 'เมย เมษายน', 'พค พฤษภาคม', 'มิย มิถุนายน',
+    'กค กรกฎาคม', 'สค สิงหาคม', 'กย กันยายน', 'ตค ตุลาคม', 'พย พฤศจิกายน', 'ธค ธันวาคม'];
+  const dayMs = 86400e3;
+  function isRecent(dateText, now = Date.now(), days = 3) {
+    const date = String(dateText || '').replace(/[๐-๙]/g, (n) => n.charCodeAt(0) - 0x0e50).trim();
+    const today = new Date(Number(now) + 7 * 3600e3); // Bangkok runs on UTC+7 year-round.
+    let year, month, day;
+    const iso = date.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?=\D|$)/);
+    const numeric = date.match(/^(\d{1,2})\s*[/.–-]\s*(\d{1,2})(?:\s*[/.–-]\s*(\d{4}|\d{2}))?(?=\D|$)/);
+    const thai = date.match(/^(\d{1,2})\s*([\u0e01-\u0e3a\u0e40-\u0e4e.]+)(?:\s*(?:พ\.ศ\.\s*)?(\d{4}|\d{2}))?(?=\D|$)/);
+    if (iso) [, year, month, day] = iso.map(Number);
+    else if (numeric) [, day, month, year] = numeric.map(Number);
+    else if (thai) {
+      day = Number(thai[1]);
+      const label = thai[2].replace(/\./g, '');
+      month = months.findIndex((labels) => labels.split(' ').includes(label)) + 1;
+      year = Number(thai[3]);
+    } else return true;
+    if (!month || month > 12 || day < 1 || day > 31) return true;
+    if (!year) {
+      year = today.getUTCFullYear();
+      const monthDiff = month - 1 - today.getUTCMonth();
+      if (monthDiff > 6) year--;
+      else if (monthDiff < -6) year++;
+    } else if (year >= 2400) year -= 543;
+    else if (year < 100) year += year >= 50 ? 1957 : 2000;
+    const dateMs = Date.UTC(year, month - 1, day);
+    if (new Date(dateMs).getUTCDate() !== day) return true;
+    const age = (Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) - dateMs) / dayMs;
+    return age >= 0 && age < days;
+  }
+
+  function dupFor(order, rows, now = Date.now()) {
+    const name = normName(order.name);
+    return (name && rows.find((row) => normName(row.name) === name && isRecent(row.date, now))) || null;
+  }
+
+  function dupReason({ track, date }) {
+    const details = [track, date].filter(Boolean).join(' ');
+    return 'ชื่อผู้รับซ้ำใน Shippop' + (details ? ' (' + details + ')' : '') + ' — ลืมสแกนแทรคใน Shipnity?';
+  }
+
+  // Whole tokens preserve the existing invoice guard for both plain and punctuated invoices.
+  function invoicesInView(html, invoices) {
+    const tokens = new Set(html.match(/[A-Za-z0-9_]+/g) || []);
+    return new Set(invoices.filter((inv) => {
+      if (!inv) return false;
+      if (/^[A-Za-z0-9_]+$/.test(inv)) return tokens.has(inv);
+      const escaped = String(inv).replace(/[$.*+?^{}()|[\]\\]/g, '\\$&');
+      return new RegExp('(^|[^A-Za-z0-9_])' + escaped + '($|[^A-Za-z0-9_])').test(html);
+    }));
+  }
+
+  const api = { parseRows, normName, isRecent, dupFor, dupReason, invoicesInView };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.BoShippopView = api;
 })(typeof self !== 'undefined' ? self : this);
 
 ;
@@ -791,19 +917,14 @@
     return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   }
 
-  // Whole-token match on /order/view/ (same rule as clearOwnLeftovers) so TE2 never matches TE20 or X-TE2.
-  const invToken = (inv) => new RegExp('(^|[^A-Za-z0-9_])' + String(inv).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^A-Za-z0-9_])');
-  async function shippopViewInvoices(orders) {
-    if (!site.multi || typeof fetch !== 'function' || !orders.length) return [];
+  async function shippopView() {
+    if (typeof fetch !== 'function') return null;
     try {
       const res = await fetch('/order/view/', { credentials: 'include' });
-      if (!res || !res.ok) return [];
-      const html = await res.text();
-      if (typeof html !== 'string') return [];
-      const tokens = new Set(html.match(/[A-Za-z0-9_]+/g) || []);
-      return orders.map((o) => o.invoiceNumber).filter((inv) => inv && (/^[A-Za-z0-9_]+$/.test(inv) ? tokens.has(inv) : invToken(inv).test(html)));
+      const html = res?.ok ? await res.text() : null;
+      return typeof html === 'string' ? html : null;
     } catch (e) {
-      return [];
+      return null;
     }
   }
 
@@ -831,9 +952,23 @@
           state.orders = res.orders
             .filter((o) => o.status !== 'CLOSED' && o.shippingType !== 'หน้าร้าน' && site.wants(o))
             .sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
-          if (loadCheckView && site.multi) {
-            for (const inv of await shippopViewInvoices(state.orders)) {
-              if (!state.sent[inv]) state.sent[inv] = { inView: true, where: 'Shippop' };
+          if (loadCheckView && site.multi && state.orders.length) {
+            const html = await shippopView();
+            if (html !== null) {
+              const { invoicesInView, parseRows, dupFor, dupReason } = self.BoShippopView;
+              const listed = invoicesInView(html, state.orders.map((o) => o.invoiceNumber));
+              const rows = parseRows(html);
+              const now = Date.now();
+              for (const o of state.orders) {
+                const inv = o.invoiceNumber;
+                if (state.sent[inv]) continue;
+                if (listed.has(inv)) {
+                  state.sent[inv] = { inView: true, where: 'Shippop' };
+                  continue;
+                }
+                const dup = dupFor(o, rows, now);
+                if (dup) state.sent[inv] = { dupName: true, where: 'Shippop', reason: dupReason(dup) };
+              }
             }
           }
           state.loaded = true;
@@ -874,7 +1009,9 @@
         const sent = state.sent[o.invoiceNumber];
         const picked = state.picked.has(o.invoiceNumber);
         const sentLabel = sent
-          ? sent.inView ? 'อยู่ใน Shippop แล้ว' : `ส่ง ${esc(sent.where || 'Shippop')} แล้ว${sent.ref ? ' #' + esc(sent.ref) : ''}`
+          ? sent.inView ? 'อยู่ใน Shippop แล้ว'
+            : sent.dupName ? esc(sent.reason)
+            : `ส่ง ${esc(sent.where || 'Shippop')} แล้ว${sent.ref ? ' #' + esc(sent.ref) : ''}`
           : '';
         const tags = [
           `<span class="ba-tag">${esc(STATUS_TH[o.status] || o.status)}</span>`,
@@ -950,7 +1087,7 @@
     else if (act === 'all') {
       const vis = visible();
       const unsent = vis.filter((o) => !state.sent[o.invoiceNumber]);
-      const pool = unsent.length ? unsent : vis;
+      const pool = unsent.length ? unsent : vis.filter((o) => !state.sent[o.invoiceNumber]?.dupName);
       const allOn = pool.every((o) => state.picked.has(o.invoiceNumber));
       for (const o of pool) {
         if (allOn) state.picked.delete(o.invoiceNumber);
