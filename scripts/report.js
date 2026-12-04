@@ -2740,7 +2740,7 @@
   const shadow = document.getElementById("bolso-sales-report-root")?.shadowRoot;
   if (shadow) {
     const style = document.createElement("style");
-    style.textContent = "/* Keep Android WebView text autosizing from changing the report's phone layout. */\n[data-bolso-webview] {\n  -webkit-text-size-adjust: 100%;\n}\n";
+    style.textContent = "/* Keep Android WebView text autosizing from changing the report's phone layout. */\n:host([data-bolso-webview]) {\n  -webkit-text-size-adjust: 100%;\n}\n\n@media (width < 700px) {\n  .screen { padding: 0 16px 16px; }\n  .phone-tabs {\n    position: sticky;\n    top: 0;\n    bottom: auto;\n    margin: 0 auto 12px;\n    padding: 3px;\n    gap: 2px;\n    border: 0;\n    border-radius: 12px;\n    background: #E6EBF2;\n  }\n  .phone-tabs button { min-height: 44px; border-radius: 10px; }\n  .phone-tabs svg { display: none; }\n  .phone-tabs [aria-selected=true] { background: var(--card); }\n}\n";
     shadow.appendChild(style);
   }
 // ---- app: report-mobile.js
@@ -2748,14 +2748,21 @@
   'use strict';
 
   const root = document.getElementById('bolso-sales-report-root')?.shadowRoot;
-  if (!root) return;
+  const layout = root?.getElementById('bolso-report-layout');
+  const screen = layout?.shadowRoot?.querySelector('.screen');
+  if (!screen) return;
 
-  function markLayout() {
-    root.getElementById('bolso-report-layout')?.setAttribute('data-bolso-webview', '');
+  layout.setAttribute('data-bolso-webview', '');
+  // The bundle injects the app stylesheet into the outer shadow root.
+  layout.shadowRoot.appendChild(root.querySelector('style'));
+
+  function moveTabs() {
+    const tabs = screen.querySelector('.phone-tabs');
+    if (tabs && tabs !== screen.firstElementChild) screen.prepend(tabs);
   }
 
-  new MutationObserver(markLayout).observe(root, { childList: true });
-  markLayout();
+  new MutationObserver(moveTabs).observe(screen, { childList: true });
+  moveTabs();
 })();
 
 ;
