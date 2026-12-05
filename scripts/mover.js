@@ -3837,8 +3837,9 @@
       ((card[s] && card[s].subproducts) || []).forEach((v, i) => {
         const base = mover().baseCode(v.code);
         const key = base !== null && mover().sameSide(s.toUpperCase(), v.code) ? base : s + ':' + i;
-        if (!variants.has(key)) variants.set(key, { name: v.name || v.code || '', blCode: null, bffCode: null, blAvail: 0, bffAvail: 0 });
+        if (!variants.has(key)) variants.set(key, { name: v.name || v.code || '', blCode: null, bffCode: null, blAvail: 0, bffAvail: 0, pictureUrl: null });
         const row = variants.get(key);
+        if (!row.pictureUrl && v.pictureUrl) row.pictureUrl = v.pictureUrl;
         row[s + 'Code'] = v.code;
         row[s + 'Avail'] += stockAvail(v, s === 'bl' ? ids.bolso : ids.official);
       });
@@ -3906,7 +3907,7 @@
   }
   // The other side of a card, searched like the desktop mover's findSub: plain code, 7-digit padded, bare number.
   // Shipnity's search does not find BFF0004478 for "BFF4478", so one search alone said "ยังไม่มี BFF" for a real twin.
-  const TWIN_FIELDS = 'id code name price pictureUrl subproducts{id code name productStocks{stockId inventory available}}';
+  const TWIN_FIELDS = 'id code name price pictureUrl subproducts{id code name pictureUrl productStocks{stockId inventory available}}';
   const TWIN_QUERY = 'query($c:String){productList(search:$c,perPage:20){nodes{' + TWIN_FIELDS + '}}}';
   async function findTwin(gql, prefix, base) {
     const target = mover().pairCode ? mover().pairCode(prefix, base) : prefix + base;
