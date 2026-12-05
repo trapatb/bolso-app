@@ -1986,7 +1986,21 @@
   const storefrontClosed=(iso,at)=>iso<R.bangkokTodayISO(at) || R.dayClosed(at);
   async function fetchStorefront(dates,wh,signal) {
     const orders=await gqlClient.fetchAllPages(S.STOREFRONT_QUERY,{s:dates.start,e:dates.end},'orderList',signal);
-    return R.storefrontDetails(orders,dates,wh);
+    const detail=R.storefrontDetails(orders,dates,wh);
+    if(headless && detail.current.sales>0) {
+      const startOfDay=Date.parse(dates.today+'T00:00:00+07:00');
+      const dayOrders=orders.filter(order=>Date.parse(order.createdAt)>=startOfDay);
+      const {hours}=R.storefrontDetails(dayOrders,dates,wh);
+      let bestSales=0;
+      for(let start=hours.length-3; start>=0; start--) {
+        const sales=R.sum(hours.slice(start,start+3).map(hour=>hour.sales));
+        if(sales>bestSales) {
+          bestSales=sales;
+          detail.busyHours={start,end:start+3,share:sales/detail.current.sales*100};
+        }
+      }
+    }
+    return detail;
   }
   function storefrontLastYear(date) {
     const year=R.bangkokDate(lastReport.date).year;
