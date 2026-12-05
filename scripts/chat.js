@@ -524,39 +524,43 @@
       '#bolso-chat button,#bolso-chat input,#bolso-chat textarea{font:inherit}',
       '#bolso-chat .bc-view{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;width:100%;overflow:hidden}',
       '#bolso-chat .bc-view[hidden]{display:none}',
-      '#bolso-chat .bc-list-head{background:#fff;padding:12px 16px 12px;border-bottom:1px solid #E5E7EB;display:flex;flex-direction:column;gap:10px;flex-shrink:0}',
+      '#bolso-chat .bc-list-head{background:#F2F4F7;padding:12px 20px 14px;display:flex;flex-direction:column;gap:12px;flex-shrink:0}',
       '#bolso-chat .bc-top-row{display:flex;align-items:center;justify-content:space-between}',
-      '#bolso-chat .bc-title{font-size:22px;font-weight:700;color:#111827;margin:0;line-height:1.2}',
-      '#bolso-chat .bc-icon-btn{width:38px;height:38px;border:none;border-radius:999px;background:transparent;color:#374151;font-size:20px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0}',
+      '#bolso-chat .bc-title{font-size:26px;font-weight:700;color:#0B1220;margin:0;line-height:1.2}',
+      '#bolso-chat .bc-icon-btn{width:44px;height:44px;border:none;border-radius:999px;background:transparent;color:#0B1220;font-size:20px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0}',
       '#bolso-chat .bc-icon-btn:active{background:#F3F4F6}',
       '#bolso-chat .bc-spin{animation:bc-spin .7s linear infinite}',
       '@keyframes bc-spin{to{transform:rotate(360deg)}}',
-      '#bolso-chat .bc-seg{display:grid;grid-template-columns:1fr 1fr;background:#F3F4F6;border-radius:999px;padding:3px;gap:2px}',
-      '#bolso-chat .bc-seg-btn{border:none;border-radius:999px;background:transparent;color:#6B7280;font-size:14px;font-weight:600;padding:8px 10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}',
-      '#bolso-chat .bc-seg-btn.is-active{background:#fff;color:#111827;box-shadow:0 1px 2px rgba(17,24,39,.08)}',
-      '#bolso-chat .bc-seg-badge{font-size:12px;font-weight:700;color:#111827}',
+      '#bolso-chat .bc-seg{display:grid;grid-template-columns:1fr 1fr;background:#E4E8EE;border-radius:14px;padding:3px 4px;gap:4px}',
+      '#bolso-chat .bc-seg-btn{min-height:44px;border:solid transparent;border-width:1px 0;border-radius:11px;background:transparent;color:#5B6270;font-size:15px;font-weight:600;padding:0 10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}',
+      '#bolso-chat .bc-seg-btn.is-active{background:#fff padding-box;color:#0B1220;box-shadow:0 1px 3px rgba(11,18,32,.12)}',
+      '#bolso-chat .bc-seg-badge{font-size:12px;font-weight:700;color:#0B1220}',
       '#bolso-chat .bc-search-wrap{position:relative;display:flex;align-items:center}',
-      '#bolso-chat .bc-search-ico{position:absolute;left:12px;font-size:14px;color:#6B7280;pointer-events:none}',
-      '#bolso-chat .bc-search{width:100%;height:40px;border:none;border-radius:12px;background:#F3F4F6;color:#111827;padding:0 36px 0 36px;font-size:15px;outline:none}',
-      '#bolso-chat .bc-search::placeholder{color:#9CA3AF}',
-      '#bolso-chat .bc-search-clear{position:absolute;right:4px;width:32px;height:32px;border:none;background:transparent;color:#6B7280;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}',
+      '#bolso-chat .bc-search-ico{position:absolute;left:14px;font-size:14px;color:#5B6270;pointer-events:none}',
+      '#bolso-chat .bc-search{width:100%;height:50px;border:1px solid #E3E6EB;border-radius:16px;background:#fff;color:#0B1220;padding:0 48px 0 38px;font-size:16px}',
+      '#bolso-chat .bc-search::placeholder{color:#5B6270}',
+      '#bolso-chat .bc-search-clear{position:absolute;right:2px;width:44px;height:44px;border:none;background:transparent;color:#5B6270;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}',
       '#bolso-chat .bc-search-clear[hidden]{display:none}',
-      '#bolso-chat .bc-list-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff}',
-      '#bolso-chat .bc-row{width:100%;border:none;border-bottom:1px solid #E5E7EB;background:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer}',
+      '#bolso-chat .bc-list-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#F2F4F7;padding:0 20px 14px}',
+      '#bolso-chat .bc-list-card{background:#fff;border-radius:18px;padding:4px 0}',
+      '#bolso-chat .bc-row{position:relative;width:100%;border:none;border-radius:18px;background:#fff;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;text-align:left;cursor:pointer}',
+      '#bolso-chat .bc-row+.bc-row::before{content:"";position:absolute;top:0;left:16px;right:16px;border-top:1px solid #E3E6EB}',
       '#bolso-chat .bc-row:active{background:#F9FAFB}',
       '#bolso-chat .bc-avatar{width:48px;height:48px;border-radius:50%;color:#fff;font-size:19px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;user-select:none}',
       '#bolso-chat .bc-avatar-sm{width:38px;height:38px;font-size:16px}',
       '#bolso-chat .bc-row-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}',
-      '#bolso-chat .bc-row-name{font-size:15px;font-weight:500;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '#bolso-chat .bc-row-snip{font-size:14px;color:#6B7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '#bolso-chat .bc-row.is-unread .bc-row-name{font-weight:700;color:#111827}',
-      '#bolso-chat .bc-row.is-unread .bc-row-snip{font-weight:600;color:#111827}',
+      '#bolso-chat .bc-row-heading{display:flex;align-items:center;gap:6px}',
+      '#bolso-chat .bc-row-name{min-width:0;font-size:16px;font-weight:600;color:#0B1220;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#bolso-chat .bc-channel{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:8px;background:#E8EFFD;color:#1D4ED8;font-size:12px;font-weight:600}',
+      '#bolso-chat .bc-channel.is-ig{background:#FBE8F3;color:#A3216B}',
+      '#bolso-chat .bc-row-snip{font-size:14px;color:#5B6270;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#bolso-chat .bc-row.is-unread .bc-row-name{font-weight:700}',
+      '#bolso-chat .bc-row.is-unread .bc-row-snip{font-weight:600;color:#0B1220}',
       '#bolso-chat .bc-row-right{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:44px}',
-      '#bolso-chat .bc-row-time{font-size:12px;color:#6B7280;white-space:nowrap}',
-      '#bolso-chat .bc-row.is-unread .bc-row-time{color:#1F5EFF;font-weight:600}',
-      '#bolso-chat .bc-dot{width:10px;height:10px;border-radius:50%;background:#1F5EFF}',
+      '#bolso-chat .bc-row-time{font-size:13px;color:#5B6270;white-space:nowrap;font-variant-numeric:tabular-nums}',
+      '#bolso-chat .bc-unread-badge{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#1F5FE0;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}',
       '#bolso-chat .bc-state{padding:24px 16px;text-align:center;color:#6B7280;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:10px}',
-      '#bolso-chat .bc-retry-btn{border:1px solid #E5E7EB;background:#fff;color:#111827;border-radius:10px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer}',
+      '#bolso-chat .bc-retry-btn{min-height:44px;border:1px solid #E3E6EB;background:#fff;color:#0B1220;border-radius:10px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer}',
       '#bolso-chat .bc-conv-head{background:#fff;border-bottom:1px solid #E5E7EB;padding:8px 12px 8px 4px;display:flex;align-items:center;gap:8px;flex-shrink:0;width:100%;max-width:100%;min-width:0;position:static;margin:0}',
       '#bolso-chat .bc-back{width:38px;height:38px;border:none;background:transparent;color:#111827;font-size:28px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0}',
       '#bolso-chat .bc-conv-avatar{flex-shrink:0}',
@@ -779,6 +783,8 @@
     const isIg = platform === 'instagram';
     segIg.classList.toggle('is-active', isIg);
     segFb.classList.toggle('is-active', !isIg);
+    segIg.setAttribute('aria-pressed', String(isIg));
+    segFb.setAttribute('aria-pressed', String(!isIg));
     let unreadCount = 0;
     for (const c of chats) {
       if (isRowUnread(c)) unreadCount++;
@@ -807,12 +813,15 @@
     }
 
     const frag = document.createDocumentFragment();
+    const channel = platformLabel(platform);
+    const channelClass = 'bc-channel' + (platform === 'instagram' ? ' is-ig' : '');
     for (const chat of visible) {
       const cid = extractCustomerId(chat, platform);
       const name = extractCustomerName(chat, platform);
       const username = extractUsername(chat, platform);
       const snippet = extractSnippet(chat);
       const unread = isRowUnread(chat);
+      const count = hasUnreadCount(chat) ? Number(chat.unread_count ?? chat.unreadCount) : null;
       const row = h('button', {
         type: 'button',
         className: 'bc-row' + (unread ? ' is-unread' : ''),
@@ -820,17 +829,24 @@
       },
         makeAvatar(cid || chat.id, name),
         h('div', { className: 'bc-row-mid' },
-          h('div', { className: 'bc-row-name', text: name }),
+          h('div', { className: 'bc-row-heading' },
+            h('span', { className: 'bc-row-name', text: name }),
+            h('span', { className: channelClass, text: channel })
+          ),
           h('div', { className: 'bc-row-snip', text: snippet })
         ),
         h('div', { className: 'bc-row-right' },
           h('div', { className: 'bc-row-time', text: formatTimeLabel(chat.updated_time) }),
-          unread ? h('span', { className: 'bc-dot', 'aria-label': 'ยังไม่อ่าน' }) : null
+          unread ? h('span', {
+            className: 'bc-unread-badge',
+            'aria-label': count == null ? 'ยังไม่อ่าน' : 'ยังไม่อ่าน ' + count + ' ข้อความ',
+            text: count ?? '!'
+          }) : null
         )
       );
       frag.appendChild(row);
     }
-    listScroll.appendChild(frag);
+    listScroll.appendChild(h('div', { className: 'bc-list-card' }, frag));
     if (listLoading) {
       listScroll.appendChild(h('div', { className: 'bc-state', text: 'กำลังโหลดเพิ่ม…' }));
     } else if (listError) {
@@ -1820,7 +1836,7 @@
           h('h1', { className: 'bc-title', text: 'แชท' }),
           refreshBtn
         ),
-        h('div', { className: 'bc-seg', role: 'tablist' }, segIg, segFb),
+        h('div', { className: 'bc-seg', role: 'group', 'aria-label': 'ช่องทางแชท' }, segIg, segFb),
         h('div', { className: 'bc-search-wrap' },
           h('span', { className: 'bc-search-ico', 'aria-hidden': 'true', text: '🔍' }),
           searchInput,
