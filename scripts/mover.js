@@ -4648,7 +4648,16 @@
       const data = screen === 'report' ? await api.load(options) : await api.storefront(options);
       return data || { error: 'กรุณาโหลดรายงานใหม่' };
     } catch (e) {
-      return errorResult(e, before);
+      const result = errorResult(e, before);
+      if (!result.loginNeeded && (!e || e.name !== 'AbortError') && root.ShipnityApi && typeof root.ShipnityApi.gql === 'function') {
+        try {
+          await root.ShipnityApi.gql('query{productList(perPage:1){nodes{code}}}');
+        } catch (probeError) {
+          if (errorResult(probeError, before).loginNeeded) return { error: result.error, loginNeeded: true };
+        }
+        return errorResult(e, before);
+      }
+      return result;
     }
   }
 

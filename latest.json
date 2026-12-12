@@ -6,12 +6,12 @@
     "srcHash": "8c8dd4bd552277ac295d64b2c738c34af222645343df11ea152e4ba15d7578a0"
   },
   "scripts": {
-    "seq": 496293,
+    "seq": 497185,
     "minApk": 496293,
     "files": {
       "shim.js": "f5723c499b3acd2a336baed99ed66b706a25e3b0f293f18e2c0d133009af660e",
       "bundles.json": "adb85ff759a660fa10665411c73eac5075e9341a47c08a4d53e5e855f45601dc",
-      "mover.js": "08fcaa26f6481d369ce71ddbc8149d615baa9c52d35f27a1fa7a6a791f75d355",
+      "mover.js": "af7e48be6c107433e610babb911aa208842baefe3cd13b7a1e3e278e6d15fefb",
       "mover.main.js": "fb4deba7bab8cd6b7873ee7fe189148892bdd920aeb2bfc212078fc05404344e",
       "autofill.js": "fa5e2d552dabcf81c60f253c21ab5269680c4adcadb34500a838234a1ea20d70",
       "autofill.main.js": "e21c2dfcba7df595bed18221188b94b374eeaff7f1d59d42c6819fdd59c4e071",
