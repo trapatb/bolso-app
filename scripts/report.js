@@ -1,7 +1,7 @@
 (function () {
   if (window.__bolsoApp_report) return;
   window.__bolsoApp_report = true;
-  var chrome = window.BolsoShim.make("report", "0.8.1");
+  var chrome = window.BolsoShim.make("report", "0.8.2");
 // ---- report.js
 (function (root, factory) {
   const api = factory();
@@ -747,7 +747,7 @@
 })(globalThis, function () {
   'use strict';
 
-  const PAIR_ALIASES = { BFF27291: 'BFF2729', BFF27292: 'BFF2730' };
+  const PAIR_ALIASES = { BFF27291: 'BFF2729', BFF27292: 'BFF2730', BFF18891: 'BFF1889', BFF18892: 'BFF1888' };
   const CATALOG_QUERY = 'query($p:Int){productList(page:$p,perPage:100){pagesCount nodes{id code subproducts{code fullName available currentCost}}}}';
   const ORDERS_QUERY = 'query($s:Time,$p:Int){orderList(startDate:$s,cancelled:false,page:$p,perPage:100){pagesCount nodes{id createdAt purchases{quantity cancelled subproduct{code}}}}}';
   const STOREFRONT_QUERY = 'query($s:Time,$e:Time,$p:Int){orderList(startDate:$s,endDate:$e,dateType:created,cancelled:false,page:$p,perPage:100){pagesCount nodes{id createdAt price shippingType orderBank stockId purchases{code name quantity cancelled subproduct{code available}}}}}';
