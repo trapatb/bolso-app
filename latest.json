@@ -6,19 +6,19 @@
     "srcHash": "a834454d9e758602ed6191221440fef674801a787b5f629421873d5853d1fa21"
   },
   "scripts": {
-    "seq": 513211,
+    "seq": 513222,
     "minApk": 512904,
     "files": {
       "shim.js": "c934c788e29e64740e7a32b4ef5ff07df3b317cd7cd7f6583059020d85cf57d2",
-      "bundles.json": "0170f9cd45e5c776d2c50feb1ff0d3fbdd3b6cbd42efc2f425fca8cdd8d9061a",
+      "bundles.json": "da44ed9537a98b0747f1f2e9ba906931fe49a31ca796692c38d32285b89c5735",
       "mover.js": "37e44b3bb9c2750ae798fec4b08455cfdd7eaf7732a0f9c1b2727bedd9625edd",
       "mover.main.js": "fb4deba7bab8cd6b7873ee7fe189148892bdd920aeb2bfc212078fc05404344e",
-      "autofill.js": "6bd5d23b5fca6db79009ff797dbd272c0c985b7fd547393a47b60b0e78bdbc95",
+      "autofill.js": "6d7f88b0f0f15d466c7efa0a471c22bac7840e06f28827673ce70850d46f431b",
       "autofill.main.js": "e21c2dfcba7df595bed18221188b94b374eeaff7f1d59d42c6819fdd59c4e071",
       "report.js": "8359eb6ae78457b4ca74aabac60c186cdb76f015d39acbee949a4d71c18fb634",
       "report.main.js": "c7ca3e08fd48437994c7455681ad89b764e6f7f9468484097e11179f57212676",
       "chat.js": "7ff19e1b11b64677a62ac4758a1379d6130c07d1f509d2da8bfe15c1bcf13adb"
     },
-    "name": "mover 1.18.5 · autofill 1.34.2 · report 0.8.2"
+    "name": "mover 1.18.5 · autofill 1.34.3 · report 0.8.2"
   }
 }
