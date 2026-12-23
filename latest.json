@@ -1,13 +1,13 @@
 {
   "apk": {
-    "code": 512904,
-    "name": "mover 1.18.4 · autofill 1.34.2 · report 0.8.2",
-    "sha256": "0489a44f45bcd36b7b3e377629b5babcf53ac27743212803d8f22f6a72c7a318",
-    "srcHash": "a834454d9e758602ed6191221440fef674801a787b5f629421873d5853d1fa21"
+    "code": 513421,
+    "name": "mover 1.18.5 · autofill 1.34.3 · report 0.8.2",
+    "sha256": "c3ffed191cc3550575169bcdb8011d7fa4d115362312c3764f42b80affaae588",
+    "srcHash": "93ed1cb00e94f02a8f34a8f9800c4780bd788e99c0bd7aa8795cb2f3f1e21d16"
   },
   "scripts": {
-    "seq": 513222,
-    "minApk": 512904,
+    "seq": 513421,
+    "minApk": 513421,
     "files": {
       "shim.js": "c934c788e29e64740e7a32b4ef5ff07df3b317cd7cd7f6583059020d85cf57d2",
       "bundles.json": "da44ed9537a98b0747f1f2e9ba906931fe49a31ca796692c38d32285b89c5735",
