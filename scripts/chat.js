@@ -693,6 +693,7 @@
   let orders = [];
   let ordersLoading = false;
   let ordersLoaded = false;
+  let ordersError = '';
 
   let listTimer = null;
   let convTimer = null;
@@ -943,6 +944,8 @@
     ordersPill.textContent = formatOrdersPill(ordersLoaded, orders.length);
     if (ordersLoading && !ordersLoaded) {
       orderStripTxt.textContent = 'กำลังโหลดออเดอร์…';
+    } else if (ordersError) {
+      orderStripTxt.textContent = 'โหลดออเดอร์ไม่ได้ · แตะเพื่อลองใหม่';
     } else if (orders.length > 0) {
       orderStripTxt.textContent = formatOrderSummary(orders[0]) || ('ออเดอร์ ' + orders.length + ' รายการ');
     } else {
@@ -955,6 +958,13 @@
     clearEl(sheetList);
     if (ordersLoading && !ordersLoaded) {
       sheetList.appendChild(h('div', { className: 'bc-state', text: 'กำลังโหลดออเดอร์…' }));
+      return;
+    }
+    if (ordersError) {
+      sheetList.appendChild(h('div', { className: 'bc-state' },
+        h('div', { text: 'โหลดออเดอร์ไม่ได้: ' + ordersError }),
+        h('button', { type: 'button', className: 'bc-retry-btn', text: 'ลองอีกครั้ง', onClick: () => loadOrders(activeChat, ++ordersEpoch) })
+      ));
       return;
     }
     if (!orders.length) {
@@ -1134,6 +1144,7 @@
     orders = [];
     ordersLoading = true;
     ordersLoaded = false;
+    ordersError = '';
     renderOrderStrip();
     if (!sheetBackdrop.hidden) renderOrdersSheet();
     try {
@@ -1147,8 +1158,8 @@
     } catch (e) {
       if (!shouldApplyOrders(epoch, ordersEpoch, chat.id, activeChat)) return;
       ordersLoading = false;
-      ordersLoaded = true;
       if (e && e.unauthorized) return;
+      ordersError = (e && e.message) || 'เชื่อมต่อไม่ได้';
       renderOrderStrip();
       if (!sheetBackdrop.hidden) renderOrdersSheet();
     }
@@ -1855,7 +1866,14 @@
     });
     orderStripTxt = h('div', {
       className: 'bc-order-strip-txt', text: 'กำลังโหลดออเดอร์…',
-      onClick: () => { sheetBackdrop.hidden = false; renderOrdersSheet(); }
+      onClick: () => {
+        if (ordersError) {
+          loadOrders(activeChat, ++ordersEpoch);
+          return;
+        }
+        sheetBackdrop.hidden = false;
+        renderOrdersSheet();
+      }
     });
     msgsEl = h('div', {
       className: 'bc-msgs',

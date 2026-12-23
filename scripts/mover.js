@@ -4609,14 +4609,24 @@
       send(id, { fallback: true });
       return;
     }
-    if (healthRead) await healthRead;
     const dialogId = isHealth ? 'bolso-health' : 'bolso-mover-pop';
     const element = () => document.getElementById(dialogId);
-    const before = loginRedirects;
+    let cancelled = false, dialog, observer;
     try {
+      if (healthRead) {
+        activeDialog = dialog = { close: () => {
+          cancelled = true;
+          activeDialog = null;
+          send(id, { closed: true });
+        } };
+        await healthRead;
+        if (cancelled) return;
+        activeDialog = dialog = null;
+      }
+      const before = loginRedirects;
       const opening = isHealth ? health.show() : ui[action](null, code);
       if (!element()) throw new Error('dialog missing');
-      const observer = new MutationObserver(() => {
+      observer = new MutationObserver(() => {
         if (!element() && !document.getElementById('bolso-mover-pop')) finish({ closed: true });
       });
       function finish(data) {
@@ -4625,7 +4635,7 @@
         root.BolsoShim.flushAll();
         send(id, data);
       }
-      activeDialog = { close: () => {
+      activeDialog = dialog = { close: () => {
         const pop = document.getElementById('bolso-mover-pop');
         const dialog = pop || element();
         const close = dialog && dialog.querySelector(pop ? '[data-act="close"]' : '[data-close]');
@@ -4644,7 +4654,11 @@
       }
     } catch (e) {
       // A dialog that already opened may have started work. Keep its normal close path.
-      if (!element()) send(id, { fallback: true });
+      if (!cancelled && !element() && (!dialog || activeDialog === dialog)) {
+        if (observer) observer.disconnect();
+        activeDialog = null;
+        send(id, { fallback: true });
+      }
     }
   }
 
