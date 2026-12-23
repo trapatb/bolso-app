@@ -94,6 +94,11 @@
     el.innerHTML = html;
     return el;
   }
+  // bm-checked on the note = ยืนยัน will not be stopped by the warehouse guard. The photo-intake bot waits for it.
+  function markChecked(dialog, ok) {
+    const el = dialog.querySelector('.bm-stocknote');
+    if (el) el.className = 'bm-stocknote' + (ok ? ' bm-checked' : '');
+  }
 
   async function handle(vm, dialog, itemId, state) {
     const data = await gql('query($ids:[ID!]){productList(ids:$ids){nodes{code subproducts{productStocks{stockId stock{name}}}}}}', { ids: itemId });
@@ -160,11 +165,15 @@
     const token = ++runSeq;
     const entry = { vm, itemId, token, timer: null };
     activeRuns.push(entry);
+    markChecked(dialog, false);
     const state = { switched: false };
     handle(vm, dialog, itemId, state).then(() => {
       if (findRun(vm) !== entry) return;
       clearRun(vm);
-      if (vm.dialog && idOf(vm) === itemId) setState(handled, vm, itemId);
+      if (vm.dialog && idOf(vm) === itemId) {
+        setState(handled, vm, itemId);
+        markChecked(dialog, true);
+      }
     }, (e) => {
       if (findRun(vm) !== entry) return;
       if (!vm.dialog || idOf(vm) !== itemId) { clearRun(vm); return; }
@@ -186,6 +195,7 @@
         setState(handled, vm, itemId);
         const el = note(dialog, '✓ ' + esc(state.code) + ' → เลือกคลัง <b>' + esc(state.wantName) + '</b> ให้แล้ว · ⚠ เช็กว่าสินค้าอยู่ในคลังไหมไม่สำเร็จ (' + msg + ') '
           + '<button type="button" class="bm-stocknote-go">ลองใหม่</button>');
+        markChecked(dialog, true);
         const btn = el && el.querySelector('.bm-stocknote-go');
         if (btn) btn.addEventListener('click', () => { delState(handled, vm); start(vm, dialog, 0); });
         return;
@@ -247,7 +257,17 @@
   }, true);
 
   let queued = false;
-  const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; scan(); }); } };
+  let hiddenTimer = null;
+  const later = () => {
+    // Chrome never runs requestAnimationFrame in a background tab (the photo-intake bot works in one).
+    if (document.hidden) {
+      if (!hiddenTimer) hiddenTimer = setTimeout(() => { hiddenTimer = null; scan(); }, 0);
+      return;
+    }
+    if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; scan(); }); }
+  };
+  // A frame requested just before the tab was hidden never comes: check again then.
+  if (document.addEventListener) document.addEventListener('visibilitychange', later);
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 })();
 
