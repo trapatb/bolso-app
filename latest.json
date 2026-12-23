@@ -1,15 +1,15 @@
 {
   "apk": {
-    "code": 512897,
+    "code": 512904,
     "name": "mover 1.18.4 · autofill 1.34.2 · report 0.8.2",
-    "sha256": "b631578e466860c101c6396111e53606890f3e75a5a35a79cc43bc9886bccdbe",
-    "srcHash": "649c7d7c89e895c29c4bf9bd5c61d54240a4544bc6566cd2c9cf346ed9122b4e"
+    "sha256": "0489a44f45bcd36b7b3e377629b5babcf53ac27743212803d8f22f6a72c7a318",
+    "srcHash": "a834454d9e758602ed6191221440fef674801a787b5f629421873d5853d1fa21"
   },
   "scripts": {
-    "seq": 512897,
-    "minApk": 512897,
+    "seq": 512904,
+    "minApk": 512904,
     "files": {
-      "shim.js": "f5723c499b3acd2a336baed99ed66b706a25e3b0f293f18e2c0d133009af660e",
+      "shim.js": "c934c788e29e64740e7a32b4ef5ff07df3b317cd7cd7f6583059020d85cf57d2",
       "bundles.json": "59c328e1610ff91132a51f885f648af2054c5a2bec2e2351a0cecc103273abba",
       "mover.js": "cc85a7ff921b1f9ebc1cf9612e22c33989ea717911e970061c34f32c71576d1d",
       "mover.main.js": "fb4deba7bab8cd6b7873ee7fe189148892bdd920aeb2bfc212078fc05404344e",

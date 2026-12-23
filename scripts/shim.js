@@ -25,18 +25,18 @@
     fn(data);
   }
 
-  function rawLoad(ns) {
-    try {
-      if (host) return host.load(ns, key) || '{}';
-      if (window.localStorage) return window.localStorage.getItem('bolsoext:' + ns) || '{}';
-    } catch (e) {}
-    return '{}';
-  }
   function load(ns) {
     if (sharedStore || !caches[ns]) {
+      var raw = '{}';
+      if (host) {
+        try { raw = host.load(ns, key); } catch (e) { raw = null; }
+        if (raw == null) throw new Error('อ่านข้อมูลที่บันทึกไว้ไม่ได้');
+      } else if (window.localStorage) {
+        try { raw = window.localStorage.getItem('bolsoext:' + ns) || '{}'; } catch (e) { raw = '{}'; }
+      }
       var d = {};
       try {
-        var parsed = JSON.parse(rawLoad(ns));
+        var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) d = parsed;
       } catch (e) {}
       caches[ns] = d;
@@ -56,7 +56,9 @@
     if (sharedStore) {
       var set = Object.create(null);
       for (var k in changes) if ('newValue' in changes[k]) set[k] = changes[k].newValue;
-      host.patch(ns, JSON.stringify({ set: set, remove: remove || [], clear: !!clear }), key);
+      if (host.patch(ns, JSON.stringify({ set: set, remove: remove || [], clear: !!clear }), key) === false) {
+        throw new Error('บันทึกข้อมูลไม่สำเร็จ');
+      }
       return;
     }
     clearTimeout(timers[ns]);
@@ -111,29 +113,33 @@
       set: api(function (obj) {
         var d = load(ns);
         var changes = {};
+        var values = {};
         for (var k in obj) {
           var v = clone(obj[k]);
           if (v === undefined) continue;
           changes[k] = { oldValue: d[k], newValue: clone(v) };
-          d[k] = v;
+          values[k] = v;
         }
         save(ns, changes);
+        for (var k in values) d[k] = values[k];
         fire(changes);
       }),
       remove: api(function (keys) {
         var d = load(ns);
         var changes = {};
         keys = keyList(keys);
-        keys.forEach(function (k) { if (k in d) { changes[k] = { oldValue: d[k] }; delete d[k]; } });
+        keys.forEach(function (k) { if (k in d) { changes[k] = { oldValue: d[k] }; } });
         save(ns, changes, false, keys);
+        keys.forEach(function (k) { delete d[k]; });
         fire(changes);
       }),
       clear: api(function () {
-        var d = load(ns);
+        var d = {};
+        try { d = load(ns); } catch (e) {}
         var changes = {};
         for (var k in d) changes[k] = { oldValue: d[k] };
-        caches[ns] = {};
         save(ns, changes, true);
+        caches[ns] = {};
         fire(changes);
       }),
     };
