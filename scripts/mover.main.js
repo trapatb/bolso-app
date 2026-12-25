@@ -113,7 +113,8 @@
     // BFF -> BOLSO OFFICIAL, BL -> bolso (owner's rule for both).
     const want = id(isBff ? OFFICIAL : BOLSO);
     const other = id(isBff ? BOLSO : OFFICIAL);
-    if (!want || !vm.dialog) return;
+    if (!want) throw new Error('ไม่พบคลัง ' + (isBff ? OFFICIAL : BOLSO) + ' ในสินค้า');
+    if (!vm.dialog) return;
     // Only switch from the other BL/BFF warehouse (or none); a different warehouse the user picked is left alone.
     if (String(vm.stockId) !== String(want)) {
       if (vm.stockId && String(vm.stockId) !== String(other)) return;
