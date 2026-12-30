@@ -1662,6 +1662,7 @@
   let saved=[],savedScroll={x:0,y:0},version=0,controller=null,warehouses=[];
   let stockVersion=0,stockController=null,stockLoad,stockState={status:'idle',data:null,error:null};
   let dailyBaseVersion=0,dailyBaseController=null,dailyBaseLoad=null,dailyViewVersion=0,dailyViewController=null,dailyViewLoad;
+  let warmDaily=null;
   const dailyCache=new Map();
   let selectedDailyMonth='',userSelectedDailyMonth=false;
   let dailyBase={status:'idle',today:null,prevMonth:null,currentKey:'',prevKey:'',dateISO:'',error:null};
@@ -2619,18 +2620,53 @@
       updateStockUI();
     }
   }
-  function loadDailyBase() {
-    return dailyBaseLoad=fetchDailyBase();
+  async function readDailyMonths(date,wh,signal,onCurrent) {
+    const {now,prev}=baseMonthKeys(date);
+    const read=({year,month})=>get('/reports/table_report',R.dailyReportParams({year,month,stockId:wh}),signal);
+    const [current,prevHtml]=await Promise.all([
+      read(now).then(html=>{
+        const parsed=R.parseDaily(html,now.year,now.month);
+        onCurrent?.(parsed);
+        return parsed;
+      }),
+      read(prev),
+    ]);
+    return [current,R.parseDaily(prevHtml,prev.year,prev.month)];
   }
-  async function fetchDailyBase() {
+  function sameTradingDay(a,b) {
+    return R.bangkokTodayISO(a)===R.bangkokTodayISO(b) && R.dayClosed(a)===R.dayClosed(b);
+  }
+  function freshWarm(entry,date) {
+    return entry && date>=entry.at && date-entry.at<60_000 && sameTradingDay(entry.at,date);
+  }
+  function clearWarm() {
+    warmDaily?.controller.abort();
+    warmDaily=null;
+  }
+  // Keep speculative reads separate from the active report, including its warehouse and cache.
+  function warmToday() {
+    const at=new Date();
+    if(!freshWarm(warmDaily,at)) {
+      clearWarm();
+      const entry=warmDaily={at,controller:new AbortController()};
+      entry.promise=readDailyMonths(at,'',entry.controller.signal).catch(()=>{
+        if(warmDaily===entry) clearWarm();
+        return null;
+      });
+    }
+    return warmDaily.promise.then(Boolean);
+  }
+  function loadDailyBase(date,warm) {
+    return dailyBaseLoad=fetchDailyBase(date,warm);
+  }
+  async function fetchDailyBase(date=lastReport ? lastReport.date : new Date(),warm) {
     const token=++dailyBaseVersion;
     dailyBaseController?.abort();
-    dailyBaseController=new AbortController();
+    dailyBaseController=warm?.controller || new AbortController();
     const signal=dailyBaseController.signal;
     const reqWarehouse=warehouse;
-    const date=lastReport ? lastReport.date : new Date();
     const dateISO=R.bangkokTodayISO(date);
-    const {now,prev,currentKey,prevKey,defaultKey}=baseMonthKeys(date);
+    const {currentKey,prevKey,defaultKey}=baseMonthKeys(date);
     if(!selectedDailyMonth) selectedDailyMonth=defaultKey;
     const wasIdle=dailyBase.status==='idle';
     dailyBase={status:'loading',today:null,prevMonth:null,currentKey,prevKey,dateISO,closed:R.dayClosed(date),error:null};
@@ -2639,24 +2675,21 @@
     }
     if(!wasIdle) updateDailyUI();
     try {
-      const [curParsed,prevHtml]=await Promise.all([
-        get('/reports/table_report',R.dailyReportParams({year:now.year,month:now.month,stockId:reqWarehouse}),signal).then(html=>{
-          const parsed=R.parseDaily(html,now.year,now.month);
-          if(token===dailyBaseVersion && reqWarehouse===warehouse) {
-            dailyBase.currentMonth=parsed;
-            updateDailyUI();
-          }
-          return parsed;
-        }),
-        get('/reports/table_report',R.dailyReportParams({year:prev.year,month:prev.month,stockId:reqWarehouse}),signal),
-      ]);
+      const pending=warm && await warm.promise;
       if(token!==dailyBaseVersion || reqWarehouse!==warehouse) return;
-      const prevParsed=R.parseDaily(prevHtml,prev.year,prev.month);
+      const warmed=pending && freshWarm(warm,new Date());
+      const [curParsed,prevParsed]=warmed ? pending : await readDailyMonths(date,reqWarehouse,signal,parsed=>{
+        if(token===dailyBaseVersion && reqWarehouse===warehouse) {
+          dailyBase.currentMonth=parsed;
+          updateDailyUI();
+        }
+      });
+      if(token!==dailyBaseVersion || reqWarehouse!==warehouse) return;
       const today=R.summarizeTodayStorefront(curParsed,prevParsed,date);
       const prevAnalyzed=R.analyzeDailyMonth(prevParsed,date);
       dailyCache.set(dailyCacheKey(reqWarehouse,currentKey),curParsed);
       dailyCache.set(dailyCacheKey(reqWarehouse,prevKey),prevParsed);
-      dailyBase={...dailyBase,status:'ready',today,prevMonth:prevAnalyzed};
+      dailyBase={...dailyBase,status:'ready',today,currentMonth:curParsed,prevMonth:prevAnalyzed,asOf:warmed ? warm.at : date};
       if(selectedDailyMonth===currentKey) {
         dailyView={status:'ready',key:currentKey,data:R.analyzeDailyMonth(curParsed,date,prevParsed),error:null};
       } else if(selectedDailyMonth===prevKey) {
@@ -2771,7 +2804,7 @@
       loadDailyView(selectedDailyMonth);
     }
   }
-  async function load(refresh=false, date=new Date()) {
+  async function load(refresh=false, date=new Date(), onToday, warm) {
     if(!headless) {
       closeStorefront();
       hideChartLabel();
@@ -2793,6 +2826,17 @@
     }
     const activeRange=customRange ? {...customRange} : null;
     const activePeriod=activeRange ? null : period;
+    if(onToday) {
+      if(!refresh) resetDaily();
+      selectedDailyMonth='';
+      loadDailyBase(date,warm).then(()=>{
+        if(token!==version || dailyBase.status!=='ready' || !sameTradingDay(date,new Date())) return;
+        const {today,asOf}=dailyBase;
+        try {
+          onToday({date:today.todayISO,localTime:timeFormat.format(asOf),sales:today.todaySales,pct:today.vsLastWeekPct});
+        } catch(_) { /* A disconnected preview must not fail the complete report. */ }
+      });
+    }
     if(!headless) {
       screen.innerHTML=`<div class="wrap">${header(date)}<section class="card pending-range" data-view="sales-range">${rangeControls(date)}</section><div class="loading" role="status">กำลังโหลดรายงาน กรุณารอสักครู่…</div></div>${tabBar()}`;
       syncViews();
@@ -2838,11 +2882,15 @@
       const selected=loadSelectedStorefront(lastReport,controller.signal);
       if(headless) {
         await Promise.all([stockLoad,dailyBaseLoad,dailyViewLoad,selected,monthlyChannels.promise]);
-        if(token===version) return reportData();
+        if(token===version) {
+          if(onToday) lastReport.updatedAt=dailyBase.asOf;
+          return reportData();
+        }
       }
     } catch(err) {
       if(token!==version) return;
       if(err.name==='AbortError' && !headless) return;
+      if(onToday) resetDaily();
       lastReport=null;
       if(headless) throw err;
       screen.innerHTML=`<div class="wrap">${header(date)}<section class="card pending-range" data-view="sales-range">${rangeControls(date)}</section><section class="card error" role="alert"><h2>ยังแสดงรายงานไม่ได้</h2><p>${e(err.message)}</p><p>ข้อมูลอาจโหลดไม่ครบ หรือรูปแบบหน้า Shipnity เปลี่ยนไป กรุณาตรวจการเข้าสู่ระบบแล้วลองอีกครั้ง</p><button class="retry" data-action="retry">ลองใหม่</button><button class="original" data-action="close">ดูหน้าเดิม</button></section></div>${tabBar()}`;
@@ -2850,12 +2898,12 @@
     } finally {if(!headless && token===version) screen.removeAttribute('aria-busy');}
   }
   function reportData() {
-    const report=lastReport, {date,current}=report;
+    const report=lastReport, {date,current,updatedAt=date}=report;
     const {s,year,months,cur,prev,online,store}=yearData(report);
     const {plan,target,campaign,drop,groups}=adviceData(report);
     const {data:daily,error:dailyError,status:dailyStatus}=dailyView;
     return {
-      header:{date:R.bangkokTodayISO(date),updatedAt:date.toISOString(),localTime:timeFormat.format(date),
+      header:{date:R.bangkokTodayISO(date),updatedAt:updatedAt.toISOString(),localTime:timeFormat.format(updatedAt),
         warehouses:warehouseOptions(),selected:warehouse},
       todayPlan:plan.items, stockNote:plan.stockNote,
       kpis:{storefront:storefrontKpi(report),monthTarget:target ? targetData(target) : null,
@@ -2873,7 +2921,7 @@
     };
   }
 
-  async function loadData({warehouse:wh='',date=new Date(),range='year',dailyMonth='',refresh=false,section}={}) {
+  async function loadData({warehouse:wh='',date=new Date(),range='year',dailyMonth='',refresh=false,section,onToday,useWarm}={}) {
     date=new Date(date);
     if(!Number.isFinite(+date)) throw new Error('รูปแบบวันที่ไม่ถูกต้อง');
     let chosenRange=null;
@@ -2884,8 +2932,12 @@
       chosenRange={start,end,days};
     } else if(!Object.hasOwn(periods,range)) throw new Error('ช่วงเวลาไม่ถูกต้อง');
     const chosenMonth=R.last12Months(date).some(m=>m.key===dailyMonth) ? dailyMonth : '';
-    const sameDate=lastReport && R.bangkokTodayISO(date)===R.bangkokTodayISO(lastReport.date)
-      && R.dayClosed(date)===R.dayClosed(lastReport.date);
+    const preview=typeof onToday==='function' && wh==='' && range==='year' && !dailyMonth && !section &&
+      sameTradingDay(date,new Date());
+    const warm=preview && useWarm===true && freshWarm(warmDaily,date) ? warmDaily : null;
+    if(warm) warmDaily=null; // The report now owns cancellation of this read.
+    else clearWarm();
+    const sameDate=lastReport && sameTradingDay(date,lastReport.date);
     const sameRange=JSON.stringify(chosenRange)===JSON.stringify(customRange) && (chosenRange || range===period);
     if(!refresh && section && sameDate && sameRange && wh===warehouse) {
       const token=version;
@@ -2925,7 +2977,7 @@
     if(selectedDailyMonth!==chosenMonth && chosenMonth && dailyView.status!=='idle') resetDaily();
     if(chosenMonth) selectedDailyMonth=chosenMonth;
     userSelectedDailyMonth=!!chosenMonth;
-    return load(refresh,date);
+    return load(refresh,date,preview ? onToday : null,warm);
   }
 
   async function storefrontDataForDate({date,warehouse:wh,refresh=false}={}) {
@@ -2943,7 +2995,7 @@
     return {...details,date,title:storefrontTitle(date,now),closed,badge:dayLabel(closed),localTime:timeFormat.format(now),
       ...storefrontGoal(details.current.sales,popupTarget(details,wh))};
   }
-  if(headless) win.BolsoReportData={load:loadData,storefront:storefrontDataForDate};
+  if(headless) win.BolsoReportData={load:loadData,storefront:storefrontDataForDate,warmToday,clearWarm};
   else { mount(); wirePage(); open(); load(); }
 })();
 

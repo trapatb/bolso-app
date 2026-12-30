@@ -5145,6 +5145,19 @@
     }
   }
 
+  // Warming Home never loads the catalog or order history. A foreground request
+  // owns the report, including errors, login state and the full snapshot.
+  let activeReport;
+  function warmReport() {
+    if (!key || sample || reportSample || orderBusy || activeDialog || activeFix || healthRead || activeReport) return;
+    root.BolsoReportData.warmToday();
+  }
+
+  function clearReportWarm() {
+    activeReport = null;
+    root.BolsoReportData?.clearWarm();
+  }
+
   async function loadReport(screen, options) {
     const before = loginRedirects;
     try {
@@ -5166,14 +5179,44 @@
     }
   }
 
+  async function requestReport(id, screen, options) {
+    if (screen !== 'report' || !options?.previewToday || options.warehouse ||
+        options.dailyMonth || options.section || options.range !== 'year') {
+      if (screen === 'report') clearReportWarm();
+      send(id, await loadReport(screen, options));
+      return;
+    }
+    // Returning Home and immediately reopening must not cancel and restart the
+    // long stock and channel reads. Only the latest subscriber gets the result.
+    const now = new Date();
+    const businessDay = root.BolsoReport.bangkokTodayISO(now) + '/' + root.BolsoReport.dayClosed(now);
+    if (options.useWarm && activeReport?.day === businessDay && now - activeReport.start < 60000) {
+      activeReport.id = id;
+      if (activeReport.preview) send(id, { todayPreview: activeReport.preview });
+      return;
+    }
+    const job = activeReport = { id, day: businessDay, start: now };
+    const onToday = preview => {
+      if (activeReport !== job) return;
+      job.preview = preview;
+      send(job.id, { todayPreview: preview });
+    };
+    const result = await loadReport(screen, { ...options, onToday });
+    if (activeReport !== job) return;
+    activeReport = null;
+    send(job.id, result);
+  }
+
   root.BolsoNative = {
     configure(storeKey, fixture, reportFixture) { key = storeKey; sample = fixture; reportSample = reportFixture; },
     loadProducts,
     loadHealth,
     async request(id, screen, options) {
-      if (screen === 'report' || screen === 'report-storefront') send(id, await loadReport(screen, options));
+      if (screen === 'report' || screen === 'report-storefront') await requestReport(id, screen, options);
       else send(id, screen === 'products' ? await loadProducts(options) : await loadHealth());
     },
+    warmReport,
+    clearReportWarm,
     openAction,
     orderStock,
     fixRow,
