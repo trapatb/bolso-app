@@ -759,6 +759,7 @@
       const ids = await getStockIds();
       const fresh = await findSub(Mover.SIDES[row.from].prefix, Mover.baseCode(row.fromCode), false, true);
       if (!fresh || fresh.variants) throw new Error('ไม่พบ ' + row.fromCode + ' แล้ว');
+      if (row.checkOrderSource) row.checkOrderSource(fresh, ids);
       const avail = Mover.stockOf(fresh, ids[row.from]).available;
       if (avail < row.qty) throw new Error('ของไม่พอแล้ว: เหลือ ' + avail);
       const raw = Mover.fifoParts(fresh.batches, ids[row.from], row.qty);
@@ -4713,6 +4714,187 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
+// ---- app: order-stock.js
+// The order form can sell only from bolso. A matching BFF variant is a possible
+// replenishment source, never an order line, even if it has stock in both warehouses.
+(function (root) {
+  if (!root.__bolsoNativeEngine) return;
+  const { Mover, ShipnityApi: api } = root;
+  const text = value => String(value == null ? '' : value).trim();
+  const stockName = side => Mover.SIDES[side].stockName.toLowerCase();
+  const blocked = new Set();
+  const changed = () => new Error('ข้อมูลสินค้า ราคา หรือคลังเปลี่ยนแล้ว กรุณาค้นหาใหม่');
+  const checkFirst = () => Object.assign(new Error('มีรายการย้ายที่ยังไม่ทราบผล กรุณาตรวจสต๊อกใน Shipnity ก่อนย้ายอีกครั้ง'), { checkStock: true });
+
+  // Batch twin lookups instead of fetching each variant on the UI thread.
+  const fields = 'nodes{id code name pictureUrl subproducts{id code name price pictureUrl productStocks{stockId available stock{name}}}}';
+  async function products(terms) {
+    const nodes = [];
+    const queries = [...new Set(terms)];
+    for (let at = 0; at < queries.length; at += 8) {
+      const group = queries.slice(at, at + 8);
+      const vars = {};
+      const selections = group.map((term, i) => {
+        vars['q' + i] = term;
+        return 'p' + i + ':productList(search:$q' + i + ',perPage:30){' + fields + '}';
+      });
+      const params = Object.keys(vars).map(key => '$' + key + ':String');
+      const data = await api.gql('query(' + params.join(',') + '){' + selections.join(' ') + '}', vars);
+      group.forEach((_, i) => nodes.push(...data['p' + i].nodes));
+    }
+    return nodes;
+  }
+
+  function codes(prefix, base) {
+    const code = Mover.pairCode(prefix, base);
+    return [code, prefix + code.slice(prefix.length).padStart(7, '0')];
+  }
+
+  function warehouse(variant, side) {
+    const rows = (variant.productStocks || []).filter(row =>
+      text(row.stock && row.stock.name).toLowerCase() === stockName(side));
+    if (rows.length !== 1 || !text(rows[0].stockId) || !text(rows[0].available)) return null;
+    const { stockId, stock, available } = rows[0];
+    if (!Number.isSafeInteger(+available) || +available < 0) return null;
+    return { stockId: text(stockId), warehouse: text(stock.name), available: +available };
+  }
+
+  // Keep every distinct variant for a base, including those without usable stock,
+  // so a duplicate never silently becomes the selected source or destination.
+  function collect(nodes, pairs, items, twinsOnly = false) {
+    for (const p of nodes) {
+      for (const v of p.subproducts || []) {
+        const id = text(v.id);
+        const code = text(v.code);
+        const official = /^BFF/i.test(text(p.code)) || /^BFF/i.test(code);
+        const side = official ? 'official' : 'bolso';
+        const prefix = Mover.SIDES[side].prefix;
+        const base = Mover.baseCode(code);
+        const paired = base && Mover.sameSide(prefix, p.code) && Mover.codeMatches(prefix, base, code);
+        if ((!paired && official) || (twinsOnly && (!paired || !pairs.has(base)))) continue;
+        const stock = warehouse(v, side);
+        const item = id && stock && { id, code, ...stock };
+        if (paired) {
+          if (!pairs.has(base)) pairs.set(base, { bolso: new Map(), official: new Map() });
+          pairs.get(base)[side].set(text(p.id) + ':' + id, item);
+        }
+        if (official || !item || !text(v.price) || !Number.isFinite(+v.price) || +v.price < 0) continue;
+        Object.assign(item, {
+          name: text(p.name), option: text(v.name), code: code || text(p.code), price: +v.price,
+          pictureUrl: text(v.pictureUrl), productPicture: text(p.pictureUrl)
+        });
+        items.set(id, item);
+      }
+    }
+  }
+
+  function sourceFor(pair) {
+    if (!pair || pair.bolso.size !== 1 || pair.official.size !== 1) return null;
+    const [to] = pair.bolso.values();
+    const [from] = pair.official.values();
+    if (!to || !from || to.id === from.id || to.stockId === from.stockId || to.price == null) return null;
+    const { id, code, stockId, available } = from;
+    return { id, code, stockId, available };
+  }
+
+  async function search(keyword) {
+    if (!text(keyword)) throw new Error('กรอกชื่อหรือรหัสสินค้า');
+    const pairs = new Map(), items = new Map();
+    const term = text(keyword);
+    const sku = /^(BL|BFF)\d+$/i.exec(term);
+    const query = sku ? [term, ...codes(sku[1].toUpperCase(), Mover.baseCode(term))] : [term];
+    collect(await products(query), pairs, items);
+    const twins = [];
+    for (const [base, pair] of pairs) {
+      if (twins.length >= 60) break;
+      if (!pair.bolso.size) twins.push(...codes('BL', base));
+      if (!pair.official.size) twins.push(...codes('BFF', base));
+    }
+    if (twins.length) collect(await products(twins), pairs, items, true);
+    let missingBolso = false;
+    for (const [base, pair] of pairs) {
+      const source = sourceFor(pair);
+      if (source && source.available > 0 && !blocked.has(base)) {
+        const [item] = pair.bolso.values();
+        item.source = source;
+      }
+      if (pair.official.size && ![...pair.bolso.values()].some(item => item && item.price != null)) missingBolso = true;
+    }
+    return { items: [...items.values()].filter(item => item.available > 0 || item.source), missingBolso };
+  }
+
+  function matches(item, expected) {
+    return item && item.id === expected.id && item.code === expected.code && item.stockId === expected.stockId;
+  }
+
+  async function exact(base, request) {
+    const pairs = new Map([[base, { bolso: new Map(), official: new Map() }]]);
+    const terms = [request.code, request.source.code, ...codes('BL', base), ...codes('BFF', base)];
+    collect(await products(terms), pairs, new Map(), true);
+    const pair = pairs.get(base);
+    const source = sourceFor(pair);
+    const [item] = pair.bolso.values();
+    if (!matches(item, request) || item.price !== request.price || !matches(source, request.source)) throw changed();
+    return { item, source };
+  }
+
+  function verifySub(sub, expected, side, ids, min) {
+    const stock = sub && Mover.stockOf(sub, expected.stockId);
+    if (!sub || !text(sub.productId) || text(sub.id) !== expected.id || text(sub.code) !== expected.code ||
+        !Mover.sameSide(Mover.SIDES[side].prefix, sub.productCode) || text(ids[side]) !== expected.stockId ||
+        text(stock.name).toLowerCase() !== stockName(side) || !Number.isSafeInteger(+stock.available) ||
+        +stock.available < min) throw changed();
+  }
+
+  async function move(request) {
+    const { code, source, qty } = request;
+    const base = Mover.baseCode(code);
+    if (!base || !Mover.codeMatches('BL', base, code) || !source || !Mover.codeMatches('BFF', base, source.code) ||
+        !Number.isSafeInteger(qty) || qty <= 0) throw new Error('ตรวจสอบรหัสสินค้าและจำนวนที่ต้องการย้าย');
+    if (blocked.has(base)) throw checkFirst();
+    const unknown = await root.BolsoJournal.openUnknown();
+    if (unknown.some(op => op.steps.some(step => [request.id, source.id].includes(text(step.subId))))) throw checkFirst();
+    const before = await exact(base, request);
+    if (before.source.available < qty) throw new Error('BFF เหลือ ' + before.source.available + ' ชิ้น กรุณาค้นหาใหม่');
+    const [row] = await api.plan([{ base, qty }], 'official');
+    if (!row.ok) throw new Error(row.error);
+    if (row.needSupplier) throw new Error('ยังไม่ได้ย้าย กรุณาเลือกผู้ขายเพื่อย้ายจากหน้าสินค้า');
+    const ids = await api.getStockIds();
+    if (row.from !== 'official' || row.to !== 'bolso' || row.qty !== qty) throw changed();
+    verifySub(row.toSub, request, 'bolso', ids, 0);
+    verifySub(row.fromSub, source, 'official', ids, qty);
+    row.checkOrderSource = (fresh, warehouses) => {
+      verifySub(fresh, source, 'official', warehouses, qty);
+      if (text(fresh.productId) !== text(row.fromSub.productId) || text(warehouses.bolso) !== request.stockId) throw changed();
+    };
+    try {
+      // The existing mover owns FIFO, supplier, compensation, and journal writes.
+      await api.moveRow(row);
+    } catch (e) {
+      const steps = e.op && e.op.steps || [];
+      const removed = steps.some(step => step.action === 'REMOVE' && step.state === 'ok');
+      const restored = steps.some(step => step.action === 'ADD' && step.state === 'ok' && text(step.subId) === source.id);
+      if (e.stop || e.unknownOutcome || (removed && !restored)) {
+        blocked.add(base);
+        throw checkFirst();
+      }
+      throw e;
+    }
+    try {
+      const after = await exact(base, request);
+      if (after.item.available !== before.item.available + qty ||
+          after.source.available !== before.source.available - qty) throw changed();
+      if (after.source.available > 0) after.item.source = after.source;
+      return { moved: true, item: after.item };
+    } catch (_) {
+      return { moved: true, error: 'ย้ายแล้ว แต่ยืนยันยอดคงเหลือไม่ได้ กรุณาค้นหาใหม่ อย่ากดย้ายซ้ำ' };
+    }
+  }
+
+  root.BolsoOrderStock = { search, move };
+})(window);
+
+;
 // ---- app: native-bridge.js
 // App-only data and dialog adapters for the blank, same-origin WebView.
 (function (root) {
@@ -4823,7 +5005,7 @@
 
   async function fixRow(id, section, i) {
     if (sample) { send(id, { ok: false, text: 'ตัวอย่าง', halted: null }); return; }
-    if (activeFix || activeDialog || healthRead) {
+    if (activeFix || activeDialog || healthRead || orderBusy) {
       send(id, { ok: false, text: 'กำลังทำงานอื่นอยู่', halted: health.halted() || null });
       return;
     }
@@ -4877,8 +5059,33 @@
     root.BolsoAndroid.nativeResult(key, id, JSON.stringify(data));
   }
 
+  let orderBusy = false;
+  async function orderStock(id, options) {
+    if (!key || sample || activeFix || activeDialog || healthRead || orderBusy) {
+      send(id, { error: sample ? 'โหมดตัวอย่าง' : 'กำลังทำงานอื่นอยู่' });
+      return;
+    }
+    const before = loginRedirects;
+    orderBusy = true;
+    let result;
+    try {
+      if (options.action === 'search') result = await root.BolsoOrderStock.search(options.keyword);
+      else if (options.action === 'move') result = await root.BolsoOrderStock.move(options);
+      else result = { error: 'คำสั่งไม่ถูกต้อง' };
+    } catch (e) {
+      result = errorResult(e, before);
+      if (e && e.checkStock) result.unknown = true;
+    } finally {
+      orderBusy = false;
+      if (options && options.action === 'move') {
+        try { root.BolsoShim.flushAll(); } catch (_) {}
+      }
+    }
+    send(id, result);
+  }
+
   async function openAction(id, action, code) {
-    if (activeDialog || activeFix || sample) { send(id, { closed: true }); return; }
+    if (activeDialog || activeFix || orderBusy || sample) { send(id, { closed: true }); return; }
     const isHealth = action === 'health';
     const ui = root.BolsoMoverUI;
     if (!isHealth && (!code || !['open', 'openFill', 'openCreate', 'openReduce'].includes(action) || !ui || !ui[action])) {
@@ -4968,6 +5175,7 @@
       else send(id, screen === 'products' ? await loadProducts(options) : await loadHealth());
     },
     openAction,
+    orderStock,
     fixRow,
     closeAction() { if (activeDialog) activeDialog.close(); },
   };
