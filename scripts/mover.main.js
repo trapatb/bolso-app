@@ -129,7 +129,7 @@
     if (vm.dialog && idOf(vm) === itemId && String(vm.stockId) === String(want) && !(await inStock())) {
       if (!vm.dialog || idOf(vm) !== itemId) return;
       const el = note(dialog, '⚠ ' + esc(p.code) + ' ยังไม่อยู่ในคลัง <b>' + esc(wantName) + '</b> — Shipnity เลยไม่ขึ้นรายการให้เติม '
-        + '<button type="button" class="bm-stocknote-go">＋ เพิ่มเข้าคลัง ' + esc(wantName) + '</button>');
+        + '<button type="button" class="bm-stocknote-go">เพิ่มเข้าคลัง ' + esc(wantName) + '</button>');
       const btn = el && el.querySelector('.bm-stocknote-go');
       if (btn) btn.addEventListener('click', async () => {
         btn.disabled = true;

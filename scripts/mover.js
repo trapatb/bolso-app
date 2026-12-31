@@ -1,9 +1,9 @@
 (function () {
   if (window.__bolsoApp_mover) return;
   window.__bolsoApp_mover = true;
-  var chrome = window.BolsoShim.make("mover", "1.18.10");
+  var chrome = window.BolsoShim.make("mover", "1.18.11");
   var style = document.createElement("style");
-  style.textContent = "/* \"⇄ ย้าย\" button on product list rows + its quantity box */\n.bm-rowbtn { position: absolute; top: calc(100% + 6px); box-sizing: border-box; height: 28px; padding: 0 8px; border: 0; border-radius: 9px; background: #eaf3ff; color: #005fc7; font: 600 12px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n.bm-rowbtn:hover { background: #eff6ff; }\n#bolso-mover-pop {\n  --sheet: #f5f5f7;\n  --card: #fff;\n  --ink: #1d1d1f;\n  --secondary: #5c5c63;\n  --line: #d5d5db;\n  --tint: #005fc7;\n  --online: #6638bd;\n  --control: #e6e6eb;\n  --positive: #146c3b;\n  --negative: #ba2424;\n  position: fixed;\n  z-index: 2147483001;\n  display: flex;\n  flex-direction: column;\n  max-height: min(820px, 92vh);\n  overflow: auto;\n  overscroll-behavior: contain;\n  background: var(--sheet);\n  color: var(--ink);\n  border: 1px solid #80808038;\n  border-radius: 22px;\n  box-shadow: 0 18px 60px #10182a26, 0 3px 12px #10182a10;\n  font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Thonburi\", system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n}\n@media (prefers-color-scheme: dark) {\n  #bolso-mover-pop {\n    color-scheme: dark;\n    --sheet: #1c1c1e;\n    --card: #2c2c2e;\n    --ink: #f5f5f7;\n    --secondary: #c2c2ca;\n    --line: #525257;\n    --tint: #80baff;\n    --online: #c7aaff;\n    --control: #414145;\n    --positive: #77df9f;\n    --negative: #ff928c;\n  }\n}\n#bolso-mover-pop, #bolso-mover-pop * { box-sizing: border-box; }\n#bolso-mover-pop :focus-visible { outline: 3px solid var(--tint); outline-offset: 1px; }\n#bolso-mover-pop button { font: inherit; cursor: pointer; color: inherit; }\n#bolso-mover-pop button:disabled { cursor: default; opacity: 0.4; }\n#bolso-mover-pop .bp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 18px 12px; font-size: 19px; line-height: 1.35; overflow-wrap: anywhere; }\n#bolso-mover-pop .bp-head b { flex: 1; }\n#bolso-mover-pop .bp-x { flex: none; border: none; background: var(--control); color: var(--secondary); border-radius: 50%; width: 32px; height: 32px; font-size: 22px; line-height: 1; }\n#bolso-mover-pop .bp-pad { padding: 8px 12px; }\n#bolso-mover-pop .bp-list { overflow-y: auto; min-height: min(120px, 28vh); padding: 3px 16px; scroll-padding: 10px; }\n#bolso-mover-pop .bp-var { padding: 14px; margin-bottom: 10px; background: var(--card); border-radius: 16px; overflow-wrap: anywhere; }\n#bolso-mover-pop .bp-bad { box-shadow: inset 0 0 0 1px var(--negative); }\n#bolso-mover-pop .bp-done { background: color-mix(in srgb, var(--positive) 8%, var(--card)); }\n#bolso-mover-pop .bp-name { font-weight: 600; font-size: 15px; margin-bottom: 3px; }\n#bolso-mover-pop .bp-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }\n#bolso-mover-pop .bp-step { display: flex; align-items: center; gap: 8px; }\n#bolso-mover-pop .bp-step b { min-width: 22px; text-align: center; font-size: 16px; }\n#bolso-mover-pop .bp-step button { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 18px; line-height: 1; }\n#bolso-mover-pop .bp-muted { color: var(--secondary); font-weight: 400; font-size: 13px; }\n#bolso-mover-pop .bp-err { color: var(--negative); font-size: 13px; }\n#bolso-mover-pop .bp-ok { color: var(--positive); font-weight: 700; font-size: 13px; }\n#bolso-mover-pop .bp-foot { padding: 10px 16px 16px; position: sticky; bottom: 0; background: var(--sheet); }\n#bolso-mover-pop .bp-go { width: 100%; border: none; border-radius: 14px; min-height: 46px; padding: 10px; background: #0065d1; color: #fff; font-size: 16px; font-weight: 600; }\n#bolso-mover-pop .bp-form { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 12px; font-size: 13px; color: var(--secondary); }\n#bolso-mover-pop .bp-form label { display: flex; flex-direction: column; gap: 3px; }\n#bolso-mover-pop .bp-in { min-width: 0; max-width: 100%; background: var(--card); color: var(--ink); font: inherit; font-size: 15px; min-height: 38px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 10px; }\n#bolso-mover-pop .bp-preview { padding: 6px 12px; border-top: 1px solid var(--control); }\n#bolso-mover-pop .bp-prow { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 13px; }\n#bolso-mover-pop .bp-hint { padding-top: 4px; }\n#bolso-mover-pop .bp-link { display: block; width: 100%; margin-top: 6px; border: none; background: none; color: var(--tint); font-size: 13px; }\n.bm-rowbtn.bm-create { background: #e8f7ef; color: #146c3b; }\n.bm-rowbtn.bm-create:hover { background: #f0fdf4; }\n#bolso-mover-pop .bp-prow { align-items: center; }\n#bolso-mover-pop .bp-pin { width: 80px; padding: 3px 6px; text-align: right; font-weight: 700; color: var(--positive); }\n#bolso-mover-pop .bp-pin.bp-manual { border-color: #d97706; color: #b45309; background: #fffbeb; }\n#bolso-mover-pop .bp-check { flex-direction: row !important; align-items: center; gap: 6px !important; font-size: 13px; color: var(--ink); cursor: pointer; }\n/* \"＋ เติมทั้งคู่\" (restock BL + BFF split by %) */\n.bm-rowbtn.bm-fill2 { background: #f1ecff; color: #6638bd; }\n.bm-rowbtn.bm-fill2:hover { background: #f5f3ff; }\n.bm-rowbtn.bm-reduce { background: #ffeded; color: #ba2424; }\n.bm-rowbtn.bm-reduce:hover { background: #fef2f2; }\n#bolso-mover-pop .bp-share { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink); }\n#bolso-mover-pop .bp-range { width: 100%; accent-color: var(--online); }\n#bolso-mover-pop .bp-presets { display: flex; gap: 4px; flex-wrap: wrap; }\n#bolso-mover-pop .bp-presets button { border: none; border-radius: 9px; background: var(--card); color: var(--tint); padding: 5px 9px; min-height: 32px; font-size: 13px; }\n#bolso-mover-pop .bp-split { font-size: 13px; color: var(--ink); }\n#bolso-mover-pop .bp-split b { color: var(--online); }\n/* note inside Shipnity's own \"เพิ่มสต็อก\" dialog for BFF products */\n.bm-stocknote { margin: 0 16px 8px; padding: 6px 10px; border-radius: 6px; background: #f0fdf4; color: #15803d; font: 13px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-stocknote-go { margin-left: 6px; padding: 2px 8px; border: 1px solid #7c3aed; border-radius: 4px; background: #fff; color: #7c3aed; font: 600 12px inherit; cursor: pointer; }\n/* move box: \"ทั้งหมด\" per variant, move qty in the create box */\n#bolso-mover-pop .bp-max { width: auto !important; padding: 0 9px; min-height: 32px; font-size: 13px !important; background: var(--control); border: none; border-radius: 9px; color: var(--tint); }\n#bolso-mover-pop .bp-movein { padding-top: 0; }\n#bolso-mover-pop .bp-mq { color: var(--tint); }\n/* bar while several rows are ticked */\n#bolso-mover-bar { position: fixed; right: 24px; bottom: 24px; z-index: 2147482000; padding: 10px 16px; border: none; border-radius: 999px; background: #2563eb; color: #fff; font: 700 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35); cursor: pointer; }\n/* \"🩺 เช็กข้อมูล\" next to Shipnity's Excel button on the product list */\n#bm-healthbtn { height: 36px; margin-right: 12px; padding: 0 14px; border: 1px solid #d97706; border-radius: 6px; background: #fff; color: #b45309; font: 600 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n#bm-healthbtn:hover { background: #fffbeb; }\n/* 🩺 data check (#bolso-health) */\n#bolso-health { position: fixed; inset: 0; z-index: 2147483000; background: rgba(17, 24, 39, 0.45); display: flex; justify-content: center; padding: 24px 16px; font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1f2937; }\n#bolso-health .bh-box { width: 100%; max-width: 900px; background: #fff; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }\n#bolso-health .bh-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 16px; }\n#bolso-health .bh-body { overflow-y: auto; padding: 8px 16px 16px; }\n#bolso-health .bh-pad { padding: 16px 0; }\n#bolso-health .bh-grow { flex: 1; }\n#bolso-health .bh-muted { color: #6b7280; font-size: 12px; }\n#bolso-health .bh-err { color: #b91c1c; font-size: 12px; }\n#bolso-health .bh-ok { color: #15803d; font-weight: 700; font-size: 12px; }\n#bolso-health .bh-x { border: none; background: #f3f4f6; border-radius: 6px; width: 30px; height: 30px; font-size: 18px; cursor: pointer; }\n#bolso-health .bh-btn { border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; padding: 4px 10px; font: 600 12px inherit; cursor: pointer; white-space: nowrap; }\n#bolso-health .bh-btn:disabled { opacity: 0.4; cursor: default; }\n#bolso-health .bh-all { margin-left: 8px; background: #2563eb; color: #fff; }\n#bolso-health .bh-sec { border: 1px solid #e5e7eb; border-radius: 8px; margin-top: 8px; }\n#bolso-health .bh-sec summary { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; cursor: pointer; font-weight: 600; }\n#bolso-health .bh-count { background: #fee2e2; color: #b91c1c; border-radius: 999px; padding: 1px 10px; font-size: 13px; }\n#bolso-health .bh-zero { color: #15803d; }\n#bolso-health .bh-hint { padding: 0 12px 6px; color: #6b7280; font-size: 12px; }\n#bolso-health .bh-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid #f3f4f6; font-size: 13px; flex-wrap: wrap; }\n#bolso-health .bh-row a { color: #2563eb; text-decoration: none; }\n#bolso-health .bh-quick { margin-right: 8px; border-color: #d97706; background: #f59e0b; color: #fff; }\n#bolso-health .bh-quick:disabled { background: #fff; color: #9ca3af; border-color: #d1d5db; opacity: 1; }\n#bolso-health .bh-ghost { border-color: #d1d5db; color: #374151; }\n#bolso-health .bh-pct { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: #1f2937; }\n#bolso-health .bh-pct input { width: 56px; padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bolso-health .bh-halt { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-weight: 700; }\n#bolso-health .bh-more { display: block; width: 100%; border: none; background: #f9fafb; color: #2563eb; padding: 8px; cursor: pointer; font: 12px inherit; }\n/* 📜 history + sales (1.10) */\n#bolso-health .bh-warn { color: #b45309; font-weight: 600; font-size: 12px; }\n#bolso-health .bh-op { border-top: 1px solid #f3f4f6; }\n#bolso-health .bh-op .bh-row { border-top: none; }\n#bolso-health .bh-opmore { padding: 0 12px 8px 34px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }\n#bolso-health .bh-msg { word-break: break-word; }\n#bolso-health .bh-pct select { padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }\n#bm-healthbtn.bm-warn { border-color: #b45309; background: #fffbeb; }\n\n/* Chrome product detail advice */\n.bm-adv { box-sizing: border-box; background: #fff; border-radius: 4px; padding: 24px clamp(16px, 5vw, 40px); margin-top: 12px; color: #1f2937; font: 16px/1.6 -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-adv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #1fa3dc; font-size: 22px; }\n.bm-adv-close { flex: none; width: 32px; height: 32px; border: 0; border-radius: 5px; background: #f3f4f6; color: #1f2937; font: inherit; font-size: 16px; cursor: pointer; }\n.bm-adv-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px 24px; padding: 12px 0; }\n.bm-adv-row { overflow-wrap: anywhere; padding-top: 8px; border-top: 1px solid #e5e7eb; }\n.bm-adv-name { display: block; margin-bottom: 2px; }\n.bm-adv-group { margin-top: 4px; }\n.bm-adv-order, .bm-adv-error { color: #b91c1c; }\n.bm-adv-muted { color: #6b7280; }\n.bm-adv-hint { color: #166534; }\n.bm-adv-chips { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }\n.bm-adv-chip { padding: 3px 8px; border-radius: 6px; font-size: 15px; line-height: 1.4; border: 1px solid transparent; }\n.bm-adv-good { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }\n.bm-adv-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }\n.bm-adv-bad { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }\n.bm-adv-info { background: #f9fafb; border-color: #e5e7eb; color: #374151; }\n.bm-adv-link { color: inherit; font-weight: 600; text-decoration: underline; white-space: nowrap; }\n.bm-adv-foot { display: block; padding-top: 8px; border-top: 1px solid #e5e7eb; font-size: 14px; }\n#bolso-mover-pop .bp-sales { margin-top: 2px; }\n\n/* ลดสต็อก box (\"－ ลดสต็อก\" row button + Android app's product screen) */\n#bolso-mover-pop .bp-rhead { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n#bolso-mover-pop .bp-rhead b { font-size: 16px; }\n#bolso-mover-pop .bp-rlabel { font-size: 13px; font-weight: 600; color: var(--ink); }\n#bolso-mover-pop .bp-seg { display: flex; gap: 4px; padding: 4px; background: var(--control); border-radius: 12px; }\n#bolso-mover-pop .bp-segbtn { flex: 1; min-height: 40px; border: none; border-radius: 9px; background: transparent; color: var(--secondary); font-size: 14px; }\n#bolso-mover-pop .bp-segbtn.is-on, #bolso-mover-pop .bp-segbtn[aria-pressed=\"true\"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.1); }\n#bolso-mover-pop .bp-opts { display: flex; flex-direction: column; gap: 6px; }\n#bolso-mover-pop .bp-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); text-align: left; font-size: 14px; color: var(--ink); }\n#bolso-mover-pop .bp-opt.is-on { border: 1.5px solid #dc2626; background: color-mix(in srgb, var(--negative) 10%, var(--card)); font-weight: 600; }\n#bolso-mover-pop .bp-optname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line); flex-shrink: 0; box-sizing: border-box; }\n#bolso-mover-pop .bp-opt.is-on .bp-radio { border: 5px solid #dc2626; }\n#bolso-mover-pop .bp-rqty { margin-top: 2px; }\n#bolso-mover-pop .bp-rstep { background: var(--control); border-radius: 12px; padding: 3px; gap: 0; }\n#bolso-mover-pop .bp-rstep button { width: 44px; height: 44px; border: none; border-radius: 9px; font-size: 20px; }\n#bolso-mover-pop .bp-rstep b { min-width: 44px; font-size: 20px; }\n#bolso-mover-pop .bp-go.bp-danger { background: #c52828; color: white; min-height: 46px; font-size: 16px; border-radius: 12px; }\n\n/* Restock: align incoming, shop and online counts on one baseline. */\n#bolso-mover-pop .bp-fill { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }\n#bolso-mover-pop .bp-fill :is(.bp-seg, .bp-ratio) { grid-column: 1 / -1; }\n#bolso-mover-pop .bp-ratio[hidden] { display: none; }\n#bolso-mover-pop .bp-range { margin: 4px 0; height: 26px; accent-color: var(--tint); }\n#bolso-mover-pop .bp-quantities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 10px 0 7px; }\n#bolso-mover-pop .bp-quantities label { font-size: 13px; font-weight: 600; }\n#bolso-mover-pop .bp-bl { color: var(--tint); }\n#bolso-mover-pop .bp-bff { color: var(--online); }\n#bolso-mover-pop .bp-quantities .bp-pin {\n  width: 100%;\n  margin-top: 3px;\n  text-align: center;\n  color: inherit;\n  font-size: 18px;\n  font-weight: 600;\n  background: color-mix(in srgb, currentColor 5%, var(--card));\n}\n#bolso-mover-pop .bp-quantities input::-webkit-inner-spin-button { appearance: none; }\n#bolso-mover-pop .bp-quantities input:disabled { opacity: .65; }\n#bolso-mover-pop .bp-go:disabled { background: var(--control); color: var(--secondary); opacity: 1; }\n#bolso-mover-pop button:enabled:hover, .bm-rowbtn:hover { filter: brightness(.94); }\n#bolso-mover-pop .bp-line, #bolso-mover-pop .bp-prow { flex-wrap: wrap; }\n@media (pointer: coarse) {\n  #bolso-mover-pop :is(button, .bp-in, .bp-step button, .bp-segbtn) { min-height: 44px; }\n  #bolso-mover-pop :is(.bp-step button, .bp-x) { min-width: 44px; }\n}\n@media (max-height: 560px) {\n  #bolso-mover-pop .bp-list { overflow: visible; flex: none; min-height: 0; }\n  #bolso-mover-pop .bp-foot { position: static; }\n}\n\n/* Android app only (added to the Stock Mover bundle by bundle.js): on a phone, Shipnity's product table is\n   ~1100px wide, so price / stock / the \"เติมสต็อก\" + \"⇄ ย้าย\" buttons sit off screen. Each row becomes a card. */\n/* No 🩺 data check in the app (owner 2026-11-26): hide its button next to the Excel button. */\n#bm-healthbtn { display: none !important; }\n[data-bolso-report-page] #wc-navbar-container { display: none !important; }\n\n.bolso-native-engine #bolso-health[hidden] { display: none; }\n.bolso-native-engine #bolso-health .bh-head { flex-wrap: wrap; }\n.bolso-native-engine #bolso-mover-pop {\n  left: 50% !important;\n  top: 50% !important;\n  width: min(420px, calc(100% - 24px)) !important;\n  max-height: calc(100% - 24px);\n  transform: translate(-50%, -50%);\n  overflow-y: auto;\n}\n\n@media (max-width: 760px) {\n  /* Nothing may push the page wider than the phone: the header row (\"จัดการสินค้าด้วย Excel\" + 🩺 + search +\n     \"เพิ่มสินค้า\") doesn't wrap in Shipnity and was 632px wide on a 392px phone, so the whole page slid sideways. */\n  html, body { overflow-x: hidden !important; }\n  main .d-flex:has(> #bm-healthbtn) { flex-wrap: wrap !important; gap: 8px !important; }\n  main .d-flex.flex-wrap > * { max-width: 100%; min-width: 0; }\n  #bm-healthbtn { margin: 0 !important; }\n  .v-data-table--products colgroup { display: none !important; }\n  .v-data-table--products .v-data-table__wrapper { overflow-x: hidden !important; }\n  .v-data-table--products table { width: 100% !important; min-width: 0 !important; table-layout: auto !important; }\n  .v-data-table--products thead { display: none !important; }\n  .v-data-table--products tbody > tr {\n    display: grid !important;\n    grid-template-columns: 34px 64px minmax(0, 1fr);\n    grid-template-areas: \"chk img info\" \"act act act\";\n    align-items: start;\n    padding: 10px 6px 12px;\n    border-bottom: 1px solid #e5e7eb;\n    height: auto !important;\n  }\n  .v-data-table--products tbody > tr > td {\n    display: block !important;\n    width: auto !important;\n    min-width: 0 !important;\n    height: auto !important;\n    padding: 0 4px !important;\n    border: 0 !important;\n  }\n  .v-data-table--products tbody > tr > td:nth-child(1) { grid-area: chk; }\n  .v-data-table--products tbody > tr > td:nth-child(2) { grid-area: img; }\n  .v-data-table--products tbody > tr > td:nth-child(2) * { max-width: 60px !important; max-height: 60px !important; }\n  .v-data-table--products tbody > tr > td:nth-child(3) { grid-area: info; }\n  .v-data-table--products tbody > tr > td:nth-child(4) { grid-area: act; padding-top: 8px !important; }\n\n  /* code / name / price / stock / reserved / left: code and name on their own lines, then the numbers labelled */\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child { flex-wrap: wrap; gap: 2px 12px !important; margin-bottom: 4px !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(-n+2) { flex: 1 1 100%; width: auto !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(n+3) { width: auto !important; text-align: left !important; font-size: 13px; color: #4b5563; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(3)::before { content: \"ราคา \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(4)::before { content: \"สต็อก \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(5)::before { content: \"จอง \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(6)::before { content: \"เหลือ \"; }\n  .v-data-table--products td:nth-child(3) .pa-6 { padding: 4px !important; }\n\n  /* action row: Shipnity's buttons, then Stock Mover's in one wrapping line (not stacked under เติมสต็อก) */\n  .v-data-table--products td:nth-child(4) > div { justify-content: flex-start !important; padding: 0 !important; margin: 0 !important; height: auto !important; }\n  .v-data-table--products td:nth-child(4) > div > div { flex-wrap: wrap; gap: 6px !important; }\n  .v-data-table--products .bm-rowbtn { position: static !important; width: auto !important; height: 34px; padding: 0 12px; font-size: 13px; }\n\n  #bolso-mover-bar { right: 12px; bottom: 12px; }\n  #bolso-health { padding: 8px 4px; }\n}\n";
+  style.textContent = "/* \"⇄ ย้าย\" button on product list rows + its quantity box */\n.bm-rowbtn { position: absolute; top: calc(100% + 6px); box-sizing: border-box; height: 28px; padding: 0 8px; border: 1px solid #d5d5db; border-radius: 4px; background: #fff; color: #1d1d1f; font: 500 12px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n.bm-rowbtn:hover { background: #f3f3f5; }\n.bm-rowbtn.bm-reduce { color: #ba2424; }\n#bolso-mover-pop {\n  --sheet: #f5f5f7;\n  --card: #fff;\n  --ink: #1d1d1f;\n  --secondary: #5c5c63;\n  --line: #d5d5db;\n  --tint: #0065d1;\n  --online: #6638bd;\n  --control: #e6e6eb;\n  --positive: #146c3b;\n  --negative: #ba2424;\n  position: fixed;\n  z-index: 2147483001;\n  display: flex;\n  flex-direction: column;\n  max-height: min(820px, 92vh);\n  overflow: auto;\n  overscroll-behavior: contain;\n  background: var(--sheet);\n  color: var(--ink);\n  border: 1px solid #80808038;\n  border-radius: 22px;\n  box-shadow: 0 18px 60px #10182a26, 0 3px 12px #10182a10;\n  font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Thonburi\", system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n}\n@media (prefers-color-scheme: dark) {\n  #bolso-mover-pop {\n    color-scheme: dark;\n    --sheet: #1c1c1e;\n    --card: #2c2c2e;\n    --ink: #f5f5f7;\n    --secondary: #c2c2ca;\n    --line: #525257;\n    --tint: #80baff;\n    --online: #c7aaff;\n    --control: #414145;\n    --positive: #77df9f;\n    --negative: #ff928c;\n  }\n}\n#bolso-mover-pop, #bolso-mover-pop * { box-sizing: border-box; }\n#bolso-mover-pop :focus-visible { outline: 3px solid var(--tint); outline-offset: 1px; }\n#bolso-mover-pop button { font-family: inherit; font-size: inherit; line-height: inherit; cursor: pointer; color: inherit; }\n#bolso-mover-pop button:disabled { cursor: default; opacity: 0.4; }\n#bolso-mover-pop .bp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 12px; font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }\n#bolso-mover-pop .bp-head b { flex: 1; }\n#bolso-mover-pop .bp-x { flex: none; border: none; background: var(--control); color: var(--secondary); border-radius: 50%; width: 32px; height: 32px; font-size: 22px; line-height: 1; }\n#bolso-mover-pop .bp-pad { padding: 8px 16px; }\n#bolso-mover-pop .bp-list { overflow-y: auto; min-height: min(120px, 28vh); padding: 4px 16px; scroll-padding: 8px; }\n#bolso-mover-pop .bp-var { padding: 12px; margin-bottom: 8px; background: var(--card); border-radius: 16px; overflow-wrap: anywhere; }\n#bolso-mover-pop .bp-unknown { box-shadow: inset 0 0 0 1px var(--negative); }\n#bolso-mover-pop .bp-done { background: color-mix(in srgb, var(--positive) 8%, var(--card)); }\n#bolso-mover-pop .bp-name { font-weight: 600; font-size: 15px; margin-bottom: 4px; }\n#bolso-mover-pop .bp-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }\n#bolso-mover-pop .bp-step { display: flex; align-items: center; gap: 8px; }\n#bolso-mover-pop .bp-step b { min-width: 22px; text-align: center; font-size: 16px; }\n#bolso-mover-pop .bp-step button { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 18px; line-height: 1; }\n#bolso-mover-pop .bp-muted { color: var(--secondary); font-weight: 400; font-size: 13px; }\n#bolso-mover-pop .bp-err { color: var(--negative); font-size: 13px; }\n#bolso-mover-pop .bp-ok { color: var(--positive); font-weight: 600; font-size: 13px; }\n#bolso-mover-pop .bp-foot { padding: 12px 16px 16px; position: sticky; bottom: 0; background: var(--sheet); }\n#bolso-mover-pop .bp-go { width: 100%; border: none; border-radius: 12px; min-height: 46px; padding: 12px; background: #0065d1; color: #fff; font-size: 16px; font-weight: 600; }\n#bolso-mover-pop .bp-form { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 12px; font-size: 13px; color: var(--secondary); }\n#bolso-mover-pop .bp-form label { display: flex; flex-direction: column; gap: 4px; }\n#bolso-mover-pop .bp-in { min-width: 0; max-width: 100%; background: var(--card); color: var(--ink); font-family: inherit; font-size: 15px; min-height: 38px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }\n#bolso-mover-pop .bp-preview { padding: 8px 16px; border-top: 1px solid var(--control); }\n#bolso-mover-pop .bp-prow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: 13px; }\n#bolso-mover-pop .bp-hint { padding-top: 4px; }\n#bolso-mover-pop .bp-link { display: block; width: 100%; margin-top: 8px; border: none; background: none; color: var(--tint); font-size: 13px; }\n#bolso-mover-pop .bp-pin { width: 80px; padding: 4px 8px; text-align: right; font-weight: 600; color: var(--ink); }\n#bolso-mover-pop .bp-pin.bp-manual { border-color: var(--tint); color: var(--tint); background: var(--card); }\n#bolso-mover-pop .bp-check { flex-direction: row !important; align-items: center; gap: 8px !important; font-size: 13px; color: var(--ink); cursor: pointer; }\n/* \"＋ เติมทั้งคู่\" (restock BL + BFF split by %) */\n#bolso-mover-pop .bp-share { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink); }\n#bolso-mover-pop .bp-range { width: 100%; accent-color: var(--tint); }\n#bolso-mover-pop .bp-presets { display: flex; gap: 4px; flex-wrap: wrap; }\n#bolso-mover-pop .bp-presets button { border: none; border-radius: 8px; background: var(--card); color: var(--tint); padding: 4px 8px; min-height: 32px; font-size: 13px; }\n#bolso-mover-pop .bp-split { font-size: 13px; color: var(--ink); }\n#bolso-mover-pop .bp-split b { color: var(--online); }\n/* note inside Shipnity's own \"เพิ่มสต็อก\" dialog for BFF products */\n.bm-stocknote { margin: 0 16px 8px; padding: 6px 10px; border-radius: 6px; background: #f0fdf4; color: #15803d; font: 13px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-stocknote-go { margin-left: 6px; padding: 2px 8px; border: 1px solid #0065d1; border-radius: 4px; background: #fff; color: #0065d1; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }\n/* move box: \"ทั้งหมด\" per variant, move qty in the create box */\n#bolso-mover-pop .bp-max, #bolso-mover-pop .bp-step button.bp-max { width: auto; height: 32px; padding: 0 8px; font-size: 13px; line-height: inherit; background: var(--control); border: none; border-radius: 8px; color: var(--tint); }\n#bolso-mover-pop .bp-movein { padding-top: 0; }\n#bolso-mover-pop .bp-mq { color: var(--tint); }\n/* bar while several rows are ticked */\n#bolso-mover-bar { position: fixed; right: 24px; bottom: 24px; z-index: 2147482000; padding: 10px 16px; border: none; border-radius: 12px; background: #0065d1; color: #fff; font: 600 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); cursor: pointer; }\n/* \"เช็กข้อมูล\" next to Shipnity's Excel button on the product list */\n#bm-healthbtn { height: 36px; margin-right: 12px; padding: 0 14px; border: 1px solid #d5d5db; border-radius: 4px; background: #fff; color: #1d1d1f; font: 500 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; cursor: pointer; white-space: nowrap; }\n#bm-healthbtn:hover { background: #f3f3f5; }\n#bm-healthbtn.bm-warn { color: #b45309; }\n/* data check (#bolso-health) */\n#bolso-health { position: fixed; inset: 0; z-index: 2147483000; background: rgba(17, 24, 39, 0.45); display: flex; justify-content: center; padding: 24px 16px; font: 14px -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; color: #1d1d1f; }\n#bolso-health .bh-box { width: 100%; max-width: 900px; background: #fff; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }\n#bolso-health .bh-head { display: flex; align-items: center; gap: 8px; padding: 16px; border-bottom: 1px solid #e6e6eb; font-size: 16px; }\n#bolso-health .bh-body { overflow-y: auto; padding: 4px 16px 16px; }\n#bolso-health .bh-pad { padding: 16px 0; }\n#bolso-health .bh-grow { flex: 1; }\n#bolso-health .bh-muted { color: #5c5c63; font-size: 13px; }\n#bolso-health .bh-err { color: #ba2424; font-size: 13px; }\n#bolso-health .bh-ok { color: #146c3b; font-weight: 600; font-size: 13px; }\n#bolso-health .bh-x { border: none; background: #f3f3f5; color: #1d1d1f; border-radius: 8px; width: 32px; height: 32px; font-size: 18px; cursor: pointer; }\n#bolso-health .bh-x:hover { background: #e6e6eb; }\n#bolso-health .bh-btn { border: 1px solid #d5d5db; background: #fff; color: #1d1d1f; border-radius: 8px; padding: 4px 12px; min-height: 32px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }\n#bolso-health .bh-btn:hover:not(:disabled) { background: #f3f3f5; }\n#bolso-health .bh-btn:disabled { opacity: 0.4; cursor: default; }\n#bolso-health .bh-all { margin-left: 8px; border-color: #0065d1; background: #0065d1; color: #fff; }\n#bolso-health .bh-sec { border: 1px solid #e6e6eb; border-radius: 12px; margin-top: 12px; }\n#bolso-health .bh-sec summary { display: flex; justify-content: space-between; align-items: center; padding: 12px; cursor: pointer; font-weight: 600; }\n#bolso-health .bh-count { color: #1d1d1f; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }\n#bolso-health button .bh-count { color: #b45309; }\n#bolso-health .bh-zero { color: #5c5c63; font-weight: 400; font-size: 13px; }\n#bolso-health .bh-hint { padding: 0 12px 8px; color: #5c5c63; font-size: 13px; }\n#bolso-health .bh-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid #e6e6eb; font-size: 13px; flex-wrap: wrap; }\n#bolso-health .bh-row a { color: #0065d1; text-decoration: none; }\n#bolso-health .bh-quick { margin-right: 8px; border-color: #0065d1; background: #fff; color: #0065d1; }\n#bolso-health .bh-quick:disabled { opacity: 0.4; }\n#bolso-health .bh-op .bh-quick { margin-right: 0; border-color: #0065d1; background: #0065d1; color: #fff; }\n#bolso-health .bh-op .bh-quick:hover:not(:disabled) { background: #0065d1; filter: brightness(.94); }\n#bolso-health .bh-ghost { border-color: #d5d5db; color: #5c5c63; }\n#bolso-health .bh-pct { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: #1d1d1f; }\n#bolso-health .bh-pct input[type=\"number\"] { width: 56px; padding: 2px 6px; border: 1px solid #d5d5db; border-radius: 6px; font-family: inherit; font-size: inherit; }\n#bolso-health .bh-pct input[type=\"checkbox\"] { width: auto; margin: 0; }\n#bolso-health .bh-halt { margin-top: 12px; padding: 12px; border-radius: 12px; background: #fef2f2; color: #ba2424; font-weight: 600; }\n#bolso-health .bh-more { display: block; width: 100%; border: none; background: #f3f3f5; color: #0065d1; padding: 8px; cursor: pointer; font-family: inherit; font-size: 13px; }\n/* history + sales (1.10) */\n#bolso-health .bh-warn { color: #b45309; font-weight: 600; font-size: 13px; }\n#bolso-health .bh-op { border-top: 1px solid #e6e6eb; }\n#bolso-health .bh-op .bh-row { border-top: none; }\n#bolso-health .bh-opmore { padding: 0 12px 8px 34px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }\n#bolso-health .bh-msg { word-break: break-word; }\n#bolso-health .bh-pct select { padding: 2px 6px; border: 1px solid #d5d5db; border-radius: 6px; font-family: inherit; font-size: inherit; }\n\n/* Chrome product detail advice */\n.bm-adv { box-sizing: border-box; background: #fff; border-radius: 4px; padding: 24px clamp(16px, 5vw, 40px); margin-top: 12px; color: #1d1d1f; font: 16px/1.6 -apple-system, \"Sukhumvit Set\", \"Noto Sans Thai\", sans-serif; }\n.bm-adv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #1d1d1f; font-size: 22px; font-weight: 600; }\n.bm-adv-close { flex: none; width: 32px; height: 32px; border: 0; border-radius: 5px; background: #f3f3f5; color: #1d1d1f; font-family: inherit; font-size: 16px; cursor: pointer; }\n.bm-adv-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px 24px; padding: 12px 0; }\n.bm-adv-row { overflow-wrap: anywhere; padding-top: 8px; border-top: 1px solid #e6e6eb; }\n.bm-adv-name { display: block; margin-bottom: 2px; }\n.bm-adv-group { margin-top: 4px; }\n.bm-adv-order, .bm-adv-error { color: #ba2424; }\n.bm-adv-muted { color: #5c5c63; }\n.bm-adv-hint { color: #166534; }\n.bm-adv-chips { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }\n.bm-adv-chip { padding: 0; border: 0; background: none; font-size: 15px; line-height: 1.4; }\n.bm-adv-good { color: #166534; }\n.bm-adv-warn { color: #92400e; }\n.bm-adv-bad { color: #b91c1c; }\n.bm-adv-info { color: #374151; }\n.bm-adv-link { color: inherit; font-weight: 600; text-decoration: underline; white-space: nowrap; }\n.bm-adv-foot { display: block; padding-top: 8px; border-top: 1px solid #e6e6eb; font-size: 14px; }\n#bolso-mover-pop .bp-sales { margin-top: 4px; }\n\n/* ลดสต็อก box (\"－ ลดสต็อก\" row button + Android app's product screen) */\n#bolso-mover-pop .bp-rhead { flex: 1; display: flex; flex-direction: column; gap: 0; min-width: 0; }\n#bolso-mover-pop .bp-rhead b { font-size: 16px; }\n#bolso-mover-pop .bp-rlabel { font-size: 13px; font-weight: 600; color: var(--ink); }\n#bolso-mover-pop .bp-seg { display: flex; gap: 4px; padding: 4px; background: var(--control); border-radius: 12px; }\n#bolso-mover-pop .bp-segbtn { flex: 1; min-height: 40px; border: none; border-radius: 9px; background: transparent; color: var(--secondary); font-size: 14px; }\n#bolso-mover-pop .bp-segbtn.is-on, #bolso-mover-pop .bp-segbtn[aria-pressed=\"true\"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.1); }\n#bolso-mover-pop .bp-opts { display: flex; flex-direction: column; gap: 8px; }\n#bolso-mover-pop .bp-opt { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); text-align: left; font-size: 14px; color: var(--ink); }\n#bolso-mover-pop .bp-opt.is-on { border: 1px solid var(--ink); background: var(--card); font-weight: 600; }\n#bolso-mover-pop .bp-optname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#bolso-mover-pop .bp-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line); flex-shrink: 0; box-sizing: border-box; }\n#bolso-mover-pop .bp-opt.is-on .bp-radio { border: 5px solid var(--ink); }\n#bolso-mover-pop .bp-rqty { margin-top: 4px; }\n#bolso-mover-pop .bp-rstep { background: var(--control); border-radius: 12px; padding: 4px; gap: 0; }\n#bolso-mover-pop .bp-rstep button { width: 44px; height: 44px; border: none; border-radius: 9px; font-size: 20px; }\n#bolso-mover-pop .bp-rstep b { min-width: 44px; font-size: 20px; }\n#bolso-mover-pop .bp-go.bp-danger { background: #c52828; color: white; min-height: 46px; font-size: 16px; border-radius: 12px; }\n\n/* Restock: align incoming, shop and online counts on one baseline. */\n#bolso-mover-pop .bp-fill { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }\n#bolso-mover-pop .bp-fill :is(.bp-seg, .bp-ratio) { grid-column: 1 / -1; }\n#bolso-mover-pop .bp-ratio[hidden] { display: none; }\n#bolso-mover-pop .bp-range { margin: 4px 0; height: 26px; accent-color: var(--tint); }\n#bolso-mover-pop .bp-quantities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 8px; }\n#bolso-mover-pop .bp-quantities label { font-size: 13px; font-weight: 600; }\n#bolso-mover-pop .bp-bl { color: var(--tint); }\n#bolso-mover-pop .bp-bff { color: var(--online); }\n#bolso-mover-pop .bp-quantities .bp-pin {\n  width: 100%;\n  margin-top: 4px;\n  text-align: center;\n  color: inherit;\n  font-size: 18px;\n  font-weight: 600;\n  background: color-mix(in srgb, currentColor 5%, var(--card));\n}\n#bolso-mover-pop .bp-quantities input::-webkit-inner-spin-button { appearance: none; }\n#bolso-mover-pop .bp-quantities input:disabled { opacity: .65; }\n#bolso-mover-pop .bp-go:disabled { background: var(--control); color: var(--secondary); opacity: 1; }\n#bolso-mover-pop button:enabled:hover { filter: brightness(.94); }\n#bolso-mover-pop .bp-line, #bolso-mover-pop .bp-prow { flex-wrap: wrap; }\n@media (pointer: coarse) {\n  #bolso-mover-pop :is(button, .bp-in, .bp-step button, .bp-step button.bp-max, .bp-segbtn) { min-height: 44px; }\n  #bolso-mover-pop :is(.bp-step button, .bp-x) { min-width: 44px; }\n}\n@media (max-height: 560px) {\n  #bolso-mover-pop .bp-list { overflow: visible; flex: none; min-height: 0; }\n  #bolso-mover-pop .bp-foot { position: static; }\n}\n\n/* Android app only (added to the Stock Mover bundle by bundle.js): on a phone, Shipnity's product table is\n   ~1100px wide, so price / stock / the \"เติมสต็อก\" + \"⇄ ย้าย\" buttons sit off screen. Each row becomes a card. */\n/* No 🩺 data check in the app (owner 2026-11-26): hide its button next to the Excel button. */\n#bm-healthbtn { display: none !important; }\n[data-bolso-report-page] #wc-navbar-container { display: none !important; }\n\n.bolso-native-engine #bolso-health[hidden] { display: none; }\n.bolso-native-engine #bolso-health .bh-head { flex-wrap: wrap; }\n.bolso-native-engine #bolso-mover-pop {\n  left: 50% !important;\n  top: 50% !important;\n  width: min(420px, calc(100% - 24px)) !important;\n  max-height: calc(100% - 24px);\n  transform: translate(-50%, -50%);\n  overflow-y: auto;\n}\n\n@media (max-width: 760px) {\n  /* Nothing may push the page wider than the phone: the header row (\"จัดการสินค้าด้วย Excel\" + 🩺 + search +\n     \"เพิ่มสินค้า\") doesn't wrap in Shipnity and was 632px wide on a 392px phone, so the whole page slid sideways. */\n  html, body { overflow-x: hidden !important; }\n  main .d-flex:has(> #bm-healthbtn) { flex-wrap: wrap !important; gap: 8px !important; }\n  main .d-flex.flex-wrap > * { max-width: 100%; min-width: 0; }\n  #bm-healthbtn { margin: 0 !important; }\n  .v-data-table--products colgroup { display: none !important; }\n  .v-data-table--products .v-data-table__wrapper { overflow-x: hidden !important; }\n  .v-data-table--products table { width: 100% !important; min-width: 0 !important; table-layout: auto !important; }\n  .v-data-table--products thead { display: none !important; }\n  .v-data-table--products tbody > tr {\n    display: grid !important;\n    grid-template-columns: 34px 64px minmax(0, 1fr);\n    grid-template-areas: \"chk img info\" \"act act act\";\n    align-items: start;\n    padding: 10px 6px 12px;\n    border-bottom: 1px solid #e5e7eb;\n    height: auto !important;\n  }\n  .v-data-table--products tbody > tr > td {\n    display: block !important;\n    width: auto !important;\n    min-width: 0 !important;\n    height: auto !important;\n    padding: 0 4px !important;\n    border: 0 !important;\n  }\n  .v-data-table--products tbody > tr > td:nth-child(1) { grid-area: chk; }\n  .v-data-table--products tbody > tr > td:nth-child(2) { grid-area: img; }\n  .v-data-table--products tbody > tr > td:nth-child(2) * { max-width: 60px !important; max-height: 60px !important; }\n  .v-data-table--products tbody > tr > td:nth-child(3) { grid-area: info; }\n  .v-data-table--products tbody > tr > td:nth-child(4) { grid-area: act; padding-top: 8px !important; }\n\n  /* code / name / price / stock / reserved / left: code and name on their own lines, then the numbers labelled */\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child { flex-wrap: wrap; gap: 2px 12px !important; margin-bottom: 4px !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(-n+2) { flex: 1 1 100%; width: auto !important; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(n+3) { width: auto !important; text-align: left !important; font-size: 13px; color: #4b5563; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(3)::before { content: \"ราคา \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(4)::before { content: \"สต็อก \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(5)::before { content: \"จอง \"; }\n  .v-data-table--products td:nth-child(3) > .d-flex:first-child > div:nth-child(6)::before { content: \"เหลือ \"; }\n  .v-data-table--products td:nth-child(3) .pa-6 { padding: 4px !important; }\n\n  /* action row: Shipnity's buttons, then Stock Mover's in one wrapping line (not stacked under เติมสต็อก) */\n  .v-data-table--products td:nth-child(4) > div { justify-content: flex-start !important; padding: 0 !important; margin: 0 !important; height: auto !important; }\n  .v-data-table--products td:nth-child(4) > div > div { flex-wrap: wrap; gap: 6px !important; }\n  .v-data-table--products .bm-rowbtn { position: static !important; width: auto !important; height: 34px; padding: 0 12px; font-size: 13px; }\n\n  #bolso-mover-bar { right: 12px; bottom: 12px; }\n  #bolso-health { padding: 8px 4px; }\n}\n";
   (document.head || document.documentElement).appendChild(style);
 // ---- mover.js
 // Pure logic for moving stock between the paired Shipnity products:
@@ -939,7 +939,7 @@
       if (avail < qty) throw new Error('ของไม่พอแล้ว: เหลือ ' + avail);
       const raw = Mover.fifoParts(sub.batches, ids[fromSide], qty);
       const parts = Mover.withSuppliers(raw, raw.some((p) => !p.supplierId) ? await lastSupplierId(sub) : null);
-      if (parts.some((p) => !p.supplierId)) throw new Error('สต็อกนี้ไม่มี supplier — ใช้ปุ่ม ⇄ ในหน้าสินค้าแล้วเลือก supplier (ยังไม่ได้ย้ายอะไร)');
+      if (parts.some((p) => !p.supplierId)) throw new Error('สต็อกนี้ไม่มี supplier — ใช้ปุ่มย้ายในหน้าสินค้าแล้วเลือก supplier (ยังไม่ได้ย้ายอะไร)');
       await linkStock(sub.productId, ids[toSide]);
       return { ids, sub, parts };
     });
@@ -1481,11 +1481,11 @@
 ;
 // ---- rowbutton.js
 // Buttons under "เติมสต็อก" on the product list (shipnity.com/product/p):
-// - "⇄ ย้าย" on BL/BFF rows whose pair exists: small box with -/+ per variant -> ยืนยัน.
+// - "ย้าย" on BL/BFF rows whose pair exists: small box with -/+ per variant -> ยืนยัน.
 //   Direction comes from the code: a BL row moves to BFF, a BFF row moves to BL.
-// - "＋ เติมทั้งคู่" under it on the same rows: one total per variant, suggest a split for BL/BFF -> restock both.
-// - "＋ สร้าง BFF" on BL rows with no BFF yet: name + prices (BL x multiplier, each editable) -> create.
-// - "－ ลดสต็อก" under them on BL/BFF rows: pick side + variant, qty 1..available -> remove stock.
+// - "เติมทั้งคู่" under it on the same rows: one total per variant, suggest a split for BL/BFF -> restock both.
+// - "สร้าง BFF" on BL rows with no BFF yet: name + prices (BL x multiplier, each editable) -> create.
+// - "ลดสต็อก" under them on BL/BFF rows: pick side + variant, qty 1..available -> remove stock.
 (function () {
   if (window.top !== window) return;
   const M = window.Mover;
@@ -1549,7 +1549,7 @@
         btn.type = 'button';
         btn.className = 'bm-rowbtn' + (kind === 'create' ? ' bm-create' : kind === 'fill' ? ' bm-fill2' : kind === 'reduce' ? ' bm-reduce' : '');
         btn.dataset.key = keys[i];
-        btn.textContent = kind === 'create' ? '＋ สร้าง BFF' : kind === 'fill' ? '＋ เติมทั้งคู่' : kind === 'reduce' ? '－ ลดสต็อก' : code.startsWith('BFF') ? '⇄ ย้ายไป BL' : '⇄ ย้ายไป BFF';
+        btn.textContent = kind === 'create' ? 'สร้าง BFF' : kind === 'fill' ? 'เติมทั้งคู่' : kind === 'reduce' ? 'ลดสต็อก' : code.startsWith('BFF') ? 'ย้ายไป BL' : 'ย้ายไป BFF';
         btn.addEventListener('click', (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
@@ -1657,7 +1657,7 @@
     if (s) { pop.addSupplierId = s.value; render(); }
   });
   // For the data check page (healthpage.js, same content-script world) and the Android app's product screen.
-  // openReduce is also wired to the "－ ลดสต็อก" row button on Chrome (/product/p).
+  // openReduce is also wired to the "ลดสต็อก" row button on Chrome (/product/p).
   if (window.__bolsoNativeEngine) window.BolsoNativeMover = { error: () => pop && pop.error };
   window.BolsoMoverUI = { open, openCreate: (anchor, code) => openCreate(anchor, code), openFill: (anchor, code) => openFill(anchor, code), openReduce: (anchor, code) => openReduce(anchor, code) };
 
@@ -1678,7 +1678,7 @@
       bar.addEventListener('click', (ev) => { ev.stopPropagation(); open(bar, tickedCodes()); });
       document.body.appendChild(bar);
     }
-    bar.textContent = '⇄ ย้ายสต็อก ' + codes.length + ' สินค้าที่เลือก';
+    bar.textContent = 'ย้ายสต็อก ' + codes.length + ' สินค้าที่เลือก';
   }
   document.addEventListener('click', () => setTimeout(updateBar, 60), true);
 
@@ -1760,7 +1760,7 @@
       v.opId = null;
     }
     v.status = String(v.status || '').replace(/ — ระบบกำลังเช็กผลให้…$/, '') + ' — เช็กแล้ว: ' + vd.text
-      + (vd.state === 'half' ? ' → กด 🩺 เช็กข้อมูล › 📜 ประวัติ เพื่อทำต่อหรือคืนต้นทาง' : '');
+      + (vd.state === 'half' ? ' → กด เช็กข้อมูล › ประวัติ เพื่อทำต่อหรือคืนต้นทาง' : '');
     if (pop.mode === 'fill') renderFill(); else if (!pop.mode) render();
   });
 
@@ -1860,9 +1860,9 @@
             blUnknown: !!sp.blUnknown,
             opId: sp.opId || null,
             status: sp.blUnknown
-              ? 'ไม่ทราบว่าเติม BL +' + bl + ' สำเร็จหรือไม่' + (bff ? ' (ยังไม่ได้เติม BFF +' + bff + ')' : '') + ' — เช็คสต็อกใน Shipnity หรือ 🩺 › 📜 ประวัติ ก่อน'
+              ? 'ไม่ทราบว่าเติม BL +' + bl + ' สำเร็จหรือไม่' + (bff ? ' (ยังไม่ได้เติม BFF +' + bff + ')' : '') + ' — เช็คสต็อกใน Shipnity หรือ เช็กข้อมูล › ประวัติ ก่อน'
               : sp.unknown
-                ? (bl > 0 ? 'เติม BL +' + bl + ' แล้ว · ' : '') + 'ไม่ทราบว่าเติม BFF +' + bff + ' สำเร็จหรือไม่ — เช็คสต็อกใน Shipnity หรือ 🩺 › 📜 ประวัติ ก่อน'
+                ? (bl > 0 ? 'เติม BL +' + bl + ' แล้ว · ' : '') + 'ไม่ทราบว่าเติม BFF +' + bff + ' สำเร็จหรือไม่ — เช็คสต็อกใน Shipnity หรือ เช็กข้อมูล › ประวัติ ก่อน'
                 : 'ค้างจากครั้งก่อน: เติม BL +' + bl + ' แล้ว เหลือ BFF +' + bff + ' (กดอีกครั้งจะเติมเฉพาะ BFF)',
           };
         });
@@ -1950,7 +1950,7 @@
     if (v.missing) return `<div class="bp-var bp-bad">${head}<div class="bp-err">${esc(v.missing)}</div></div>`;
     if (v.status === 'done') return `<div class="bp-var bp-done">${head}<div class="bp-ok">✓ เติมแล้ว BL +${v.done.bl} · BFF +${v.done.bff}</div></div>`;
     // Unknown outcome: locked, never re-sent from this box (it may already be in Shipnity).
-    if (v.unknown) return `<div class="bp-var bp-bad">${head}<div class="bp-err">⚠ ${esc(v.status)}</div>${v.partial ? `<div class="bp-line"><span class="bp-muted">เช็ก/เติม BFF เองแล้ว?</span><button type="button" class="bp-max" data-act="clearpartial" data-i="${i}" ${pop.busy ? 'disabled' : ''}>ล้างค้าง</button></div>` : ''}</div>`;
+    if (v.unknown) return `<div class="bp-var bp-bad bp-unknown">${head}<div class="bp-err">⚠ ${esc(v.status)}</div>${v.partial ? `<div class="bp-line"><span class="bp-muted">เช็ก/เติม BFF เองแล้ว?</span><button type="button" class="bp-max" data-act="clearpartial" data-i="${i}" ${pop.busy ? 'disabled' : ''}>ล้างค้าง</button></div>` : ''}</div>`;
     return `<div class="bp-var">${head}
       <div class="bp-muted">มีอยู่ BL ${v.bl ? stockIn(v.bl, 'bolso') : '–'} · BFF ${stockIn(v.bff, 'official')}</div>
       ${v.partial ? '' : `<div class="bp-quantities">
@@ -2287,7 +2287,7 @@
         ${moved.filter((m) => !m.ok).map((m) => m.unknown
           ? '<div class="bp-err">⚠ ย้าย ' + esc(m.code) + ' ' + m.qty + ' ชิ้น <b>ไม่ทราบผล</b> (อาจย้ายแล้ว): ' + esc(m.error) + '</div>'
           : '<div class="bp-err">✗ ย้าย ' + esc(m.code) + ' ' + m.qty + ' ชิ้นไม่สำเร็จ: ' + esc(m.error) + '</div>').join('')}</div>
-        <div class="bp-foot"><button class="bp-go" data-act="tomove" ${pop.busy ? 'disabled' : ''}>⇄ ย้ายสต็อกไป ${esc(pop.created.code)}</button>
+        <div class="bp-foot"><button class="bp-go" data-act="tomove" ${pop.busy ? 'disabled' : ''}>ย้ายสต็อกไป ${esc(pop.created.code)}</button>
         <button class="bp-link" data-act="finish" ${pop.busy ? 'disabled' : ''}>ปิดและรีเฟรชหน้า</button></div>`;
     } else {
       body = `<div class="bp-form">
@@ -2334,7 +2334,7 @@
     } catch (e) {
       p.error = String(e.message || e);
     }
-    // Then move the units asked for, variant by variant (same FIFO move as the ⇄ button).
+    // Then move the units asked for, variant by variant (same FIFO move as the ย้าย button).
     if (p.created) {
       p.moved = [];
       if (pop === p) renderCreate();
@@ -2372,7 +2372,7 @@
     refreshPrices(ev.target);
   });
 
-  // ---- ลดสต็อก ("－ ลดสต็อก" row button on Chrome + Android app via BolsoMoverUI.openReduce) ----
+  // ---- ลดสต็อก ("ลดสต็อก" row button on Chrome + Android app via BolsoMoverUI.openReduce) ----
   // Pick side (BL bolso / BFF official) and variant, 1..available, then one REMOVE (ShipnityApi.reduceStock).
   function availIn(s, stockId) {
     return (s.productStocks || []).filter((x) => String(x.stockId) === String(stockId)).reduce((n, x) => n + (Number(x.available) || 0), 0);
@@ -2443,7 +2443,7 @@
     else if (p.done) body = `<div class="bp-pad"><div class="bp-ok">✓ ลด ${esc(p.done.code)} ${p.done.qty} ชิ้นแล้ว</div></div><div class="bp-foot"><button class="bp-go" disabled>✓ เสร็จ กำลังรีเฟรช…</button></div>`;
     else {
       const lock = p.busy || p.unknown;
-      const seg = ['bolso', 'official'].map((s) => `<button type="button" class="bp-segbtn${p.side === s ? ' is-on' : ''}" data-act="rside" data-v="${s}" ${lock || !p.sides[s] ? 'disabled' : ''}>${s === 'bolso' ? '🏠 ร้าน · BL' : '🛍 Shopee · BFF'}${p.sides[s] ? '' : ' (ไม่มี)'}</button>`).join('');
+      const seg = ['bolso', 'official'].map((s) => `<button type="button" class="bp-segbtn${p.side === s ? ' is-on' : ''}" data-act="rside" data-v="${s}" ${lock || !p.sides[s] ? 'disabled' : ''}>${s === 'bolso' ? 'ร้าน · BL' : 'Shopee · BFF'}${p.sides[s] ? '' : ' (ไม่มี)'}</button>`).join('');
       const list = p.sides[p.side] || [];
       const opts = list.length > 1 ? `<div class="bp-rlabel">แบบ</div><div class="bp-opts">${list.map((x, i) => `<button type="button" class="bp-opt${i === p.pick[p.side] ? ' is-on' : ''}" data-act="rvar" data-i="${i}" ${lock || x.avail <= 0 ? 'disabled' : ''}>
           <span class="bp-radio"></span><span class="bp-optname">${esc(x.label || x.code)}</span><span class="${x.avail <= 0 ? 'bp-err' : 'bp-muted'}">${x.avail <= 0 ? 'หมด' : 'มี ' + x.avail}</span></button>`).join('')}</div>` : '';
@@ -2453,16 +2453,16 @@
           ${v ? `<div class="bp-line bp-rqty"><div><div class="bp-rlabel">${esc(v.code)}${list.length > 1 ? '' : ''}</div>
               <div class="bp-muted">${max > 0 ? 'มี ' + max + ' → เหลือ <b>' + (max - p.qty) + '</b>' : 'ไม่มีของฝั่งนี้'}</div></div>
             <span class="bp-step bp-rstep">
-              <button type="button" data-act="rdec" ${lock || max <= 0 || p.qty <= 1 ? 'disabled' : ''}>−</button>
+              <button type="button" data-act="rdec" aria-label="ลดจำนวน" ${lock || max <= 0 || p.qty <= 1 ? 'disabled' : ''}>−</button>
               <b>${max > 0 ? p.qty : 0}</b>
-              <button type="button" data-act="rinc" ${lock || max <= 0 || p.qty >= max ? 'disabled' : ''}>+</button>
+              <button type="button" data-act="rinc" aria-label="เพิ่มจำนวน" ${lock || max <= 0 || p.qty >= max ? 'disabled' : ''}>+</button>
             </span></div>` : ''}
           ${p.status ? '<div class="bp-err">' + (p.unknown ? '⚠ ' : '✗ ') + esc(p.status) + '</div>' : ''}
           ${p.error ? '<div class="bp-err">✗ ' + esc(p.error) + '</div>' : ''}
         </div>
         <div class="bp-foot">${p.unknown ? '' : `<button class="bp-go bp-danger" data-act="reducego" ${lock || !v || max <= 0 ? 'disabled' : ''}>${p.busy ? 'กำลังลด…' : 'ยืนยันลด ' + (max > 0 ? p.qty : 0) + ' ชิ้น'}</button>`}</div>`;
     }
-    p.el.innerHTML = `<div class="bp-head"><div class="bp-rhead"><b>－ ลดสต็อก</b><span class="bp-muted">${esc(p.name ? p.name + ' · ' + p.base : p.code)}</span></div><button class="bp-x" aria-label="ปิด" data-act="close">×</button></div>${body}`;
+    p.el.innerHTML = `<div class="bp-head"><div class="bp-rhead"><b>ลดสต็อก</b><span class="bp-muted">${esc(p.name ? p.name + ' · ' + p.base : p.code)}</span></div><button class="bp-x" aria-label="ปิด" data-act="close">×</button></div>${body}`;
     place();
   }
 
@@ -2530,7 +2530,7 @@
     const head = `<div class="bp-name">${esc(r.fromCode)} → ${esc(r.toCode)} ${label ? '<span class="bp-muted">' + esc(label) + '</span>' : ''}</div>`;
     if (v.status === 'done') return `<div class="bp-var bp-done">${head}<div class="bp-ok">✓ ย้ายแล้ว ${v.moved} ชิ้น</div></div>`;
     // Unknown outcome: locked, never re-sent from this box (part of it may already be in Shipnity).
-    if (v.unknown) return `<div class="bp-var bp-bad">${head}<div class="bp-err">⚠ ${esc(v.status)}</div></div>`;
+    if (v.unknown) return `<div class="bp-var bp-bad bp-unknown">${head}<div class="bp-err">⚠ ${esc(v.status)}</div></div>`;
     const bad = r.error && !/ของไม่พอ/.test(r.error) ? r.error : r.fromBefore <= 0 ? 'ไม่มีของฝั่งนี้' : null;
     if (bad) return `<div class="bp-var bp-bad">${head}<div class="bp-err">${esc(bad)}</div></div>`;
     const max = r.fromBefore;
@@ -2538,9 +2538,9 @@
       <div class="bp-line">
         <span class="bp-muted">เหลือ ${max} · อีกฝั่ง ${r.toBefore}${v.qty ? ' → <b>' + (r.toBefore + v.qty) + '</b>' : ''}</span>
         <span class="bp-step">
-          <button data-act="dec" data-i="${i}" ${pop.busy || v.qty <= 0 ? 'disabled' : ''}>−</button>
+          <button data-act="dec" data-i="${i}" aria-label="ลดจำนวน" ${pop.busy || v.qty <= 0 ? 'disabled' : ''}>−</button>
           <b>${v.qty}</b>
-          <button data-act="inc" data-i="${i}" ${pop.busy || v.qty >= max ? 'disabled' : ''}>+</button>
+          <button data-act="inc" data-i="${i}" aria-label="เพิ่มจำนวน" ${pop.busy || v.qty >= max ? 'disabled' : ''}>+</button>
           <button class="bp-max" data-act="max" data-i="${i}" ${pop.busy || v.qty >= max ? 'disabled' : ''}>ทั้งหมด</button>
         </span>
       </div>
@@ -3131,7 +3131,7 @@
     { key: 'price', icon: '💸', title: 'ราคา BFF ไม่แพงกว่า BL', hint: 'ตั้งราคา BFF = ราคา BL × ตัวคูณ (ตัวเดียวกับปุ่มสร้าง BFF)' },
     { key: 'noBarcode', icon: '📇', title: 'BL ไม่มีบาร์โค้ด', hint: 'ใส่บาร์โค้ด = รหัสตัวเลือก (แบบสินค้า BL ที่มีอยู่)' },
     { key: 'negative', icon: '➖', title: 'สต็อกติดลบ', hint: 'ต้องนับของจริงแล้วแก้ในหน้าสินค้า (แก้อัตโนมัติไม่ได้)' },
-    { key: 'dupes', icon: '👯', title: 'รหัสซ้ำ', hint: 'ถ้าเกิดจากรหัสผิดฝั่ง แก้หมวด 🏷 แล้วจะหายเอง' },
+    { key: 'dupes', icon: '👯', title: 'รหัสซ้ำ', hint: 'ถ้าเกิดจากรหัสผิดฝั่ง แก้หมวด รหัสตัวเลือกผิดฝั่ง แล้วจะหายเอง' },
     { key: 'mismatch', icon: '🧩', title: 'ตัวเลือก BL กับ BFF ไม่ตรงกัน', hint: 'ต้องเลือกเองว่าจะเพิ่ม/ลบตัวเลือกฝั่งไหน — แก้ในหน้าสินค้า' },
     { key: 'noPair', icon: '🔗', title: 'BFF ที่ไม่มี BL คู่', hint: 'เช็กว่าตั้งใจไหม' },
   ];
@@ -3270,7 +3270,7 @@
     // After a ⛔ stop every fix stays off until โหลดใหม่ (fixOne would ignore the click anyway).
     if (fix && !(st && st.ok)) btns += `<button class="bh-btn" data-fix="${key}:${i}" ${fix.can(x) && !state.busy && !state.halted ? '' : 'disabled'} ${state.halted ? 'title="หยุดแก้แล้ว — กดโหลดใหม่ก่อน"' : ''}>${esc(fix.btn(x))}</button>`;
     // Also off after ⛔: the stop may be an unknown-outcome move of this very row.
-    if ((key === 'bffOut' || key === 'lowCover') && !(st && st.ok)) btns += `<button class="bh-btn bh-ghost" data-move="${esc(x.product)}" ${state.halted || state.busy ? 'disabled' : ''} ${state.halted ? 'title="หยุดแก้แล้ว — กดโหลดใหม่ก่อน"' : ''}>⇄ เลือกจำนวนเอง</button>`;
+    if ((key === 'bffOut' || key === 'lowCover') && !(st && st.ok)) btns += `<button class="bh-btn bh-ghost" data-move="${esc(x.product)}" ${state.halted || state.busy ? 'disabled' : ''} ${state.halted ? 'title="หยุดแก้แล้ว — กดโหลดใหม่ก่อน"' : ''}>เลือกจำนวนเอง</button>`;
     return info(key, x) + btns + tail;
   }
 
@@ -3298,16 +3298,16 @@
     if (s.error) body = `<div class="bh-err bh-pad">${esc(s.error)}</div>`;
     else if (s.loading) body = `<div class="bh-pad bh-muted">กำลังโหลดสินค้า… ${s.count || 0} รายการ</div>`;
     else {
-      body = (s.halted ? `<div class="bh-halt">⛔ ${esc(s.halted)}<br><span class="bh-muted">ปุ่มแก้ทั้งหมดปิดไว้ — เช็กใน Shipnity แล้วกด โหลดใหม่</span></div>` : '') + SECTIONS.map((sec) => {
+      body = (s.halted ? `<div class="bh-halt">${esc(s.halted)}<br><span class="bh-muted">ปุ่มแก้ทั้งหมดปิดไว้ — เช็กใน Shipnity แล้วกด โหลดใหม่</span></div>` : '') + SECTIONS.map((sec) => {
         const list = s.r[sec.key];
         const n = s.shown[sec.key] || PAGE;
         const todo = todoOf(sec.key);
         const extra = sec.key === 'bffOut' && list.length ? moveControls(true) : sec.key === 'lowCover' && list.length ? moveControls(false) : '';
         const quick = FIX[sec.key] && list.length
-          ? `<button class="bh-btn bh-quick" data-quick="${sec.key}" ${todo.length && !s.busy && !s.halted ? '' : 'disabled'}>⚡ Quick Fix (${todo.length})</button>` : '';
+          ? `<button class="bh-btn bh-quick" data-quick="${sec.key}" ${todo.length && !s.busy && !s.halted ? '' : 'disabled'}>Quick Fix (${todo.length})</button>` : '';
         const open = list.length && (s.opened[sec.key] != null ? s.opened[sec.key] : sec.open);
         return `<details class="bh-sec" ${open ? 'open' : ''} data-sec="${sec.key}">
-          <summary><span>${sec.icon} ${esc(sec.title)}</span><span class="bh-grow"></span>${quick}<b class="${list.length ? 'bh-count' : 'bh-zero'}">${list.length || '✓'}</b></summary>
+          <summary><span>${esc(sec.title)}</span><span class="bh-grow"></span>${quick}<b class="${list.length ? 'bh-count' : 'bh-zero'}">${list.length || 'ปกติ'}</b></summary>
           <div class="bh-hint">${esc(sec.hint || '')} ${extra}</div>
           ${list.slice(0, n).map((x, i) => `<div class="bh-row">${rowHtml(sec.key, x, i)}</div>`).join('')}
           ${list.length > n ? `<button class="bh-more" data-more="${sec.key}">แสดงอีก ${Math.min(PAGE, list.length - n)} (จาก ${list.length - n})</button>` : ''}
@@ -3315,12 +3315,12 @@
       }).join('');
     }
     root.innerHTML = `<div class="bh-box">
-      <div class="bh-head"><b>🩺 เช็กข้อมูล BL / BFF</b>
+      <div class="bh-head"><b>เช็กข้อมูล BL / BFF</b>
         <span class="bh-muted">${s.r ? s.total + ' สินค้า · ' + new Date(s.at).toLocaleTimeString('th-TH') : ''}</span>
         <span class="bh-grow"></span>
-        <button class="bh-btn" data-view="history">📜 ประวัติ${s.openUnknown ? ' <b class="bh-count">⚠ ' + s.openUnknown + '</b>' : ''}</button>
+        <button class="bh-btn" data-view="history">ประวัติ${s.openUnknown ? ' <b class="bh-count">⚠ ' + s.openUnknown + '</b>' : ''}</button>
         <button class="bh-btn" data-reload ${s.loading || s.busy ? 'disabled' : ''}>โหลดใหม่</button>
-        <button class="bh-x" data-close>×</button></div>
+        <button class="bh-x" aria-label="ปิด" data-close>×</button></div>
       <div class="bh-body">${body}</div></div>`;
   }
 
@@ -3334,14 +3334,14 @@
     const busy = state.histBusy === op.id;
     let more = '';
     if (op.status !== 'ok' && op.msg) more += `<div class="bh-muted bh-msg">${esc(op.msg.slice(0, 220))}</div>`;
-    if (op.check) more += `<div class="${(op.check.state === 'half' || op.check.state === 'unsure') && !op.resolved ? 'bh-warn' : 'bh-muted'}">🔎 ${esc(op.check.text)} <span class="bh-muted">(เช็ก ${new Date(op.check.at).toLocaleTimeString('th-TH')})</span></div>`;
+    if (op.check) more += `<div class="${(op.check.state === 'half' || op.check.state === 'unsure') && !op.resolved ? 'bh-warn' : 'bh-muted'}">${esc(op.check.text)} <span class="bh-muted">(เช็ก ${new Date(op.check.at).toLocaleTimeString('th-TH')})</span></div>`;
     if (op.resolved) more += `<div class="bh-muted">✔ ${esc(op.resolved.text)}</div>`;
     let btns = '';
     // A clear failure only needs to be acknowledged (it is listed under "เฉพาะที่ยังต้องดู" until then).
     if (op.status === 'error' && !op.resolved) btns = `<button class="bh-btn bh-ghost" data-hact="mark:${op.id}" ${busy ? 'disabled' : ''}>เช็กเองแล้ว</button>`;
     if (open || (op.kind === 'fill' && op.check && op.check.state === 'nothing' && !op.resolved)) {
       const acts = (op.check && op.check.actions) || [];
-      btns = acts.map((a) => `<button class="bh-btn bh-quick" data-hact="${a}:${op.id}" ${busy ? 'disabled' : ''}>${ACT[a]}</button>`).join('')
+      btns = acts.map((a, idx) => `<button class="bh-btn ${idx ? 'bh-ghost' : 'bh-quick'}" data-hact="${a}:${op.id}" ${busy ? 'disabled' : ''}>${ACT[a]}</button>`).join('')
         + `<button class="bh-btn" data-hact="check:${op.id}" ${busy ? 'disabled' : ''}>${busy ? 'กำลังเช็ก…' : 'เช็กอีกครั้ง'}</button>`
         + `<button class="bh-btn bh-ghost" data-hact="mark:${op.id}" ${busy ? 'disabled' : ''}>เช็กเองแล้ว</button>`;
     }
@@ -3357,9 +3357,9 @@
           <label class="bh-pct"><input type="checkbox" data-hfilter ${s.histFilter === 'open' ? 'checked' : ''}> เฉพาะที่ยังต้องดู</label></div>
          ${list.length ? list.slice(0, 200).map(opHtml).join('') : '<div class="bh-pad bh-muted">ยังไม่มีรายการ</div>'}`;
     root.innerHTML = `<div class="bh-box">
-      <div class="bh-head"><b>📜 ประวัติการย้าย / เติม / แก้</b><span class="bh-grow"></span>
-        <button class="bh-btn" data-view="check">🩺 กลับไปเช็กข้อมูล</button>
-        <button class="bh-x" data-close>×</button></div>
+      <div class="bh-head"><b>ประวัติการย้าย / เติม / แก้</b><span class="bh-grow"></span>
+        <button class="bh-btn" data-view="check">กลับไปเช็กข้อมูล</button>
+        <button class="bh-x" aria-label="ปิด" data-close>×</button></div>
       <div class="bh-body">${body}</div></div>`;
   }
 
@@ -3470,7 +3470,7 @@
 
   async function quickFix(key) {
     const todo = todoOf(key);
-    if (!todo.length || !confirm('⚡ Quick Fix: ' + FIX[key].all(todo.length) + '?\n\nแก้ทีละรายการ ถ้าเจออะไรผิดปกติจะหยุดเอง')) return;
+    if (!todo.length || !confirm('Quick Fix: ' + FIX[key].all(todo.length) + '?\n\nแก้ทีละรายการ ถ้าเจออะไรผิดปกติจะหยุดเอง')) return;
     state.busy = true;
     for (const i of todo) if (!(await fixOne(key, i))) break;
     state.busy = false;
@@ -3570,7 +3570,7 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'bm-healthbtn';
-    btn.textContent = '🩺 เช็กข้อมูล BL/BFF';
+    btn.textContent = 'เช็กข้อมูล BL/BFF';
     btn.addEventListener('click', (ev) => { ev.preventDefault(); if (location.hash === '#bolso-health') show(); else location.hash = '#bolso-health'; });
     excel.insertAdjacentElement('afterend', btn);
     updateBadge();
@@ -3582,7 +3582,7 @@
     let n = 0;
     if (typeof knownCount === 'number') n = knownCount;
     else { try { n = (await BolsoJournal.openUnknown()).length; } catch (e) {} }
-    btn.textContent = '🩺 เช็กข้อมูล BL/BFF' + (n ? ' ⚠ ' + n : '');
+    btn.textContent = 'เช็กข้อมูล BL/BFF' + (n ? ' ⚠ ' + n : '');
     btn.classList.toggle('bm-warn', n > 0);
   }
   let btnTimer = null;
@@ -3698,7 +3698,7 @@
         kind: 'dead',
         tiedUp,
         level: 'red',
-        text: `🧊 ไม่มีขาย 60 วัน · เงินจม ฿${fmtNum(tiedUp)} · ลองลดราคา/จัดโปร`,
+        text: `ไม่มีขาย 60 วัน · เงินจม ฿${fmtNum(tiedUp)} · ลองลดราคา/จัดโปร`,
       };
     }
     if (Number.isFinite(daysLeft) && daysLeft > 120) {
@@ -3707,7 +3707,7 @@
         tiedUp,
         daysLeft,
         level: 'amber',
-        text: `🧊 ของพอขาย ~${daysLeft} วัน (เยอะไป) · เงินจม ฿${fmtNum(tiedUp)}`,
+        text: `ของพอขาย ~${daysLeft} วัน (เยอะไป) · เงินจม ฿${fmtNum(tiedUp)}`,
       };
     }
     return null;
@@ -3794,7 +3794,7 @@
       const worst = !best && s60 === 0 && hasSiblingSold3;
       const share = total30 > 0 ? Math.round((s30 * 100) / total30) : null;
       const shareText = share != null ? `(${share}% ของยอดตัวนี้)` : '';
-      const badge = best ? '🏆 ขายดีสุดในตัวนี้' : worst ? '⬇ ขายน้อยสุด พิจารณาเลิกสั่ง' : '';
+      const badge = best ? 'ขายดีสุดในตัวนี้' : worst ? 'ขายน้อยสุด พิจารณาเลิกสั่ง' : '';
       const level = best ? 'green' : worst ? 'amber' : null;
       return { best, worst, share, badge, shareText, level };
     });
@@ -3816,17 +3816,17 @@
 
   function dataIssues({ side, barcode, hasTwin, available, bl, bff, stocks, cost }) {
     const issues = [];
-    if (side === 'BL' && !String(barcode || '').trim()) issues.push('📇 BL ไม่มีบาร์โค้ด');
-    if (side && !hasTwin) issues.push('🔗 ไม่มีคู่ BL/BFF');
+    if (side === 'BL' && !String(barcode || '').trim()) issues.push('BL ไม่มีบาร์โค้ด');
+    if (side && !hasTwin) issues.push('ไม่มีคู่ BL/BFF');
     if (
       (Number(available) || 0) < 0
       || (Number(bl) || 0) < 0
       || (Number(bff) || 0) < 0
       || (stocks || []).some((s) => Number(s.available) < 0)
     ) {
-      issues.push('➖ สต็อกติดลบ');
+      issues.push('สต็อกติดลบ');
     }
-    if (!(Number(cost) > 0)) issues.push('💰 ต้นทุนเป็น 0');
+    if (!(Number(cost) > 0)) issues.push('ต้นทุนเป็น 0');
     return issues;
   }
 
@@ -3991,13 +3991,13 @@
       add(stockGroup, 'div', 'bm-adv-muted', 'ยังไม่มียอดขาย');
     } else {
       const order = add(stockGroup, 'div', '', `อยู่ได้ ~${row.daysLeft} วัน · `);
-      if (row.orderQty > 0) add(order, 'strong', 'bm-adv-order', `👉 ควรสั่ง ${row.orderQty}`);
+      if (row.orderQty > 0) add(order, 'strong', 'bm-adv-order', `ควรสั่ง ${row.orderQty}`);
       else add(order, 'span', 'bm-adv-muted', 'พอแล้ว');
     }
 
     const chips = [];
     if (row.rank && row.rank.badge) chips.push({ level: row.rank.level, text: row.rank.badge });
-    if (row.bff <= 0 && row.bl > 0) chips.push({ level: 'green', text: '🔁 BFF หมด ย้ายจาก BL ได้' });
+    if (row.bff <= 0 && row.bl > 0) chips.push({ level: 'green', text: 'BFF หมด ย้ายจาก BL ได้' });
     if (row.dead) chips.push({ level: row.dead.level, text: row.dead.text });
     if (row.channels && row.channels.text) chips.push({ level: 'info', text: row.channels.text });
     if (row.margin && row.margin.text) {
@@ -4014,7 +4014,7 @@
         add(list, 'div', 'bm-adv-chip ' + (levelClass[chip.level] || 'bm-adv-info'), chip.text);
       }
       if (row.issues && row.issues.length) {
-        const issueLine = add(list, 'div', 'bm-adv-chip bm-adv-bad', `🩺 ${row.issues.join(' · ')} · `);
+        const issueLine = add(list, 'div', 'bm-adv-chip bm-adv-bad', `${row.issues.join(' · ')} · `);
         const link = add(issueLine, 'a', 'bm-adv-link', 'เปิดเช็กสุขภาพ');
         link.href = '/product/p#bolso-health';
       }
@@ -4024,9 +4024,9 @@
   async function show(id) {
     const el = card = document.createElement('aside');
     el.className = 'bm-adv';
-    el.setAttribute('aria-label', '📊 คำแนะนำ');
+    el.setAttribute('aria-label', 'คำแนะนำ');
     const head = add(el, 'div', 'bm-adv-head', '');
-    add(head, 'b', '', '📊 ยอดขาย & ควรสั่ง (BL+BFF)');
+    add(head, 'b', '', 'ยอดขายและจำนวนควรสั่ง (BL+BFF)');
     const close = add(head, 'button', 'bm-adv-close', '✕');
     close.type = 'button';
     close.setAttribute('aria-label', 'ปิดคำแนะนำ');
